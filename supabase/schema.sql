@@ -207,7 +207,7 @@ end;
 $$;
 
 create or replace function private.get_public_leaderboard()
-returns table(position bigint,nickname text,points bigint,levels_completed bigint)
+returns table("position" bigint,nickname text,points bigint,levels_completed bigint)
 language sql
 stable
 security definer
@@ -272,7 +272,7 @@ set search_path = ''
 as $$ select private.submit_level_result(p_level_id,p_mistakes); $$;
 
 create or replace function public.get_public_leaderboard()
-returns table(position bigint,nickname text,points bigint,levels_completed bigint)
+returns table("position" bigint,nickname text,points bigint,levels_completed bigint)
 language sql
 stable
 security invoker
