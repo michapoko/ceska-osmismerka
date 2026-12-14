@@ -50,7 +50,7 @@
 - Auth klient ukládá session do localStorage pod stabilním klíčem `sb-ntibfmvdvimrrkwtazmx-auth-token`, má zapnutý auto refresh a reaguje na `INITIAL_SESSION`, `SIGNED_IN`, `TOKEN_REFRESHED` a `SIGNED_OUT`.
 - Start aplikace čeká na obnovení session před zobrazením přihlašovací nabídky. Přihlášeného uživatele obnoví bez dalšího e-mailového OTP.
 - Nastavení účtu má opravené HTML a skutečná tlačítka Uložit, Odhlásit a Trvale smazat účet; destruktivní akce je vizuálně oddělená a vyžaduje potvrzení.
-- Po obnovení relace se nejprve načte lokální postup; pokud chybí, aplikace se pokusí obnovit poslední cloudovou relaci tohoto zařízení.
+- Po obnovení relace se porovná lokální postup účtu s cloudovými relacemi stejné úrovně. Na novém zařízení se automaticky načte nejpokročilejší cloudová kopie (nejprve počet nalezených slov, poté méně chyb, pak poslední aktualizace). Vytvoří se nová session ID pro toto zařízení, aby souběžné hraní nepřepisovalo původní relaci.
 
 ## Aktuální technický stav databáze
 - Poslední audit ověřil: anonymní role nemůže spustit registrační RPC; role `authenticated` může volat registrační, profilové a herní RPC; anonymní i přihlášená role mohou volat pouze úzce omezený veřejný žebříček z veřejných RPC.
