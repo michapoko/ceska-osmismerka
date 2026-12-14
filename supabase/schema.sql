@@ -4,7 +4,7 @@
 
 create schema if not exists private;
 revoke all on schema private from public;
-grant usage on schema private to anon, authenticated;
+-- No client role receives USAGE on the private schema.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -232,52 +232,61 @@ revoke all on function private.update_profile_settings(text,boolean) from public
 revoke all on function private.save_game_session(uuid,text,jsonb) from public;
 revoke all on function private.submit_level_result(text,integer) from public;
 revoke all on function private.get_public_leaderboard() from public;
-grant execute on function private.register_profile(text,boolean,boolean) to authenticated;
-grant execute on function private.update_profile_settings(text,boolean) to authenticated;
-grant execute on function private.save_game_session(uuid,text,jsonb) to authenticated;
-grant execute on function private.submit_level_result(text,integer) to authenticated;
-grant execute on function private.get_public_leaderboard() to anon,authenticated;
 
--- Exposed RPC wrappers remain SECURITY INVOKER (never execute with owner privileges).
+
+
+
+
+
+-- Clients cannot invoke internal helpers or use the private schema directly.
+revoke all on schema private from public, anon, authenticated;
+revoke all on function private.register_profile(text,boolean,boolean) from public, anon, authenticated;
+revoke all on function private.update_profile_settings(text,boolean) from public, anon, authenticated;
+revoke all on function private.save_game_session(uuid,text,jsonb) from public, anon, authenticated;
+revoke all on function private.submit_level_result(text,integer) from public, anon, authenticated;
+revoke all on function private.get_public_leaderboard() from public, anon, authenticated;
+
+-- Exposed RPC wrappers are deliberately narrow SECURITY DEFINER entry points.
+-- Execution is revoked from PUBLIC below and granted only to the required roles.
 create or replace function public.register_profile(
   p_nickname text, p_age_confirmed boolean, p_leaderboard_opt_in boolean default false
 ) returns public.profiles
 language sql
-security invoker
+security definer
 set search_path = ''
-as $$ select private.register_profile(p_nickname,p_age_confirmed,p_leaderboard_opt_in); $$;
+as $ select private.register_profile(p_nickname,p_age_confirmed,p_leaderboard_opt_in); $$;
 
 create or replace function public.update_profile_settings(
   p_nickname text, p_leaderboard_opt_in boolean
 ) returns public.profiles
 language sql
-security invoker
+security definer
 set search_path = ''
-as $$ select private.update_profile_settings(p_nickname,p_leaderboard_opt_in); $$;
+as $ select private.update_profile_settings(p_nickname,p_leaderboard_opt_in); $$;
 
 create or replace function public.save_game_session(
   p_session_id uuid, p_level_id text, p_state jsonb
 ) returns boolean
 language sql
-security invoker
+security definer
 set search_path = ''
-as $$ select private.save_game_session(p_session_id,p_level_id,p_state); $$;
+as $ select private.save_game_session(p_session_id,p_level_id,p_state); $$;
 
 create or replace function public.submit_level_result(
   p_level_id text, p_mistakes integer
 ) returns void
 language sql
-security invoker
+security definer
 set search_path = ''
-as $$ select private.submit_level_result(p_level_id,p_mistakes); $$;
+as $ select private.submit_level_result(p_level_id,p_mistakes); $$;
 
 create or replace function public.get_public_leaderboard()
 returns table("position" bigint,nickname text,points bigint,levels_completed bigint)
 language sql
 stable
-security invoker
+security definer
 set search_path = ''
-as $$ select * from private.get_public_leaderboard(); $$;
+as $ select * from private.get_public_leaderboard(); $$;
 
 revoke all on function public.register_profile(text,boolean,boolean) from public;
 revoke all on function public.update_profile_settings(text,boolean) from public;
