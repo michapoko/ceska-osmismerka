@@ -53,6 +53,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
    <div class="home-subtitle">Vítej v české osmisměrce.</div>
    <div class="home-actions">
     <button class="home-button primary" id="guestPlay">HRÁT JAKO HOST</button>
+     <a class="home-button" href="./mapa.html" style="display:block;text-decoration:none">MAPA HRY</a>
     <button class="home-button" id="openRegister">VYTVOŘIT HRÁČSKÝ ÚČET</button>
     <button class="home-button" id="openLogin">PŘIHLÁSIT SE</button>
    </div>
@@ -64,6 +65,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
    <div class="cloud-pill">CLOUDOVÝ ÚČET</div>
    <div class="home-actions">
     <button class="home-button primary" id="continueGame">POKRAČOVAT VE HŘE</button>
+     <a class="home-button" href="./mapa.html" style="display:block;text-decoration:none">MAPA HRY</a>
      <button class="home-button" id="selectLevelButton">VYBRAT KAPITOLU</button>
     <button class="home-button" id="showSessions">ROZEHRANÉ HRY NA JINÝCH ZAŘÍZENÍCH</button>
     <button class="home-button" id="showLeaderboard">ŽEBŘÍČEK HRÁČŮ</button>
@@ -84,7 +86,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
  <footer class="footer"><span>TAHEM PŘEJEĎ OD PRVNÍHO K POSLEDNÍMU PÍSMENU</span><div class="actions"><button class="action" id="backHome">MENU</button><button class="action" id="reset">NOVÁ MŘÍŽKA</button></div></footer>
 </main>
 
-<div class="overlay" id="overlay"><div class="card"><h2>VÝBORNĚ!</h2><p>Osmisměrka je vyluštěná.</p><div class="stars" id="stars">★★★</div><p id="resultText"></p><div class="result-actions"><button class="action" id="closeResult">ZPĚT KE HŘE</button><button class="action" id="resultSelectLevels">VÝBĚR KAPITOL</button><button class="action primary-action" id="nextLevelButton">DALŠÍ KAPITOLA</button></div></div></div>
+<div class="overlay" id="overlay"><div class="card"><h2>VÝBORNĚ!</h2><p>Osmisměrka je vyluštěná.</p><div class="stars" id="stars">★★★</div><p id="resultText"></p><div class="result-actions"><button class="action" id="closeResult">ZPĚT KE HŘE</button><a class="action" href="./mapa.html">MAPA HRY</a><button class="action primary-action" id="nextLevelButton">DALŠÍ KAPITOLA</button></div></div></div>
 
 <div class="dialog hidden" id="levelDialog" role="dialog" aria-modal="true" aria-labelledby="levelDialogTitle">
  <div class="dialog-card"><h2 id="levelDialogTitle">VYBER KAPITOLU</h2><p class="dialog-subtitle">Každá kapitola má vlastní osmisměrku a vlastní postup. Všechny kapitoly jsou volně přístupné.</p><div id="levelList" class="level-picker-list"></div><div class="dialog-actions"><button class="action" id="closeLevelDialog">ZAVŘÍT</button></div></div>
@@ -153,15 +155,10 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
  </div>
 </div>
 
+<script src="./levels.js"></script>
 <script src="./supabase-config.js"></script>
 <script>
-const LEVELS=[
- {id:"forest-01",chapter:1,title:"PŘÍRODA",name:"Lesní stezka",description:"Zvířata, stromy a život v lese.",words:["JAVOR","LIŠKA","POTOK","SRNA","MECH","DATEL","KÁMEN","ZAJÍC"]},
- {id:"city-01",chapter:2,title:"MĚSTO",name:"Městské ulice",description:"Místa a věci, které potkáváme ve městě.",words:["PRAHA","TRAMVAJ","MOST","PARK","ULICE","VĚŽ","DŮM","NÁMĚSTÍ"]},
- {id:"kitchen-01",chapter:3,title:"KUCHYNĚ",name:"Dobroty ze spíže",description:"Ovoce, zelenina a něco dobrého na zub.",words:["HRUŠKA","CHLEBA","SÝR","MED","KOLÁČ","BRAMBOR","POLÉVKA","MRKEV"]},
- {id:"sea-01",chapter:4,title:"U VODY",name:"Tajemství moře",description:"Život na pláži i pod hladinou.",words:["PLÁŽ","VLNA","MOŘE","RYBA","LOĎ","KORÁL","MAJÁK","RACEK"]},
- {id:"mountains-01",chapter:5,title:"HORY",name:"Cesta na vrchol",description:"Výprava do hor a lesních cest.",words:["HORA","SKÁLA","CESTA","VLAK","MAPA","STAN","PRAMEN","ÚDOLÍ"]}
-];
+const LEVELS=window.GAME_LEVELS||[];
 let WORDS=LEVELS[0].words;
 const ALPHABET=Array.from("AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVXYÝZŽ");
 const DIRS=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]],SIZE=10;
@@ -215,8 +212,9 @@ function setLevelDefinition(levelId){
  if(!level)return false;
  currentLevelId=level.id;WORDS=level.words;rememberLastLevel();
  const chapter=document.getElementById("chapterMeta"),number=document.getElementById("levelMeta");
- if(chapter)chapter.textContent="KAPITOLA "+level.chapter+" · "+level.title;
- if(number)number.textContent="ÚROVEŇ "+level.chapter;
+ const area=(window.GAME_MAP?.areas||[]).find(item=>item.levels.some(entry=>entry.id===level.id));
+ if(chapter)chapter.textContent="KAPITOLA "+level.chapter+" · "+(area?.title||"PŘÍRODA");
+ if(number)number.textContent="ÚROVEŇ "+level.chapter+"."+level.sublevel+" · "+level.title;
  return true;
 }
 
@@ -370,7 +368,6 @@ document.getElementById("backHome").addEventListener("click",showHome);
 document.getElementById("continueGame").addEventListener("click",()=>{setLevelDefinition(readLastLevel(currentUser?.id||null));currentSessionId=currentUser?getDeviceSessionId(currentLevelId):null;if(!loadLocal())generate();showGame()});
 document.getElementById("selectLevelButton").addEventListener("click",openLevelPicker);
 document.getElementById("closeLevelDialog").addEventListener("click",()=>document.getElementById("levelDialog").classList.add("hidden"));
-document.getElementById("resultSelectLevels").addEventListener("click",openLevelPicker);
 document.getElementById("nextLevelButton").addEventListener("click",()=>{
  const index=LEVELS.findIndex(level=>level.id===currentLevelId);
  if(index>=0&&index<LEVELS.length-1)startLevel(LEVELS[index+1].id);
@@ -619,6 +616,7 @@ document.getElementById("deleteAccountButton").addEventListener("click",async()=
 });
 document.getElementById("reset").addEventListener("click",()=>{generate();document.getElementById("overlay").classList.remove("show")});
 async function init(){
+ const requestedLevelId=new URLSearchParams(location.search).get("level");
  if(!loadLocal())generate();
  if(cloudConfigured()){
   document.getElementById("signedOutMenu").classList.add("hidden");
@@ -628,6 +626,7 @@ async function init(){
  try{await restoreSession()}
  catch(e){console.warn("Restore session failed",e.message);currentUser=null;currentProfile=null;currentSessionId=null;renderHome();document.getElementById("cloudNotice").textContent="Přihlášení se nepodařilo obnovit. Zkontroluj připojení a obnov stránku."}
  renderHome();
+ if(requestedLevelId&&LEVELS.some(level=>level.id===requestedLevelId))await startLevel(requestedLevelId);
 }
 init();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
