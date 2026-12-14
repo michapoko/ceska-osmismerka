@@ -1,27 +1,98 @@
-// Deploy with: supabase functions deploy delete-account
-// Configure SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY
-// as Edge Function secrets. Never put the service-role key in the browser.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Account deletion endpoint for the authenticated account owner.
+// Uses Supabase's current server SDK: user JWT is verified by withSupabase,
+// while the privileged admin client stays inside the Edge Function runtime.
+import { withSupabase } from "npm:@supabase/server@^1";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://michapoko.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
 };
+
+function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+const authenticatedHandler = withSupabase(
+  { auth: "user" },
+  async (req, ctx) => {
+    if (req.method !== "POST") {
+      return jsonResponse({ code: "method_not_allowed", error: "Method not allowed." }, 405);
+    }
+
+    const userId = ctx.userClaims?.sub;
+    const authTime = Number(ctx.userClaims?.auth_time ?? 0);
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const accessToken = authHeader.replace(/^Bearer\\s+/i, "");
+
+    if (!userId || !accessToken) {
+      return jsonResponse({ code: "unauthorized", error: "Přihlášení je povinné." }, 401);
+    }
+
+    // Require a recent email OTP login before an irreversible account deletion.
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    if (!authTime || nowSeconds - authTime > 10 * 60 || authTime > nowSeconds + 60) {
+      return jsonResponse({
+        code: "reauthentication_required",
+        error: "Před smazáním účtu se prosím z bezpečnostních důvodů znovu přihlas.",
+      }, 403);
+    }
+
+    // Revoke refresh tokens across all devices before deleting the Auth user.
+    // Previously issued access tokens can remain valid until their expiry.
+    const { error: revokeError } = await ctx.supabaseAdmin.auth.admin.signOut(
+      accessToken,
+      "global",
+    );
+    if (revokeError) {
+      console.error("delete-account: session revocation failed", revokeError.message);
+      return jsonResponse({
+        code: "session_revocation_failed",
+        error: "Nepodařilo se bezpečně ukončit všechny relace. Účet nebyl smazán.",
+      }, 500);
+    }
+
+    // Database foreign keys cascade from auth.users to the profile,
+    // saved game sessions and level results.
+    const { error: deleteError } = await ctx.supabaseAdmin.auth.admin.deleteUser(userId);
+    if (deleteError) {
+      console.error("delete-account: user deletion failed", deleteError.message);
+      return jsonResponse({
+        code: "account_deletion_failed",
+        error: "Účet se nepodařilo smazat. Zkus to prosím znovu nebo kontaktuj správce.",
+      }, 500);
+    }
+
+    return jsonResponse({ deleted: true });
+  },
+);
+
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: corsHeaders });
-  const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const authHeader = req.headers.get("Authorization");
-  if (!url || !anonKey || !serviceKey || !authHeader) {
-    return new Response(JSON.stringify({ error: "Function is not configured." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
-  const userClient = createClient(url, anonKey, { global: { headers: { Authorization: authHeader } } });
-  const { data: { user }, error: userError } = await userClient.auth.getUser();
-  if (userError || !user) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-  const adminClient = createClient(url, serviceKey);
-  const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
-  if (deleteError) return new Response(JSON.stringify({ error: "Account deletion failed." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-  return new Response(JSON.stringify({ deleted: true }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+  try {
+    const response = await authenticatedHandler(req);
+    // Attach CORS headers also to authentication and middleware error responses.
+    const headers = new Headers(response.headers);
+    for (const [name, value] of Object.entries(corsHeaders)) {
+      headers.set(name, value);
+    }
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  } catch (error) {
+    console.error("delete-account: unhandled function error", error);
+    return jsonResponse({
+      code: "internal_error",
+      error: "Nastala interní chyba. Účet nebyl smazán.",
+    }, 500);
+  }
 });
