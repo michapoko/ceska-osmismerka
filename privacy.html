@@ -17,7 +17,7 @@ li{margin:7px 0}
 <main class="paper">
 <p class="draft"><strong>PRACOVNÍ NÁVRH – NENÍ URČENO K VEŘEJNÉMU SPUŠTĚNÍ</strong></p>
 <h1>Informace o zpracování osobních údajů</h1>
-<p>Tyto informace se týkají hráčských účtů a cloudových funkcí hry Česká osmisměrka. Hraní jako host je možné bez registrace; hostovský postup se ukládá pouze v prohlížeči daného zařízení. Cloudové účty zůstávají vypnuté, dokud nebude dokončena technická a právní příprava jejich spuštění.</p>
+<p>Tyto informace se týkají hráčských účtů a cloudových funkcí hry Česká osmisměrka. Hraní jako host je možné bez registrace; hostovský postup se ukládá pouze v prohlížeči daného zařízení.</p>
 
 <h2>1. Správce osobních údajů</h2>
 <p><strong>Michal Pokorský</strong><br>
@@ -42,13 +42,12 @@ Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">mic
 
 <h2>4. Příjemci a dodavatelé</h2>
 <p>V současné konfiguraci aplikace využívá tyto dodavatele: <strong>GitHub Pages</strong> pro hosting statické aplikace, <strong>Supabase</strong> pro autentizaci a cloudovou databázi, <strong>Google LLC prostřednictvím Gmail SMTP</strong> pro doručování jednorázových přihlašovacích kódů a <strong>Cloudflare Turnstile</strong> pro ochranu registračních a přihlašovacích formulářů. Knihovna Supabase JS se v současném prototypu načítá z externí služby <strong>esm.sh</strong>.</p>
-<p>Před veřejným spuštěním musí správce ověřit aktuální smluvní dokumentaci a zpracovatelské smlouvy, subdodavatele, retenční lhůty záloh a provozních záznamů, regionální nastavení a případné předávání údajů mimo Evropský hospodářský prostor. Primární databáze Supabase je umístěna ve Frankfurtu; samotná volba tohoto regionu nezaručuje, že všechny provozní údaje, zálohy a záznamy všech dodavatelů zůstávají v EU/EHP.</p>
+<p>Primární databáze Supabase je umístěna ve Frankfurtu. Toto umístění se vztahuje k primární databázi projektu a samo o sobě nezaručuje, že všechny provozní údaje, zálohy a záznamy jednotlivých dodavatelů zůstávají v EU/EHP. Dodavatelé mohou využívat vlastní subdodavatele a infrastrukturu v dalších zemích.</p>
 <p>Současná verze nepoužívá reklamní systémy, behaviorální analytiku, sledování polohy ani fingerprinting zařízení.</p>
 
 <h2>5. Doba uchování a výmaz</h2>
-<p><strong>Navržená retenční doba cloudového účtu a herních dat je nejvýše 3 měsíce od poslední aktivity účtu.</strong> Za aktivitu se bude považovat přihlášení do účtu nebo skutečné použití cloudové funkce, zejména uložení či načtení rozehrané hry, odeslání výsledku nebo změna nastavení účtu. Pouhé automatické obnovení již existující přihlašovací relace bez úkonu hráče se za aktivitu považovat nebude.</p>
-<p>Po uplynutí 3 měsíců bez takové aktivity bude účet automaticky smazán spolu s navázaným profilem, rozehranými cloudovými relacemi a uloženými výsledky. Tím se hráč odstraní také z veřejného žebříčku. Tato automatická úloha zatím není nasazena; musí být technicky dokončena a otestována před zapnutím registrací.</p>
-<p>Hráč může účet kdykoli smazat také ručně v nastavení účtu. Po ověření čerstvého přihlášení se odstraní účet v autentizační službě a navázaná herní data v aktivní databázi; obnovovací přihlašovací relace se odvolají. Odvoláním souhlasu se žebříčkem se přezdívka a skóre přestanou veřejně zobrazovat, soukromé herní výsledky však zůstanou uloženy do smazání účtu nebo do uplynutí retenční doby.</p>
+<p>Údaje hráčského účtu a související herní data uchováváme po dobu existence účtu, pokud jsou potřebné pro poskytování účtu, synchronizaci herního postupu a vedení žebříčku. Hráč může účet kdykoli smazat v nastavení účtu. Po smazání účtu odstraníme účet v autentizační službě a navázaná herní data z aktivní databáze; tím se hráč odstraní také z veřejného žebříčku.</p>
+<p>Hráč může účet kdykoli smazat také ručně v nastavení účtu. Po ověření čerstvého přihlášení se odstraní účet v autentizační službě a navázaná herní data v aktivní databázi; obnovovací přihlašovací relace se odvolají. Odvoláním souhlasu se žebříčkem se přezdívka a skóre přestanou veřejně zobrazovat, soukromé herní výsledky zůstávají uloženy, dokud trvá účet a jsou potřebné pro poskytování herních funkcí.</p>
 <p>Výmaz z aktivní databáze neznamená okamžité fyzické odstranění každé technické kopie u všech dodavatelů. Záznamy v provozních logách a technických zálohách mohou být po omezenou dobu zachovány podle příslušných retenčních pravidel dodavatelů a následně odstraněny v rámci jejich mazacích či rotačních cyklů. Konkrétní lhůty těchto kopií musí správce před spuštěním ověřit ve smluvní dokumentaci dodavatelů.</p>
 <p>Hostovský herní postup zůstává v úložišti prohlížeče daného zařízení, dokud jej hráč nevymaže, neodstraní data webu nebo neodinstaluje aplikaci způsobem, který místní data odstraní.</p>
 
@@ -60,8 +59,7 @@ Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">mic
 <p>Cloudový účet a veřejný žebříček jsou v této verzi určeny osobám, které při registraci samy potvrdí, že dosáhly věku alespoň 15 let. Mladší uživatelé mohou hrát jako host bez účtu. Jde o vlastní prohlášení hráče, nikoli o nezávislé ověření věku. Toto produktové omezení nenahrazuje posouzení všech právních povinností správce.</p>
 
 <h2>8. Změny těchto informací</h2>
-<p>Datum poslední aktualizace tohoto pracovního návrhu: <strong>14. 12. 2026</strong>.</p>
-<p class="draft"><strong>Poznámka pro správce:</strong> Tento text je stále pracovní návrh, nikoli právní stanovisko. Před veřejným spuštěním je nutné dokončit automatický výmaz po 3 měsících neaktivity, ověřit právní základy, dodavatele, zpracovatelské smlouvy, subdodavatele, zálohy, logy a případné mezinárodní přenosy a zajistit právní kontrolu. Cloudové registrace musí do té doby zůstat vypnuté.</p>
+<p>Datum poslední aktualizace: <strong>14. 12. 2026</strong>.</p>
 <p><a href="./">Zpět do hry</a></p>
 </main>
 </body>
