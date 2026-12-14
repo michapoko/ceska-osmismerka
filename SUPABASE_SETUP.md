@@ -27,6 +27,7 @@
 8. Ověř celý proces registrace, přihlášení, synchronizace, odhlášení a výmazu účtu v testovacím provozu.
 
 ## Bezpečnostní a provozní poznámky
+- Turnstile používá hostname `michapoko.github.io` (bez protokolu a cesty). Cloudflare vyžaduje povolený hostname a token se musí serverově ověřit; tokeny vyprší po 5 minutách a jsou jednorázové.
 - Věk 15+ je v aplikaci samostatné prohlášení; není to nezávislé ověření věku.
 - Veřejný žebříček je samostatný opt-in; výchozí hodnota je false. E-mail se do žebříčku nevrací.
 - Herní relace jsou oddělené per zařízení; načtení relace z dalšího zařízení vytvoří novou relaci, aby souběžné hraní nepřepisovalo původní.
