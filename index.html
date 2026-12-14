@@ -220,7 +220,7 @@ function setLevelDefinition(levelId){
  return true;
 }
 
-function generate(){board=Array.from({length:SIZE},()=>Array(SIZE).fill(""));for(const word of WORDS){const chars=Array.from(word);let placed=false;for(let tries=0;tries<3000&&!placed;tries++){const[dr,dc]=DIRS[Math.floor(Math.random()*8)],r=Math.floor(Math.random()*SIZE),c=Math.floor(Math.random()*SIZE),er=r+(chars.length-1)*dr,ec=c+(chars.length-1)*dc;if(er<0||er>=SIZE||ec<0||ec>=SIZE)continue;let fits=true;for(let i=0;i<chars.length;i++){const old=board[r+i*dr][c+i*dc];if(old&&old!==chars[i])fits=false}if(!fits)continue;for(let i=0;i<chars.length;i++)board[r+i*dr][c+i*dc]=chars[i];placed=true}if(!placed)throw Error("Nelze umístit "+word)}for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!board[r][c])board[r][c]=ALPHABET[Math.floor(Math.random()*ALPHABET.length)];found=new Set();mistakes=0;lines=[];render();save()}
+function generate(){board=Array.from({length:SIZE},()=>Array(SIZE).fill(""));for(const word of WORDS){const chars=Array.from(word);let placed=false;for(let tries=0;tries<10000&&!placed;tries++){const[dr,dc]=DIRS[Math.floor(Math.random()*8)],r=Math.floor(Math.random()*SIZE),c=Math.floor(Math.random()*SIZE),er=r+(chars.length-1)*dr,ec=c+(chars.length-1)*dc;if(er<0||er>=SIZE||ec<0||ec>=SIZE)continue;let fits=true;for(let i=0;i<chars.length;i++){const old=board[r+i*dr][c+i*dc];if(old&&old!==chars[i])fits=false}if(!fits)continue;for(let i=0;i<chars.length;i++)board[r+i*dr][c+i*dc]=chars[i];placed=true}if(!placed)throw Error("Nelze umístit "+word)}for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!board[r][c])board[r][c]=ALPHABET[Math.floor(Math.random()*ALPHABET.length)];found=new Set();mistakes=0;lines=[];render();save()}
 function cellsFor(l){const dr=Math.sign(l.end.r-l.start.r),dc=Math.sign(l.end.c-l.start.c),n=Math.max(Math.abs(l.end.r-l.start.r),Math.abs(l.end.c-l.start.c));return Array.from({length:n+1},(_,i)=>({r:l.start.r+i*dr,c:l.start.c+i*dc}))}
 function render(){gridEl.innerHTML="";for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const e=document.createElement("div");e.className="cell";e.textContent=board[r][c];e.dataset.r=r;e.dataset.c=c;e.id="cell-"+r+"-"+c;if(lines.some(l=>cellsFor(l).some(p=>p.r===r&&p.c===c)))e.classList.add("found-letter");gridEl.append(e)}
  wordsEl.innerHTML="";WORDS.forEach(w=>{const e=document.createElement("div");e.className="word"+(found.has(w)?" done":"");const mark=document.createElement("span");mark.className="mark";mark.textContent=found.has(w)?"✓":"";const label=document.createElement("span");label.textContent=w;e.append(mark,label);wordsEl.append(e)});
@@ -367,7 +367,7 @@ function showHome(){
 }
 document.getElementById("guestPlay").addEventListener("click",()=>{currentUser=null;currentProfile=null;currentSessionId=null;openLevelPicker()});
 document.getElementById("backHome").addEventListener("click",showHome);
-document.getElementById("continueGame").addEventListener("click",()=>{setLevelDefinition(readLastLevel(currentUser?.id||null));if(!loadLocal())generate();showGame()});
+document.getElementById("continueGame").addEventListener("click",()=>{setLevelDefinition(readLastLevel(currentUser?.id||null));currentSessionId=currentUser?getDeviceSessionId(currentLevelId):null;if(!loadLocal())generate();showGame()});
 document.getElementById("selectLevelButton").addEventListener("click",openLevelPicker);
 document.getElementById("closeLevelDialog").addEventListener("click",()=>document.getElementById("levelDialog").classList.add("hidden"));
 document.getElementById("resultSelectLevels").addEventListener("click",openLevelPicker);
@@ -482,11 +482,12 @@ function isValidGameState(state){
  return !!state&&Array.isArray(state.board)&&state.board.length===10&&state.board.every(row=>Array.isArray(row)&&row.length===10);
 }
 function applyGameState(state,fallbackLevelId){
+ const levelId=state.levelId||fallbackLevelId||"forest-01";
+ setLevelDefinition(levelId);
  board=state.board;
  found=new Set(Array.isArray(state.found)?state.found:[]);
  mistakes=Number(state.mistakes)||0;
  lines=Array.isArray(state.lines)?state.lines:[];
- currentLevelId=state.levelId||fallbackLevelId||"forest-01";
  render();
 }
 function foundCount(state){
