@@ -8,16 +8,17 @@
 - privacy.html: pracovní návrh informace o zpracování údajů; před zveřejněním musí být doplněn.
 
 ## Aktivace Supabase
-1. Vytvoř projekt v regionu EU Central (Frankfurt), pokud je tento region při založení projektu dostupný.
+1. Vytvoř projekt v konkrétním regionu Central EU (Frankfurt), kód eu-central-1. Nevybírej jen obecnou oblast Europe. Region projektu po vytvoření nelze jednoduše přepnout; změna vyžaduje migraci do nového projektu.
 2. V Supabase SQL Editor spusť celý soubor supabase/schema.sql.
 3. V Project Settings → API zkopíruj Project URL a anon/publishable key do supabase-config.js.
    - Tyto klientské hodnoty jsou určeny pro prohlížeč.
    - Nikdy nevkládej service_role key do repozitáře ani do front-endu.
-4. V Authentication → Providers → Email zapni Email OTP.
+4. V Authentication → Providers → Email zapni Email OTP a ponech zapnuté potvrzení e-mailu.
 5. Uprav e-mailovou šablonu tak, aby zpráva obsahovala {{ .Token }} (jednorázový číselný kód).
-6. Nastav Site URL na https://michapoko.github.io a povol Redirect URL https://michapoko.github.io/ceska-osmismerka/.
-7. Deploy Edge Function delete-account z adresáře supabase/functions/delete-account a nastav její secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
-8. Před otevřením registrací doplň identitu a kontakt správce, retenční lhůty, posuď DPA/subdodavatele a aktualizuj privacy.html.
+6. Pro skutečné uživatele nastav vlastní SMTP službu. Vestavěný SMTP Supabase je pouze pro testování: zprávy posílá jen na předem povolené adresy členů týmu a má nízký limit. Před výběrem SMTP dodavatele prověř jeho DPA, lokalitu, subdodavatele a retenční lhůty.
+7. Nastav Site URL na https://michapoko.github.io a povol Redirect URL https://michapoko.github.io/ceska-osmismerka/.
+8. Deploy Edge Function delete-account z adresáře supabase/functions/delete-account a nastav její secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
+9. Před otevřením registrací doplň identitu a kontakt správce, retenční lhůty, posuď DPA/subdodavatele a aktualizuj privacy.html.
 
 ## Důležité poznámky
 - Věk 15+ je v aplikaci samostatné prohlášení; není to nezávislé ověření věku.
@@ -28,3 +29,9 @@
 - Skóre z klienta je zatím základně validováno, nikoli odolné proti sofistikovanému podvádění. Pro soutěžní veřejnou verzi bude vhodné serverové ověřování puzzle seedů a řešení.
 - Účet zatím nepůjde bezpečně smazat z klienta, dokud není Edge Function nasazena. Tlačítko v aplikaci ji volá až po nasazení.
 - Právní text je návrh, nikoli právní stanovisko.
+
+## Region a dodavatelé
+- Hlavní databáze a Auth služba projektu jsou hostované v zvoleném regionu. Region Frankfurt je eu-central-1.
+- Region je kontrola umístění primárních dat, nikoli automatická záruka souladu s GDPR. Prověř DPA, zálohy, logy, subdodavatele a mezinárodní přenosy.
+- Edge Function pro smazání účtu se volá s regionem eu-central-1; funkce je nasazená globálně, ale volání je směrováno do Frankfurtu.
+- Knihovna Supabase JS se nyní načítá z esm.sh až po otevření účtových funkcí. Pokud chceme minimalizovat dalšího příjemce IP adresy, můžeme ji v další iteraci zabalit přímo do statických souborů aplikace.
