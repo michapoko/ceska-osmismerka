@@ -46,6 +46,12 @@
 - Databázové FK `profiles`, `game_sessions` a `level_results` odkazují na `auth.users` s `ON DELETE CASCADE`.
 - V projektu je nasazena funkce `delete-account` (ACTIVE, verze 1, JWT verification zapnuto). Její logika zatím nebyla ověřena kompletním testovacím výmazem, protože registrace zůstávají vypnuté.
 
+## Opravy klientské aplikace
+- Auth klient ukládá session do localStorage pod stabilním klíčem `sb-ntibfmvdvimrrkwtazmx-auth-token`, má zapnutý auto refresh a reaguje na `INITIAL_SESSION`, `SIGNED_IN`, `TOKEN_REFRESHED` a `SIGNED_OUT`.
+- Start aplikace čeká na obnovení session před zobrazením přihlašovací nabídky. Přihlášeného uživatele obnoví bez dalšího e-mailového OTP.
+- Nastavení účtu má opravené HTML a skutečná tlačítka Uložit, Odhlásit a Trvale smazat účet; destruktivní akce je vizuálně oddělená a vyžaduje potvrzení.
+- Po obnovení relace se nejprve načte lokální postup; pokud chybí, aplikace se pokusí obnovit poslední cloudovou relaci tohoto zařízení.
+
 ## Aktuální technický stav databáze
 - Poslední audit ověřil: anonymní role nemůže spustit registrační RPC; role `authenticated` může volat registrační, profilové a herní RPC; anonymní i přihlášená role mohou volat pouze úzce omezený veřejný žebříček z veřejných RPC.
 - Pro `SECURITY INVOKER` wrappery mají klientské role `USAGE` na schématu `private` a cílené `EXECUTE` granty na nezbytných helper funkcích. Proto je zásadní, aby `private` nebylo v Data API → Exposed schemas.
