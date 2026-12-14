@@ -31,7 +31,7 @@
 - Veřejný žebříček je samostatný opt-in; výchozí hodnota je false. E-mail se do žebříčku nevrací.
 - Herní relace jsou oddělené per zařízení; načtení relace z dalšího zařízení vytvoří novou relaci, aby souběžné hraní nepřepisovalo původní.
 - Skóre z klienta je zatím základně validováno, nikoli odolné proti sofistikovanému podvádění. Pro soutěžní veřejnou verzi bude vhodné serverové ověřování puzzle seedů a řešení.
-- Tlačítko pro smazání účtu volá nasazenou funkci `delete-account`. Funkce před nevratným výmazem požaduje autentizaci mladší než 10 minut, odvolá obnovovací relace a poté odstraní uživatele; FK k profilu, relacím a výsledkům mají `ON DELETE CASCADE`. Již vydané access tokeny mohou zůstat platné do expirace. Kompletní úspěšný výmaz zatím nebyl testován.
+- Tlačítko pro smazání účtu volá nasazenou funkci `delete-account`. Funkce ověřuje konkrétní JWT session proti `auth.sessions` a požaduje její vznik v posledních 10 minutách; potom odvolá obnovovací relace a odstraní uživatele. FK k profilu, relacím a výsledkům mají `ON DELETE CASCADE`. Již vydané access tokeny mohou zůstat platné do expirace. Kompletní úspěšný výmaz zatím nebyl testován.
 - Aktuální Supabase linter nehlásí warning ani critical bezpečnostní problém. Zůstávají dva informační nálezy: `RLS Enabled No Policy` u `level_results` (záměrně bez přímého klientského přístupu; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx` v dosud prázdné databázi.
 - Právní text je návrh, nikoli právní stanovisko.
 
@@ -53,6 +53,7 @@
 - Po obnovení relace se porovná lokální postup účtu s cloudovými relacemi stejné úrovně. Na novém zařízení se automaticky načte nejpokročilejší cloudová kopie (nejprve počet nalezených slov, poté méně chyb, pak poslední aktualizace). Vytvoří se nová session ID pro toto zařízení, aby souběžné hraní nepřepisovalo původní relaci.
 
 ## Aktuální technický stav databáze
+- Interní helper `private.is_auth_session_recent` ověřuje shodu user ID a session ID v `auth.sessions` a stáří relace do 10 minut. Veřejný RPC wrapper `public.is_auth_session_recent` je dostupný pouze roli `service_role`; `anon` ani `authenticated` jej spustit nemohou.
 - Poslední audit ověřil: anonymní role nemůže spustit registrační RPC; role `authenticated` může volat registrační, profilové a herní RPC; anonymní i přihlášená role mohou volat pouze úzce omezený veřejný žebříček z veřejných RPC.
 - Pro `SECURITY INVOKER` wrappery mají klientské role `USAGE` na schématu `private` a cílené `EXECUTE` granty na nezbytných helper funkcích. Proto je zásadní, aby `private` nebylo v Data API → Exposed schemas.
 - Test `public.get_public_leaderboard()` proběhl a v prázdné databázi vrátil prázdný seznam.
