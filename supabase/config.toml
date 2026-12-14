@@ -2,4 +2,4 @@ project_id = "ntibfmvdvimrrkwtazmx"
 
 [functions.delete-account]
 # The function uses @supabase/server with auth: 'user' to validate the user JWT.
-verify_jwt = false
+verify_jwt = true
