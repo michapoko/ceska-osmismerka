@@ -333,7 +333,7 @@ function renderLevelPicker(){
   const stars=Math.max(0,Math.min(3,Number(progress[level.id])||0));
   const button=document.createElement("button");button.type="button";button.className="level-choice";
   const main=document.createElement("span");main.className="level-choice-main";
-  const name=document.createElement("span");name.className="level-choice-name";name.textContent=level.chapter+". "+level.name;
+  const name=document.createElement("span");name.className="level-choice-name";name.textContent=level.chapter+"."+level.sublevel+" · "+level.name;
   const description=document.createElement("span");description.className="level-choice-description";description.textContent=level.description;
   const status=document.createElement("span");status.className="level-choice-status";status.textContent=stars?"★".repeat(stars)+"☆".repeat(3-stars):"NOVÁ";
   main.append(name,description);button.append(main,status);
