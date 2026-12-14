@@ -102,7 +102,7 @@ window.GAME_MAP = {
         },
         {
           id: "town-05", chapter: 2, sublevel: 5, title: "KULTURA",
-          name: "Město příběhů", mapLabel: "Kultura",
+          name: "Město příběhů", mapLabel: "Kino",
           description: "Navštiv místa, kde se hraje, vystavuje, čte a poslouchá hudba.",
           hint: "Zhasnou světla, zvedne se opona a začíná představení.",
           x: 970, y: 625, labelSide: "below",
