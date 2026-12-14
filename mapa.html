@@ -85,8 +85,8 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
  </div>
  <div class="map-layout">
   <section class="map-frame" aria-label="Interaktivní mapa hry">
-   <div class="map-ribbon"><span>VÝPRAVA · 3 OBLASTI</span><span>RUČNĚ KRESLENÝ PLÁN KRAJINY</span></div>
-   <svg class="map-svg" id="gameMap" viewBox="0 0 1500 920" role="group" aria-label="Interaktivní mapa tří oblastí s osmnácti zastaveními">
+   <div class="map-ribbon"><span>JEDNA SOUVISLÁ KRAJINA</span><span>RUČNĚ KRESLENÝ PLÁN · 18 ZASTAVENÍ</span></div>
+   <svg class="map-svg" id="gameMap" viewBox="0 0 1500 920" role="group" aria-label="Jedna souvislá interaktivní mapa od lesa přes město až do otevřené krajiny">
     <defs>
      <pattern id="paperGrain" width="38" height="38" patternUnits="userSpaceOnUse">
       <path d="M4 8l5 1M21 27l4 -1M31 7l2 2M8 33l3 -1" stroke="#b6a88f" stroke-width=".7" opacity=".22" fill="none"/>
@@ -101,102 +101,157 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
       <path d="M0 17v12" stroke="#625949" stroke-width="2"/>
       <path d="M-9 -1q9 -5 18 0M-12 9q12 -5 24 0" fill="none" stroke="#8b806d" stroke-width="1"/>
      </g>
+     <g id="house" fill="#e8dfce" stroke="#625949" stroke-width="2">
+      <path d="M-38 -3L0 -23L40 -2V30H-38Z"/>
+      <path d="M-38 -3L0 -23L40 -2" fill="none"/>
+      <path d="M-8 30V5H10V30M-28 7H-17V18H-28ZM20 7H31V18H20Z" fill="none" stroke-width="1.5"/>
+     </g>
+     <g id="windmill" fill="none" stroke="#625949" stroke-width="2">
+      <path d="M0 0L-8 38H8Z"/><circle r="4" fill="#e8dfce"/>
+      <path d="M0 0L0 -38M0 0L34 16M0 0L-34 16M0 0L0 38"/>
+     </g>
     </defs>
+
+    <!-- Jediný list mapy: stejný papír, jedna krajina, jeden souvislý obrys. -->
     <rect x="0" y="0" width="1500" height="920" fill="#f7f0e2"/>
     <rect x="0" y="0" width="1500" height="920" fill="url(#paperGrain)"/>
-    <rect x="12" y="12" width="1476" height="896" fill="none" stroke="#817766" stroke-width="2" stroke-dasharray="5 7"/>
-    <path d="M500 20Q480 180 505 340T495 650T505 900M1000 20Q1020 180 995 340T1005 650T995 900" fill="none" stroke="#968a76" stroke-width="2" stroke-dasharray="5 8"/>
-    <!-- Oblast 1: les na okraji města -->
-    <path d="M20 24Q180 2 330 25T480 30L480 890Q330 910 170 888T20 890Z" fill="#eee8d9" stroke="#a99d87" stroke-width="1.5"/>
-    <g fill="none" stroke="#b4a890" stroke-width="1.2" stroke-dasharray="3 7">
-     <path d="M30 310Q125 270 230 310T475 300M25 440Q150 405 260 445T475 430M28 820Q150 790 265 820T475 805"/>
-    </g>
-    <g>
-     <use href="#tree" x="55" y="80"/><use href="#pine" x="130" y="70"/><use href="#tree" x="225" y="78"/><use href="#pine" x="350" y="72"/><use href="#tree" x="450" y="95"/>
-     <use href="#pine" x="65" y="390"/><use href="#tree" x="175" y="355"/><use href="#pine" x="300" y="400"/><use href="#tree" x="445" y="380"/>
-     <use href="#tree" x="65" y="780"/><use href="#pine" x="175" y="850"/><use href="#tree" x="340" y="830"/><use href="#pine" x="445" y="785"/>
-    </g>
-    <path d="M30 520C120 485 150 545 230 505S365 480 475 530" fill="none" stroke="#77898c" stroke-width="17" opacity=".24"/>
-    <path d="M30 520C120 485 150 545 230 505S365 480 475 530" fill="none" stroke="#6f8288" stroke-width="2" stroke-dasharray="8 7"/>
-    <path d="M35 210C115 290 150 250 235 315S365 385 455 310M35 675Q130 630 220 690T470 685" fill="none" stroke="#8a7c65" stroke-width="2.3" stroke-dasharray="5 7"/>
-    <path d="M28 55Q120 28 210 52T470 48" fill="none" stroke="#b5a990" stroke-width="1.2"/>
-    <text x="250" y="48" text-anchor="middle" font-size="21" font-weight="bold" letter-spacing="3">01 · PŘÍRODA</text>
-    <text x="250" y="70" text-anchor="middle" font-size="12" letter-spacing="2">LES NA OKRAJI MĚSTA</text>
-    <text x="45" y="895" font-size="11" letter-spacing="1.5">LESNÍ PĚŠINY A POTOK</text>
+    <rect x="12" y="12" width="1476" height="896" rx="8" fill="none" stroke="#817766" stroke-width="2" stroke-dasharray="5 7"/>
 
-    <!-- Oblast 2: město -->
-    <path d="M520 24Q680 10 830 25T980 30L980 890Q830 905 680 890T520 890Z" fill="#eee7d8" stroke="#a99d87" stroke-width="1.5"/>
-    <text x="750" y="48" text-anchor="middle" font-size="21" font-weight="bold" letter-spacing="3">02 · MĚSTO</text>
-    <text x="750" y="70" text-anchor="middle" font-size="12" letter-spacing="2">ULICE, NÁMĚSTÍ A PARKY</text>
-    <!-- ulice a tramvajové koleje -->
-    <path d="M540 335Q680 310 820 340T970 330M540 760Q690 735 830 760T970 748M560 100L575 865M940 100L920 865" fill="none" stroke="#c1b6a2" stroke-width="26" opacity=".34"/>
-    <path d="M540 335Q680 310 820 340T970 330M540 760Q690 735 830 760T970 748M560 100L575 865M940 100L920 865" fill="none" stroke="#80745f" stroke-width="1.8" stroke-dasharray="7 7"/>
-    <path d="M545 335Q680 310 820 340T965 330" fill="none" stroke="#6d6860" stroke-width="1.2" stroke-dasharray="3 5"/>
-    <!-- městské bloky a střechy -->
-    <g fill="#e8dfce" stroke="#625949" stroke-width="2">
-     <path d="M535 115l70 -23 65 24v68H535Z"/><path d="M685 105l65 -26 74 28v73H685Z"/>
-     <path d="M820 115l55 -21 77 25v70H820Z"/>
-     <path d="M535 405l60 -20 65 24v65H535Z"/><path d="M680 400l72 -25 67 25v72H680Z"/>
-     <path d="M820 420l58 -20 83 22v66H820Z"/>
-     <path d="M540 790l64 -23 69 25v66H540Z"/><path d="M690 790l60 -24 72 26v63H690Z"/>
-     <path d="M830 790l60 -21 80 25v67H830Z"/>
+    <!-- Jemné vrstevnice a terén pokračují přes celou mapu bez rozdělení na panely. -->
+    <g fill="none" stroke="#b3a78f" stroke-width="1.25" opacity=".8">
+     <path d="M18 132Q130 80 248 118T472 112T700 128T925 106T1160 118T1480 102"/>
+     <path d="M22 170Q132 125 255 158T480 150T704 168T930 145T1165 158T1475 140"/>
+     <path d="M8 340Q130 292 252 330T488 317T720 338T950 315T1190 330T1490 304"/>
+     <path d="M15 390Q140 345 265 382T500 370T735 390T965 365T1200 383T1480 356"/>
+     <path d="M18 820Q150 770 280 810T515 798T750 820T980 790T1215 808T1485 775"/>
+     <path d="M20 860Q155 820 290 850T525 842T760 858T995 830T1230 850T1480 825"/>
     </g>
-    <g fill="none" stroke="#625949" stroke-width="1.4">
-     <path d="M535 115l70 -23 65 24M685 105l65 -26 74 28M820 115l55 -21 77 25"/>
-     <path d="M555 140v24m22 -32v32m20 -37v37m110 -32v36m24 -48v48m24 -34v34m95 -25v32m24 -38v38"/>
-     <path d="M535 405l60 -20 65 24M680 400l72 -25 67 25M820 420l58 -20 83 22"/>
-    </g>
-    <!-- náměstí a park -->
-    <path d="M625 500Q715 465 795 500Q835 545 795 600Q720 640 645 605Q600 565 625 500Z" fill="#f4eddd" stroke="#8f846f" stroke-width="2" stroke-dasharray="4 5"/>
-    <path d="M690 525q30 -18 60 0t25 40q-25 24 -55 0t-30 -40" fill="none" stroke="#7d8e90" stroke-width="2.5"/>
-    <path d="M620 650q90 -25 170 0t175 -5" fill="none" stroke="#a99b83" stroke-width="18" opacity=".2"/>
-    <g>
-     <use href="#tree" x="620" y="530"/><use href="#tree" x="800" y="535"/><use href="#pine" x="830" y="660"/><use href="#tree" x="590" y="665"/>
-    </g>
-    <text x="710" y="585" text-anchor="middle" font-size="14" letter-spacing="2">NÁMĚSTÍ</text>
-    <text x="750" y="895" text-anchor="middle" font-size="11" letter-spacing="1.5">STARÉ MĚSTO A MĚSTSKÝ PARK</text>
 
-    <!-- Oblast 3: za městem -->
-    <path d="M1020 24Q1170 5 1320 25T1480 30L1480 890Q1320 908 1170 890T1020 890Z" fill="#eee8d9" stroke="#a99d87" stroke-width="1.5"/>
-    <text x="1250" y="48" text-anchor="middle" font-size="21" font-weight="bold" letter-spacing="3">03 · ZA MĚSTEM</text>
-    <text x="1250" y="70" text-anchor="middle" font-size="12" letter-spacing="2">VESNICE, POLE A KOPCE</text>
-    <!-- kopce a vrstevnice -->
-    <g fill="none" stroke="#b3a78f" stroke-width="1.5">
-     <path d="M1035 215Q1135 105 1225 205T1475 180M1030 270Q1130 165 1230 260T1470 240"/>
-     <path d="M1030 680Q1135 570 1245 670T1470 650M1030 730Q1145 625 1245 720T1470 705"/>
-     <path d="M1040 820Q1140 750 1250 805T1475 805"/>
+    <!-- Les přechází do městského parku a pokračuje podél potoka. -->
+    <g>
+     <use href="#tree" x="48" y="90"/><use href="#pine" x="125" y="86"/><use href="#tree" x="215" y="82"/>
+     <use href="#pine" x="330" y="94"/><use href="#tree" x="450" y="75"/><use href="#pine" x="520" y="150"/>
+     <use href="#tree" x="55" y="290"/><use href="#pine" x="155" y="250"/><use href="#tree" x="365" y="300"/>
+     <use href="#pine" x="490" y="360"/><use href="#tree" x="80" y="485"/><use href="#pine" x="200" y="570"/>
+     <use href="#tree" x="345" y="520"/><use href="#pine" x="470" y="590"/><use href="#tree" x="70" y="760"/>
+     <use href="#pine" x="170" y="860"/><use href="#tree" x="340" y="835"/><use href="#pine" x="470" y="770"/>
+     <use href="#tree" x="525" y="720"/>
     </g>
-    <!-- pole -->
-    <path d="M1035 380Q1160 335 1280 385T1470 370L1470 530Q1330 560 1200 520T1035 550Z" fill="#f2ead8" stroke="#9e917a" stroke-width="1.5" stroke-dasharray="5 5"/>
-    <g fill="none" stroke="#aa9b80" stroke-width="1.6">
-     <path d="M1050 400L1190 535M1090 380L1230 535M1140 375L1280 540M1190 380L1330 535M1240 385L1380 530M1290 390L1430 520"/>
+    <g fill="none" stroke="#9e927c" stroke-width="1.5" stroke-dasharray="3 7">
+     <path d="M22 210Q160 180 270 215T500 205M20 445Q130 410 260 452T500 430M25 700Q155 665 275 705T515 690"/>
     </g>
-    <!-- železnice a venkovská cesta -->
-    <path d="M1030 610Q1180 575 1300 620T1470 600" fill="none" stroke="#887b68" stroke-width="17" opacity=".22"/>
-    <path d="M1030 610Q1180 575 1300 620T1470 600" fill="none" stroke="#625949" stroke-width="2" stroke-dasharray="8 6"/>
-    <path d="M1050 625Q1180 590 1305 635T1465 615" fill="none" stroke="#625949" stroke-width="1.3" stroke-dasharray="8 6"/>
-    <!-- vesnické domy a sad -->
-    <g fill="#e8dfce" stroke="#625949" stroke-width="2">
-     <path d="M1050 115l48 -21 48 22v50h-96Z"/><path d="M1160 125l52 -23 54 23v50h-106Z"/>
-     <path d="M1300 110l55 -23 62 26v55h-117Z"/>
+    <text x="255" y="45" text-anchor="middle" font-size="18" font-weight="bold" letter-spacing="3">STARÝ LES</text>
+    <text x="255" y="64" text-anchor="middle" font-size="11" letter-spacing="2">PĚŠINY · MÝTINA · POTOK</text>
+
+    <!-- Potok se vine z lesa, protéká městským parkem a pokračuje krajinou. -->
+    <path d="M-10 535C105 488 170 555 270 520S420 475 520 520S640 610 745 555S895 470 1005 510S1195 585 1320 520S1435 475 1510 500"
+      fill="none" stroke="#8f9da0" stroke-width="25" opacity=".28"/>
+    <path d="M-10 535C105 488 170 555 270 520S420 475 520 520S640 610 745 555S895 470 1005 510S1195 585 1320 520S1435 475 1510 500"
+      fill="none" stroke="#6f8288" stroke-width="2.5" stroke-dasharray="11 8"/>
+    <path d="M-10 530C105 483 170 550 270 515S420 470 520 515S640 605 745 550S895 465 1005 505S1195 580 1320 515S1435 470 1510 495"
+      fill="none" stroke="#f9f4e9" stroke-width="1.1" stroke-dasharray="3 12"/>
+    <text x="390" y="492" font-size="13" letter-spacing="2" transform="rotate(-8 390 492)">LESNÍ POTOK</text>
+    <text x="1120" y="555" font-size="12" letter-spacing="2" transform="rotate(8 1120 555)">POTOK POD POLÍM</text>
+
+    <!-- Jedna cesta propojuje lesní pěšinu, ulice a polní cestu. -->
+    <path d="M90 910C135 820 205 760 285 700S420 620 485 575S570 485 610 410S700 350 775 355S880 410 955 430S1055 425 1110 370S1245 305 1320 330S1435 380 1510 350"
+      fill="none" stroke="#a99b83" stroke-width="23" opacity=".25"/>
+    <path d="M90 910C135 820 205 760 285 700S420 620 485 575S570 485 610 410S700 350 775 355S880 410 955 430S1055 425 1110 370S1245 305 1320 330S1435 380 1510 350"
+      fill="none" stroke="#716653" stroke-width="2.2" stroke-dasharray="5 8"/>
+    <path d="M510 80C560 180 520 280 585 330S680 360 760 350S900 295 975 300"
+      fill="none" stroke="#b3a58f" stroke-width="15" opacity=".2"/>
+    <path d="M510 80C560 180 520 280 585 330S680 360 760 350S900 295 975 300"
+      fill="none" stroke="#8a7c65" stroke-width="1.8" stroke-dasharray="4 7"/>
+
+    <!-- Město vzniká kolem cesty; domy a ulice nejsou uzavřené do samostatné plochy. -->
+    <g>
+     <use href="#house" transform="translate(590 145) scale(.9)"/>
+     <use href="#house" transform="translate(755 120) scale(1.05)"/>
+     <use href="#house" transform="translate(930 145) scale(.88)"/>
+     <use href="#house" transform="translate(575 330) scale(.8)"/>
+     <use href="#house" transform="translate(965 335) scale(.95)"/>
+     <use href="#house" transform="translate(865 705) scale(.82)"/>
+     <use href="#house" transform="translate(555 790) scale(.78)"/>
     </g>
-    <g fill="none" stroke="#625949" stroke-width="1.5">
-     <path d="M1050 115l48 -21 48 22M1160 125l52 -23 54 23M1300 110l55 -23 62 26"/>
-     <path d="M1070 140v24m22 -27v27m85 -18v18m18 -28v28m95 -17v20m20 -31v31"/>
+    <g fill="none" stroke="#8b806d" stroke-width="2">
+     <path d="M535 235Q685 220 805 245T995 230M540 275Q690 260 820 282T1000 270"/>
+     <path d="M540 735Q690 715 820 738T1000 720"/>
+     <path d="M650 95Q630 230 665 365T650 690M900 90Q925 225 900 370T930 700"/>
+    </g>
+    <g fill="none" stroke="#625949" stroke-width="1.5" stroke-dasharray="5 5">
+     <path d="M535 235Q685 220 805 245T995 230M540 275Q690 260 820 282T1000 270"/>
+     <path d="M540 735Q690 715 820 738T1000 720"/>
+    </g>
+
+    <!-- Náměstí a park jsou součástí městské krajiny, park přirozeně navazuje na les. -->
+    <path d="M590 470Q650 435 725 455Q795 445 850 485Q890 535 850 590Q790 635 705 612Q630 628 585 570Q555 520 590 470Z"
+      fill="#eee9dc" fill-opacity=".72" stroke="#8f846f" stroke-width="1.8" stroke-dasharray="4 6"/>
+    <path d="M660 490Q710 465 760 490T805 540Q780 575 735 555T660 490Z" fill="none" stroke="#7d8e90" stroke-width="2.4"/>
+    <g>
+     <use href="#tree" x="600" y="470"/><use href="#tree" x="845" y="470"/><use href="#pine" x="620" y="605"/>
+     <use href="#tree" x="820" y="610"/><use href="#tree" x="520" y="460"/><use href="#tree" x="500" y="680"/>
+    </g>
+    <path d="M570 650Q670 625 755 652T930 650" fill="none" stroke="#9e927c" stroke-width="12" opacity=".2"/>
+    <text x="745" y="580" text-anchor="middle" font-size="14" letter-spacing="2">MĚSTSKÝ PARK</text>
+    <text x="770" y="42" text-anchor="middle" font-size="19" font-weight="bold" letter-spacing="3">MĚSTO</text>
+    <text x="770" y="62" text-anchor="middle" font-size="11" letter-spacing="2">NÁMĚSTÍ · ULICE · STARÉ DOMY</text>
+    <text x="750" y="398" text-anchor="middle" font-size="12" letter-spacing="2">STARÉ NÁMĚSTÍ</text>
+    <g fill="none" stroke="#625949" stroke-width="1.8">
+     <path d="M735 410l18 -15 18 15v20h-36Z"/><path d="M730 410l23 -20 23 20"/>
+     <path d="M748 430v-12h11v12"/>
+    </g>
+
+    <!-- Město se postupně rozvolňuje do zahrad, sadů, polí a venkovských cest. -->
+    <g fill="none" stroke="#a99b83" stroke-width="1.5">
+     <path d="M1010 100Q1080 70 1150 105T1305 95T1480 110"/>
+     <path d="M1015 165Q1090 135 1160 170T1315 155T1485 175"/>
+     <path d="M1000 790Q1120 750 1225 790T1445 770T1490 795"/>
+     <path d="M1005 850Q1125 810 1235 850T1455 830T1490 850"/>
+    </g>
+
+    <!-- Pole a meze: nepravidelné parcely se otevírají do společné krajiny. -->
+    <path d="M1035 600Q1115 560 1200 590T1370 575T1490 600" fill="none" stroke="#a99573" stroke-width="1.5"/>
+    <path d="M1020 610Q1120 665 1230 630T1465 650" fill="none" stroke="#a99573" stroke-width="1.5"/>
+    <g fill="none" stroke="#aa9b80" stroke-width="1.5">
+     <path d="M1035 590L1100 735M1080 575L1145 735M1130 580L1195 730M1180 590L1245 730M1230 585L1295 725M1280 585L1345 720M1330 590L1395 715M1380 590L1445 710"/>
+     <path d="M1040 685Q1150 660 1250 690T1475 680M1050 730Q1160 705 1260 735T1475 725"/>
+    </g>
+    <path d="M1030 370Q1125 330 1220 370T1410 355T1490 365" fill="none" stroke="#b5a990" stroke-width="1.4" stroke-dasharray="3 8"/>
+    <path d="M1020 400Q1120 365 1230 405T1425 390T1490 400" fill="none" stroke="#b5a990" stroke-width="1.4" stroke-dasharray="3 8"/>
+
+    <!-- Venkovská náves, statek a sad; žádná ostrá hranice vůči městu. -->
+    <g>
+     <use href="#house" transform="translate(1125 145) scale(.72)"/>
+     <use href="#house" transform="translate(1280 150) scale(.78)"/>
+     <use href="#house" transform="translate(1420 155) scale(.7)"/>
     </g>
     <g>
-     <use href="#tree" x="1070" y="760"/><use href="#tree" x="1140" y="790"/><use href="#tree" x="1210" y="755"/>
-     <use href="#tree" x="1320" y="785"/><use href="#tree" x="1400" y="760"/>
+     <use href="#tree" x="1075" y="780"/><use href="#tree" x="1150" y="815"/><use href="#tree" x="1220" y="770"/>
+     <use href="#tree" x="1320" y="815"/><use href="#tree" x="1405" y="775"/><use href="#tree" x="1470" y="825"/>
     </g>
-    <text x="1250" y="895" text-anchor="middle" font-size="11" letter-spacing="1.5">KRAJINA ZA POSLEDNÍMI DOMY</text>
-    <g transform="translate(1450 125)" opacity=".8">
-     <circle r="22" fill="none" stroke="#625949" stroke-width="1.4"/>
-     <path d="M0 -15L5 0L0 15L-5 0Z" fill="#625949"/>
-     <text x="0" y="-28" font-size="11" text-anchor="middle" font-weight="bold">S</text>
+    <g fill="none" stroke="#8c806c" stroke-width="1.5">
+     <path d="M1090 250l25 -40 25 40Z"/><path d="M1103 250v-17h24v17"/>
+     <path d="M1295 300l22 -34 22 34Z"/><path d="M1308 300v-14h18v14"/>
+     <path d="M1395 500l22 -35 22 35Z"/><path d="M1407 500v-14h20v14"/>
     </g>
+    <use href="#windmill" transform="translate(1390 760) scale(.72)"/>
+    <g fill="none" stroke="#625949" stroke-width="1.6">
+     <path d="M1040 300q50 -24 100 0m-95 12q45 -20 90 0M1240 565q50 -18 100 0m-45 -12v25"/>
+    </g>
+    <text x="1250" y="42" text-anchor="middle" font-size="18" font-weight="bold" letter-spacing="3">ZA MĚSTEM</text>
+    <text x="1250" y="62" text-anchor="middle" font-size="11" letter-spacing="2">VESNICE · POLE · SADY · KOPCE</text>
+    <text x="1365" y="890" text-anchor="middle" font-size="11" letter-spacing="1.5">OTEVŘENÁ KRAJINA</text>
+
+    <!-- Jediná severka a společná legenda v rámci jednoho plánu. -->
+    <g transform="translate(55 65)" opacity=".8">
+     <circle r="23" fill="none" stroke="#625949" stroke-width="1.5"/>
+     <path d="M0 -17L5 0L0 17L-5 0Z" fill="#625949"/>
+     <text x="0" y="-30" font-size="11" text-anchor="middle" font-weight="bold">S</text>
+    </g>
+    <text x="35" y="890" font-size="10" letter-spacing="1.5">JEDEN SOUVISLÝ PLÁN KRAJINY · 18 ZASTAVENÍ</text>
     <g id="mapNodes"></g>
    </svg>
-   <div class="map-caption">Každá oblast má šest zastavení. Čísla 1–18 jsou jedinečná napříč celou mapou. Klikni na místo a otevři jeho detail.</div>
+   <div class="map-caption">Jedna krajina vede od lesa přes ulice a městský park až k vesnici, polím a kopcům. Čísla 1–18 označují jednotlivá zastavení. Klikni na místo a otevři jeho detail.</div>
    <div class="legend">
     <span><i class="legend-dot"></i> Nové místo</span>
     <span><i class="legend-dot done"></i> Dokončeno</span>
