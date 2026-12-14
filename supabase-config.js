@@ -1,9 +1,8 @@
 // Veřejná konfigurace klienta Supabase.
-// Vlož pouze Project URL a anon/publishable key.
-// NIKDY sem nevkládej service_role key ani jiný tajný klíč.
-// Účty zůstávají vypnuté, dokud nedokončíme SMTP, CAPTCHA a právní informace.
+// Publishable key je určený pro prohlížeč. Nikdy sem nevkládej secret/service_role key.
+// Účty zůstávají vypnuté, dokud nebude dokončen SMTP, CAPTCHA a právní kontrola.
 window.SUPABASE_CONFIG = {
-  url: "",
-  anonKey: "",
+  url: "https://ntibfmvdvimrrkwtazmx.supabase.co",
+  anonKey: "sb_publishable_VYLIgFViib7ZgXrnb_HuHQ_6olQ27rq",
   accountsEnabled: false
 };
