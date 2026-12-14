@@ -21,7 +21,7 @@
 2. Uprav e-mailovou šablonu tak, aby zpráva obsahovala `{{ .Token }}` (jednorázový číselný kód).
 3. Pro skutečné uživatele nastav vlastní SMTP službu. Vestavěný SMTP Supabase je pouze pro testování: zprávy posílá jen na předem povolené adresy členů týmu a má nízký limit. Před výběrem SMTP dodavatele prověř jeho DPA, lokalitu, subdodavatele a retenční lhůty.
 4. Nastav Site URL na `https://michapoko.github.io` a povol Redirect URL `https://michapoko.github.io/ceska-osmismerka/`.
-5. Nasadit Edge Function `delete-account` s `verify_jwt = false` (ověření uživatele zajišťuje `withSupabase({ auth: 'user' })`). Funkce používá serverový `ctx.supabaseAdmin` a automaticky dostupný `SUPABASE_SECRET_KEYS`; tajný klíč nesmí být v GitHubu ani v klientu. Před nasazením je v repozitáři nastavena odpovídající konfigurace `supabase/config.toml`.
+5. Nasadit Edge Function `delete-account` s výchozím `verify_jwt = true`; brána Supabase i `withSupabase({ auth: 'user' })` ověří přihlašovací JWT. Funkce používá serverový `ctx.supabaseAdmin` a automaticky dostupný `SUPABASE_SECRET_KEYS`; tajný klíč nesmí být v GitHubu ani v klientu. Před nasazením je v repozitáři nastavena odpovídající konfigurace `supabase/config.toml`.
 6. Před otevřením registrací doplň identitu a kontakt správce, retenční lhůty, posuď DPA/subdodavatele a aktualizuj `privacy.html`.
 7. Cloudflare Turnstile widget pro hostname `michapoko.github.io` byl vytvořen v režimu Managed.
 8. Veřejný Sitekey je uložen v `supabase-config.js`; klientská integrace v `index.html` načítá widget a předává token do `signInWithOtp`. Funkčnost vykreslení a získání tokenu byla vizuálně ověřena na iPadu.
