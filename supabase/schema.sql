@@ -64,7 +64,7 @@ begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
   if p_age_confirmed is distinct from true then raise exception 'Pro cloudový účet je nutné potvrdit věk alespoň 15 let.'; end if;
   if v_nickname !~ '^[A-Za-z0-9_]{3,20}$' then raise exception 'Přezdívka musí mít 3–20 znaků.'; end if;
-  insert into public.profiles(id, nickname, leaderboard_opt_in, age_confirmed_at)
+  insert into public.profiles(id, nickname, leaderboard_opt_in, leaderboard_consent_at, leaderboard_consent_version, age_confirmed_at)
   values(v_user_id, v_nickname, coalesce(p_leaderboard_opt_in,false), case when coalesce(p_leaderboard_opt_in,false) then now() else null end, case when coalesce(p_leaderboard_opt_in,false) then 'leaderboard-v1' else null end, now())
   on conflict (id) do update set nickname=excluded.nickname, leaderboard_opt_in=excluded.leaderboard_opt_in,
     leaderboard_consent_at=case when excluded.leaderboard_opt_in and not public.profiles.leaderboard_opt_in then now() when not excluded.leaderboard_opt_in then null else public.profiles.leaderboard_consent_at end,
