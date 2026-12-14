@@ -72,6 +72,7 @@ Cloudové účty ponech vypnuté, dokud nebudou dokončeny end-to-end testy, ov�
 ## Mapa hry a přírodní podúrovně
 - Herní katalog úrovní je sdílený v `levels.js`; používají jej herní obrazovka i samostatná stránka `mapa.html`.
 - První oblast je **Les na okraji města** a obsahuje pět samostatných osmisměrek: Zvířata v lese (`forest-01`), Stromy a květiny (`plants-01`), Tajemství potoka (`water-01`), Plody a houby (`berries-01`) a Křídla nad mýtinou (`birds-01`).
-- Stránka `mapa.html` obsahuje schematickou tužkovou mapu s klikacími zastaveními. Detail každého místa zobrazuje lokální postup, počet zbývajících slov a hodnocení. Výběr spouští `index.html?level=<id>`.
-- Postup hosta i účtu se ukládá odděleně podle úrovně v `localStorage`. Při dokončení se ukládají hvězdičky pro mapu. Cloudové relace a výsledky používají samostatná ID úrovní; databázové RPC `save_game_session` a `submit_level_result` nyní povolují nová ID.
-- Service worker používá cache `ceska-osmismerka-v23`, která zahrnuje `mapa.html` a `levels.js`; navigace s `?level=` používá cachovanou stránku hry i při offline otevření.
+- Stránka `mapa.html` obsahuje schematickou tužkovou mapu s klikacími zastaveními. Detail každého místa zobrazuje postup, počet zbývajících slov a hodnocení. Výběr spouští `index.html?level=<id>`.
+- Postup hosta i účtu se ukládá odděleně podle úrovně v `localStorage`. Při dokončení se ukládají hvězdičky pro mapu. Cloudové relace a výsledky používají samostatná ID úrovní; databázové RPC `save_game_session` a `submit_level_result` povolují pět přírodních podúrovní.
+- Přihlášená mapa (až budou cloudové účty znovu povoleny) načítá vlastní rozehrané relace z `game_sessions` přes existující RLS politiku `sessions_select_own` a pouze vlastní dokončené výsledky přes RPC `get_my_level_results`. Tato funkce má interní helper ve schématu `private` a veřejný wrapper `SECURITY INVOKER`; přímý klientský přístup k `level_results` zůstává zakázán.
+- Service worker používá cache `ceska-osmismerka-v24`, která zahrnuje `mapa.html` a `levels.js`; navigace s `?level=` používá cachovanou stránku hry i při offline otevření.
