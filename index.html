@@ -25,6 +25,17 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .overlay{position:fixed;inset:0;background:rgba(20,18,15,.35);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.overlay.show{display:flex}.card{background:var(--paper);border:1px solid var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.2);padding:28px 30px;text-align:center;width:min(360px,100%)}.card h2{font-size:30px;margin:0 0 8px}.stars{font-size:38px;letter-spacing:5px;color:#a66b20;margin:12px 0}.card p{font-size:14px;line-height:1.5}
 .home-screen{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}.home-paper{width:min(580px,100%);background:rgba(248,241,227,.93);padding:clamp(22px,5vw,42px);border:1px solid rgba(30,25,18,.55);box-shadow:4px 6px 20px var(--shadow);text-align:center}.home-kicker{font-size:11px;letter-spacing:.24em;font-weight:bold;color:#655b4c}.home-title{font-size:clamp(34px,7vw,52px);font-weight:900;letter-spacing:.06em;margin:9px 0 6px}.home-subtitle{font-size:12px;letter-spacing:.13em;color:var(--muted);line-height:1.6}.home-rule{border:0;border-top:3px double var(--ink);margin:18px 0}.home-actions{display:grid;gap:10px;margin-top:22px}.home-button{min-height:46px;border:1px solid #625949;background:rgba(255,255,255,.25);padding:11px 16px;color:var(--ink);font-weight:bold;letter-spacing:.08em;font-size:12px}.home-button.primary{background:#e5dac4;border:1px solid var(--ink)}.home-note{font-size:12px;line-height:1.5;color:var(--muted);margin:15px 0 0}.home-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:17px;font-size:12px}.home-user{font-size:19px;font-weight:bold;margin:10px 0 4px}.cloud-pill{display:inline-block;border:1px solid #998c78;border-radius:99px;padding:4px 10px;font-size:10px;letter-spacing:.08em;color:#625949;margin-top:5px}
 .dialog{position:fixed;inset:0;z-index:30;background:rgba(22,19,15,.46);display:flex;align-items:center;justify-content:center;padding:16px}.dialog-card{width:min(470px,100%);max-height:min(90dvh,780px);overflow:auto;background:var(--paper);border:1px solid var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.24);padding:22px;text-align:left}.dialog-card h2{font-size:25px;text-align:center;margin:0 0 6px}.dialog-subtitle{font-size:13px;text-align:center;color:var(--muted);line-height:1.45;margin:0 0 18px}.form-label{display:block;font-size:12px;font-weight:bold;margin:13px 0 5px;letter-spacing:.04em}.form-input{width:100%;min-height:44px;background:#fffaf0;border:1px solid #9a8d78;border-radius:2px;padding:10px 12px;font:16px Georgia,serif;color:#25231f}.check-row{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;margin:13px 0;color:#3f392f}.check-row input{width:18px;height:18px;flex:none;margin:0}.dialog-message{min-height:22px;color:#625949;font-size:12px;line-height:1.45;margin:10px 0}.captcha-wrap{display:flex;justify-content:center;min-height:0;margin:12px 0}.captcha-note{font-size:11px;line-height:1.4;color:#6e665b;text-align:center;margin:5px 0 0}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.legal-small{font-size:11px;line-height:1.5;color:#6e665b}.leader-row{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}.leader-score{font-weight:bold;color:#9a671f}.session-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;text-align:left;font-size:13px}
+.settings-card{width:min(500px,100%);text-align:left}
+.settings-email{overflow-wrap:anywhere;margin:8px 0}
+.settings-danger-zone{margin-top:16px;padding:14px;border:1px solid rgba(130,45,34,.42);background:rgba(160,65,48,.055)}
+.settings-danger-zone h3{margin:0 0 7px;font-size:12px;letter-spacing:.08em;color:#762d24}
+.settings-danger-zone p{margin:0 0 12px;font-size:12px;line-height:1.5;color:#5e5147}
+.action.danger-action{border-color:#9c4a3e;color:#7a2c23;background:rgba(175,75,60,.09)}
+.action.primary-action{border-color:var(--ink);background:#e5dac4}
+.settings-actions{margin-top:16px}
+.settings-actions .action{min-height:38px}
+@media(max-width:420px){.settings-actions{justify-content:stretch}.settings-actions .action{flex:1;padding:9px 7px;font-size:9px}.settings-card{padding:18px}}
+
 @media(orientation:portrait){.game{flex-direction:column;gap:10px;justify-content:flex-start}.board-wrap{width:min(calc(100vw - 28px),49dvh,560px)}.words-panel{width:min(100%,560px);max-width:none;align-self:stretch}.words{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 8px}.word{font-size:clamp(13px,2.4vw,17px);gap:4px;min-height:23px}.word .mark{width:11px;height:11px}.words-title{margin-bottom:7px}.stats{flex-direction:row;justify-content:space-between;margin-top:8px;padding-top:7px}.footer{font-size:9px}}
 @media(max-height:700px) and (orientation:portrait){.app{gap:7px;padding-top:7px}.masthead{padding-bottom:6px}h1{font-size:27px;margin:4px 0 5px}.board-wrap{width:min(calc(100vw - 28px),43dvh,500px)}.words{gap:3px 7px}.word{font-size:14px;min-height:19px}}
 @media(max-width:600px) and (orientation:landscape){.app{padding:7px 12px;gap:7px}.masthead{padding-bottom:5px}h1{font-size:24px;margin:3px 0 4px}.kicker,.meta{font-size:9px}.board-wrap{width:min(66vh,58vw)}.cell{font-size:clamp(16px,3.4vh,24px)}.words-panel{width:160px}.word{font-size:16px;min-height:20px}.words{gap:5px}.footer{font-size:8px}}
@@ -111,12 +122,28 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
  <div class="dialog-card"><h2>ROZEHRANÉ HRY</h2><p class="dialog-subtitle">Vyber uloženou relaci z jiného zařízení. Pokračování vytvoří samostatnou kopii, aby se souběžné hraní nepřepisovalo.</p><div id="sessionsList" class="legal-small">Načítám uložené relace…</div><div class="dialog-actions"><button class="action" id="closeSessions">ZAVŘÍT</button></div></div>
 </div>
 
-<div class="dialog hidden" id="settingsDialog" role="dialog" aria-modal="true">
- <div class="dialog-card"><h2>NASTAVENÍ ÚČTU</h2><p class="dialog-subtitle" id="settingsName">Profil hráče</p>
-  <label class="form-label" for="settingsNickname">PŘEZDÍVKA</label><input class="form-input" id="settingsNickname" maxlength="20">
-  <label class="check-row"><input type="checkbox" id="settingsLeaderboard"><span>Souhlasím se zveřejněním přezdívky a skóre ve veřejném žebříčku.</span></label>
-  <div class="dialog-message" id="settingsMessage"></div>
-document.getElementById("deleteAccountButton").addEventListener("click",async()=>{if(!confirm("Opravdu chceš trvale smazat svůj účet, profil a cloudově uložená data? Tuto akci nelze vrátit."))return;const msg=document.getElementById("settingsMessage");try{const sb=await getSupabase();const {error}=await sb.functions.invoke("delete-account",{region:"eu-central-1"});if(error){let body=null;try{body=await error.context?.clone?.().json()}catch{}if(body?.code==="reauthentication_required")throw new Error("Z bezpečnostních důvodů se nejprve odhlaš a znovu přihlas. Potom smazání zopakuj.");throw error}await sb.auth.signOut({scope:"local"});currentUser=null;currentProfile=null;currentSessionId=null;document.getElementById("settingsDialog").classList.add("hidden");renderHome();document.getElementById("cloudNotice").textContent="Účet a cloudová data byly smazány. Nyní můžeš pokračovat jako host."}catch(e){msg.textContent=e.message||"Účet se nepodařilo smazat. Pokud chyba souvisí s opětovným přihlášením, odhlas se a přihlas znovu."}});
+<div class="dialog hidden" id="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+ <div class="dialog-card settings-card">
+  <h2 id="settingsTitle">NASTAVENÍ ÚČTU</h2>
+  <p class="dialog-subtitle" id="settingsName">Profil hráče</p>
+  <label class="form-label" for="settingsNickname">PŘEZDÍVKA</label>
+  <input class="form-input" id="settingsNickname" maxlength="20" autocomplete="nickname">
+  <label class="check-row" for="settingsLeaderboard">
+   <input type="checkbox" id="settingsLeaderboard">
+   <span>Souhlasím se zveřejněním přezdívky a bodového skóre ve veřejném žebříčku. Souhlas mohu kdykoli odvolat.</span>
+  </label>
+  <p class="legal-small settings-email" id="settingsEmailNote">E-mail je používán pouze pro přihlášení a není veřejný.</p>
+  <div class="dialog-message" id="settingsMessage" role="status"></div>
+  <section class="settings-danger-zone" aria-labelledby="deleteAccountHeading">
+   <h3 id="deleteAccountHeading">TRVALÉ SMAZÁNÍ ÚČTU</h3>
+   <p>Trvale odstraní tvůj hráčský profil, rozehrané cloudové hry a výsledky. Tuto akci nelze vrátit.</p>
+   <button class="action danger-action" id="deleteAccountButton" type="button">TRVALE SMAZAT ÚČET</button>
+  </section>
+  <div class="dialog-actions settings-actions">
+   <button class="action" id="logoutButton" type="button">ODHLÁSIT SE</button>
+   <button class="action" id="closeSettings" type="button">ZAVŘÍT</button>
+   <button class="action primary-action" id="saveSettings" type="button">ULOŽIT ZMĚNY</button>
+  </div>
  </div>
 </div>
 
@@ -127,7 +154,7 @@ const ALPHABET=Array.from("AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVXYÝZ
 const DIRS=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]],SIZE=10;
 const gridEl=document.getElementById("grid"),wordsEl=document.getElementById("words"),svg=document.getElementById("inkLayer");
 let board=[],found=new Set(),mistakes=0,lines=[],pointerStart=null,pointerId=null;
-let authMode="register",pendingEmail="",pendingNickname="",pendingLeaderboard=false,supabaseClient=null,currentUser=null,currentProfile=null,currentSessionId=null,cloudSaveTimer=null;
+let authMode="register",pendingEmail="",pendingNickname="",pendingLeaderboard=false,supabaseClient=null,authSubscription=null,currentUser=null,currentProfile=null,currentSessionId=null,cloudSaveTimer=null;
 let turnstileWidgetId=null,turnstileToken="",turnstileScriptPromise=null;
 const SUPABASE_URL=window.SUPABASE_CONFIG?.url||"";
 const SUPABASE_ANON_KEY=window.SUPABASE_CONFIG?.anonKey||"";
@@ -197,11 +224,43 @@ document.getElementById("backHome").addEventListener("click",showHome);
 document.getElementById("continueGame").addEventListener("click",()=>{if(!loadLocal())generate();showGame()});
 
 function renderHome(){const inUser=!!currentUser;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);if(inUser){document.getElementById("homeNickname").textContent=currentProfile?.nickname||"Hráč";document.getElementById("cloudNotice").textContent="Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje bez účtu. Cloudové účty se aktivují po doplnění konfigurace serveru."}}
-function openAccount(mode){authMode=mode;currentUser=null;currentProfile=null;document.getElementById("emailInput").value="";document.getElementById("emailInput").disabled=false;document.getElementById("nicknameInput").value="";document.getElementById("otpInput").value="";document.getElementById("ageCheck").checked=false;document.getElementById("leaderboardCheck").checked=false;document.getElementById("verifyCode").textContent="OVĚŘIT A POKRAČOVAT";document.getElementById("accountTitle").textContent=mode==="register"?"VYTVOŘIT ÚČET":"PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent=mode==="register"?"Založ si účet pro přenos postupu mezi zařízeními.":"Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.toggle("hidden",mode!=="register");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování ještě není nakonfigurované. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden");requestAnimationFrame(()=>initTurnstileWidget())}
+function openAccount(mode){authMode=mode;document.getElementById("emailInput").value="";document.getElementById("emailInput").disabled=false;document.getElementById("nicknameInput").value="";document.getElementById("otpInput").value="";document.getElementById("ageCheck").checked=false;document.getElementById("leaderboardCheck").checked=false;document.getElementById("verifyCode").textContent="OVĚŘIT A POKRAČOVAT";document.getElementById("accountTitle").textContent=mode==="register"?"VYTVOŘIT ÚČET":"PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent=mode==="register"?"Založ si účet pro přenos postupu mezi zařízeními.":"Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.toggle("hidden",mode!=="register");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování ještě není nakonfigurované. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden");requestAnimationFrame(()=>initTurnstileWidget())}
 document.getElementById("openRegister").addEventListener("click",()=>openAccount("register"));
 document.getElementById("openLogin").addEventListener("click",()=>openAccount("login"));
 document.getElementById("cancelAccount").addEventListener("click",()=>{document.getElementById("accountDialog").classList.add("hidden");resetTurnstile()});
-async function getSupabase(){if(!cloudConfigured())throw new Error("Cloudový účet ještě není nakonfigurovaný. Hraní jako host funguje dál.");if(supabaseClient)return supabaseClient;const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");supabaseClient=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return supabaseClient}
+function bindAuthStateListener(sb){
+ if(authSubscription)return;
+ const {data}=sb.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){
+   currentUser=null;currentProfile=null;currentSessionId=null;renderHome();return;
+  }
+  if(session?.user){
+   currentUser=session.user;
+   if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="USER_UPDATED"){
+    setTimeout(()=>{
+     if(currentUser?.id===session.user.id)hydrateSignedInUser(session.user).catch(e=>console.warn("Auth state restore failed",e.message));
+    },0);
+   }
+  }
+ });
+ authSubscription=data?.subscription||null;
+}
+async function getSupabase(){
+ if(!cloudConfigured())throw new Error("Cloudový účet ještě není nakonfigurovaný. Hraní jako host funguje dál.");
+ if(supabaseClient)return supabaseClient;
+ const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
+ supabaseClient=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+  auth:{
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true,
+   storage:window.localStorage,
+   storageKey:"sb-ntibfmvdvimrrkwtazmx-auth-token"
+  }
+ });
+ bindAuthStateListener(supabaseClient);
+ return supabaseClient;
+}
 document.getElementById("sendCode").addEventListener("click",async()=>{
  const email=document.getElementById("emailInput").value.trim();
  const nickname=document.getElementById("nicknameInput").value.trim();
@@ -266,7 +325,43 @@ document.getElementById("verifyCode").addEventListener("click",async()=>{
  }catch(e){document.getElementById("accountMessage").textContent=e.message||"Ověření se nepodařilo."}
  finally{btn.disabled=false}
 });
-async function restoreSession(){try{if(!cloudConfigured())return;const sb=await getSupabase();const {data}=await sb.auth.getSession();if(!data.session)return;currentUser=data.session.user;const {data:profile,error}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();if(!error){currentProfile=profile;currentSessionId=getDeviceSessionId();if(!loadLocal())generate();renderHome();loadCloudSessionsSummary()}}catch(e){console.warn("Restore session failed",e.message)}}
+async function hydrateSignedInUser(user){
+ const sb=supabaseClient||await getSupabase();
+ currentUser=user;
+ const {data:profile,error:profileError}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",user.id).maybeSingle();
+ if(profileError){
+  console.warn("Profile restore failed",profileError.message);
+  currentProfile=null;
+  renderHome();
+  document.getElementById("cloudNotice").textContent="Přihlášení je obnoveno, ale profil se nepodařilo načíst. Obnov stránku nebo zkus připojení.";
+  return;
+ }
+ currentProfile=profile||null;
+ if(!profile){
+  renderHome();
+  document.getElementById("cloudNotice").textContent="Účet je přihlášený, ale chybí hráčský profil. Otevři nastavení nebo kontaktuj správce.";
+  return;
+ }
+ currentSessionId=getDeviceSessionId();
+ if(!loadLocal()){
+  const {data:remote,error:remoteError}=await sb.from("game_sessions").select("id,level_id,state,updated_at").eq("id",currentSessionId).maybeSingle();
+  if(remoteError)console.warn("Cloud session restore failed",remoteError.message);
+  const state=remote?.state;
+  if(state&&Array.isArray(state.board)&&state.board.length===10){
+   board=state.board;found=new Set(state.found||[]);mistakes=state.mistakes||0;lines=state.lines||[];currentLevelId=state.levelId||remote.level_id||"forest-01";render();
+  }else generate();
+ }
+ renderHome();
+ await loadCloudSessionsSummary();
+}
+async function restoreSession(){
+ if(!cloudConfigured()){renderHome();return}
+ const sb=await getSupabase();
+ const {data,error}=await sb.auth.getSession();
+ if(error)throw error;
+ if(data.session?.user)await hydrateSignedInUser(data.session.user);
+ else{currentUser=null;currentProfile=null;currentSessionId=null;renderHome()}
+}
 async function loadCloudSessionsSummary(){if(!supabaseClient||!currentUser)return;const {data,error}=await supabaseClient.from("game_sessions").select("id,level_id,state,updated_at").order("updated_at",{ascending:false}).limit(10);if(error){console.warn(error.message);return}window.remoteSessions=data||[]}
 document.getElementById("showSessions").addEventListener("click",async()=>{
  const box=document.getElementById("sessionsList");box.textContent="Načítám uložené relace…";document.getElementById("sessionsDialog").classList.remove("hidden");
@@ -280,13 +375,23 @@ document.getElementById("showLeaderboard").addEventListener("click",async()=>{
  try{const sb=await getSupabase();const {data,error}=await sb.rpc("get_public_leaderboard");if(error)throw error;box.innerHTML="";if(!data?.length){box.textContent="Žebříček zatím nemá žádné výsledky.";return}data.forEach((p,i)=>{const row=document.createElement("div");row.className="leader-row";const rank=document.createElement("b");rank.textContent=String(i+1)+".";const name=document.createElement("span");name.textContent=p.nickname;const score=document.createElement("span");score.className="leader-score";score.textContent=(p.points||0)+" ★";row.append(rank,name,score);box.append(row)})}catch(e){box.textContent=e.message||"Žebříček zatím není dostupný."}
 });
 document.getElementById("closeLeaderboard").addEventListener("click",()=>document.getElementById("leaderboardDialog").classList.add("hidden"));
-document.getElementById("showAccountSettings").addEventListener("click",()=>{document.getElementById("settingsNickname").value=currentProfile?.nickname||"";document.getElementById("settingsLeaderboard").checked=!!currentProfile?.leaderboard_opt_in;document.getElementById("settingsMessage").textContent="E-mail je používán pouze pro přihlášení a není veřejný.";document.getElementById("settingsDialog").classList.remove("hidden")});
+document.getElementById("showAccountSettings").addEventListener("click",()=>{document.getElementById("settingsNickname").value=currentProfile?.nickname||"";document.getElementById("settingsLeaderboard").checked=!!currentProfile?.leaderboard_opt_in;document.getElementById("settingsName").textContent="Hráč: "+(currentProfile?.nickname||"—");document.getElementById("settingsEmailNote").textContent="Přihlášený e-mail: "+(currentUser?.email||"—")+". E-mail není veřejný.";document.getElementById("settingsMessage").textContent="";document.getElementById("settingsDialog").classList.remove("hidden")});
 document.getElementById("closeSettings").addEventListener("click",()=>document.getElementById("settingsDialog").classList.add("hidden"));
 document.getElementById("saveSettings").addEventListener("click",async()=>{const nickname=document.getElementById("settingsNickname").value.trim(),opt=document.getElementById("settingsLeaderboard").checked;const msg=document.getElementById("settingsMessage");if(!/^[A-Za-z0-9_]{3,20}$/.test(nickname)){msg.textContent="Přezdívka musí mít 3–20 povolených znaků.";return}try{const sb=await getSupabase();const {data,error}=await sb.rpc("update_profile_settings",{p_nickname:nickname,p_leaderboard_opt_in:opt});if(error)throw error;currentProfile=data;renderHome();msg.textContent="Nastavení bylo uloženo."}catch(e){msg.textContent=e.message||"Nastavení nelze uložit."}});
-document.getElementById("logoutButton").addEventListener("click",async()=>{if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSessionId=null;document.getElementById("settingsDialog").classList.add("hidden");renderHome()});
-document.getElementById("deleteAccountButton").addEventListener("click",async()=>{if(!confirm("Opravdu chceš trvale smazat svůj účet, profil a cloudově uložená data? Tuto akci nelze vrátit."))return;const msg=document.getElementById("settingsMessage");try{const sb=await getSupabase();const {error}=await sb.functions.invoke("delete-account",{region:"eu-central-1"});if(error)throw error;await sb.auth.signOut();currentUser=null;currentProfile=null;currentSessionId=null;document.getElementById("settingsDialog").classList.add("hidden");renderHome()}catch(e){msg.textContent="Účet se nepodařilo smazat: "+(e.message||"neznámá chyba")+". Dočasně požádej správce o výmaz."}});
+document.getElementById("logoutButton").addEventListener("click",async()=>{if(supabaseClient)await supabaseClient.auth.signOut({scope:"local"});currentUser=null;currentProfile=null;currentSessionId=null;document.getElementById("settingsDialog").classList.add("hidden");renderHome()});
+document.getElementById("deleteAccountButton").addEventListener("click",async()=>{if(!confirm("Opravdu chceš trvale smazat svůj účet, profil a cloudově uložená data? Tuto akci nelze vrátit."))return;const msg=document.getElementById("settingsMessage");try{const sb=await getSupabase();const {error}=await sb.functions.invoke("delete-account",{region:"eu-central-1"});if(error)throw error;await sb.auth.signOut({scope:"local"});currentUser=null;currentProfile=null;currentSessionId=null;document.getElementById("settingsDialog").classList.add("hidden");renderHome()}catch(e){msg.textContent="Účet se nepodařilo smazat: "+(e.message||"neznámá chyba")+". Dočasně požádej správce o výmaz."}});
 document.getElementById("reset").addEventListener("click",()=>{generate();document.getElementById("overlay").classList.remove("show")});
-function init(){if(!loadLocal())generate();renderHome();restoreSession()}
+async function init(){
+ if(!loadLocal())generate();
+ if(cloudConfigured()){
+  document.getElementById("signedOutMenu").classList.add("hidden");
+  document.getElementById("signedInMenu").classList.add("hidden");
+  document.getElementById("cloudNotice").textContent="Obnovuji přihlášení…";
+ }
+ try{await restoreSession()}
+ catch(e){console.warn("Restore session failed",e.message);currentUser=null;currentProfile=null;currentSessionId=null;renderHome();document.getElementById("cloudNotice").textContent="Přihlášení se nepodařilo obnovit. Zkontroluj připojení a obnov stránku."}
+ renderHome();
+}
 init();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
