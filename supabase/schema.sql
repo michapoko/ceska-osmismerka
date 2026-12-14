@@ -108,7 +108,8 @@ as $$
 declare v_user_id uuid := auth.uid();
 begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
-  if p_session_id is null or length(p_level_id) > 80 then raise exception 'Neplatná relace.'; end if;
+  if p_session_id is null or p_level_id <> 'forest-01' then raise exception 'Neplatná relace nebo neznámá úroveň.'; end if;
+  if p_state is null or jsonb_typeof(p_state) <> 'object' or octet_length(p_state::text) > 30000 then raise exception 'Neplatný nebo příliš velký stav hry.'; end if;
   insert into public.game_sessions(id,user_id,level_id,state,updated_at)
   values(p_session_id,v_user_id,p_level_id,p_state,now())
   on conflict (id) do update set state=excluded.state,level_id=excluded.level_id,updated_at=now()
@@ -118,16 +119,18 @@ end;
 $$;
 
 create or replace function public.submit_level_result(
-  p_level_id text, p_stars integer, p_mistakes integer
+  p_level_id text, p_mistakes integer
 ) returns void
 language plpgsql security definer set search_path = public, pg_temp
 as $$
 declare v_user_id uuid := auth.uid();
+  v_stars integer;
 begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
-  if p_stars not between 1 and 3 or p_mistakes < 0 or length(p_level_id) > 80 then raise exception 'Neplatný výsledek.'; end if;
+  if p_level_id <> 'forest-01' or p_mistakes < 0 or p_mistakes > 999 then raise exception 'Neplatný výsledek.'; end if;
+  v_stars := case when p_mistakes <= 2 then 3 when p_mistakes <= 5 then 2 else 1 end;
   insert into public.level_results(user_id,level_id,stars,mistakes)
-  values(v_user_id,p_level_id,p_stars,p_mistakes)
+  values(v_user_id,p_level_id,v_stars,p_mistakes)
   on conflict (user_id,level_id) do update
     set stars=greatest(public.level_results.stars,excluded.stars),
         mistakes=case
@@ -157,10 +160,10 @@ $$;
 revoke all on function public.register_profile(text,boolean,boolean) from public;
 revoke all on function public.update_profile_settings(text,boolean) from public;
 revoke all on function public.save_game_session(uuid,text,jsonb) from public;
-revoke all on function public.submit_level_result(text,integer,integer) from public;
+revoke all on function public.submit_level_result(text,integer) from public;
 revoke all on function public.get_public_leaderboard() from public;
 grant execute on function public.register_profile(text,boolean,boolean) to authenticated;
 grant execute on function public.update_profile_settings(text,boolean) to authenticated;
 grant execute on function public.save_game_session(uuid,text,jsonb) to authenticated;
-grant execute on function public.submit_level_result(text,integer,integer) to authenticated;
+grant execute on function public.submit_level_result(text,integer) to authenticated;
 grant execute on function public.get_public_leaderboard() to anon,authenticated;
