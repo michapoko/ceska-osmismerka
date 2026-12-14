@@ -245,8 +245,22 @@ document.getElementById("verifyCode").addEventListener("click",async()=>{
   const token=document.getElementById("otpInput").value.trim();if(!token)throw new Error("Zadej kód z e-mailu.");
   const sb=await getSupabase();const {data,error}=await sb.auth.verifyOtp({email:pendingEmail,token,type:"email"});if(error)throw error;currentUser=data.user;
   if(authMode==="register"){await finishProfileRegistration();return}
-  const {data:profile,error:profileError}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();
-  if(profileError)throw new Error("Účet existuje, ale profil není dokončen. Zkus znovu registraci nebo kontaktuj podporu.");
+  const {data:profile,error:profileError}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(!profile){
+   authMode="register";
+   document.getElementById("registerFields").classList.remove("hidden");
+   document.getElementById("requestCodeStep").classList.remove("hidden");
+   document.getElementById("verifyCodeStep").classList.add("hidden");
+   document.getElementById("emailInput").value=pendingEmail;
+   document.getElementById("emailInput").disabled=true;
+   document.getElementById("nicknameInput").value=currentUser.user_metadata?.nickname||"";
+   document.getElementById("sendCode").classList.add("hidden");
+   document.getElementById("verifyCode").classList.remove("hidden");
+   document.getElementById("verifyCode").textContent="DOKONČIT REGISTRACI";
+   document.getElementById("accountMessage").textContent="E-mail je potvrzený a účet existuje, ale hráčský profil chybí. Zkontroluj přezdívku, potvrď věk alespoň 15 let a dokonči registraci.";
+   return;
+  }
   currentProfile=profile;currentSessionId=getDeviceSessionId();if(!loadLocal())generate();save();
   document.getElementById("accountDialog").classList.add("hidden");renderHome();await loadCloudSessionsSummary();
  }catch(e){document.getElementById("accountMessage").textContent=e.message||"Ověření se nepodařilo."}
