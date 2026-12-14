@@ -153,53 +153,178 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
     <text x="390" y="492" font-size="13" letter-spacing="2" transform="rotate(-8 390 492)">LESNÍ POTOK</text>
     <text x="1120" y="555" font-size="12" letter-spacing="2" transform="rotate(8 1120 555)">POTOK POD POLÍM</text>
 
-    <!-- Jedna cesta propojuje lesní pěšinu, ulice a polní cestu. -->
-    <path d="M90 910C135 820 205 760 285 700S420 620 485 575S570 485 610 410S700 350 775 355S880 410 955 430S1055 425 1110 370S1245 305 1320 330S1435 380 1510 350"
-      fill="none" stroke="#a99b83" stroke-width="23" opacity=".25"/>
-    <path d="M90 910C135 820 205 760 285 700S420 620 485 575S570 485 610 410S700 350 775 355S880 410 955 430S1055 425 1110 370S1245 305 1320 330S1435 380 1510 350"
-      fill="none" stroke="#716653" stroke-width="2.2" stroke-dasharray="5 8"/>
-    <path d="M510 80C560 180 520 280 585 330S680 360 760 350S900 295 975 300"
-      fill="none" stroke="#b3a58f" stroke-width="15" opacity=".2"/>
-    <path d="M510 80C560 180 520 280 585 330S680 360 760 350S900 295 975 300"
-      fill="none" stroke="#8a7c65" stroke-width="1.8" stroke-dasharray="4 7"/>
+    <!-- Skutečné město: obytné bloky, čitelná uliční síť a jasně rozpoznatelné cíle. -->
+    <g id="cityRoads">
+     <g fill="none" stroke="#a99b83" stroke-width="31" opacity=".28" stroke-linecap="round">
+      <path d="M500 285C650 270 820 285 1035 270"/>
+      <path d="M500 495C660 480 850 510 1035 490"/>
+      <path d="M500 715C660 700 850 720 1035 705"/>
+      <path d="M650 85C635 240 660 370 645 500S650 730 650 865"/>
+      <path d="M845 80C825 235 855 365 840 510S850 730 840 865"/>
+      <path d="M1015 85C1000 245 1020 385 1005 520S1015 735 1010 865"/>
+      <path d="M500 390C585 380 625 385 690 390"/>
+      <path d="M840 600C900 590 965 600 1030 590"/>
+     </g>
+     <g fill="none" stroke="#f8f1e3" stroke-width="22" stroke-linecap="round">
+      <path d="M500 285C650 270 820 285 1035 270"/>
+      <path d="M500 495C660 480 850 510 1035 490"/>
+      <path d="M500 715C660 700 850 720 1035 705"/>
+      <path d="M650 85C635 240 660 370 645 500S650 730 650 865"/>
+      <path d="M845 80C825 235 855 365 840 510S850 730 840 865"/>
+      <path d="M1015 85C1000 245 1020 385 1005 520S1015 735 1010 865"/>
+     </g>
+     <g fill="none" stroke="#827864" stroke-width="1.7" stroke-dasharray="9 9" opacity=".9">
+      <path d="M500 285C650 270 820 285 1035 270"/>
+      <path d="M500 495C660 480 850 510 1035 490"/>
+      <path d="M500 715C660 700 850 720 1035 705"/>
+      <path d="M650 85C635 240 660 370 645 500S650 730 650 865"/>
+      <path d="M845 80C825 235 855 365 840 510S850 730 840 865"/>
+      <path d="M1015 85C1000 245 1020 385 1005 520S1015 735 1010 865"/>
+     </g>
+     <!-- Křižovatka s kruhovým objezdem a přechody. -->
+     <circle cx="650" cy="285" r="44" fill="#eee7d8" stroke="#817766" stroke-width="2"/>
+     <circle cx="650" cy="285" r="25" fill="#dfe2d4" stroke="#817766" stroke-width="1.5"/>
+     <use href="#tree" x="650" y="280" transform="translate(650 285) scale(.45) translate(-650 -280)"/>
+     <g stroke="#776e5f" stroke-width="2" fill="none">
+      <path d="M610 240l-8 -8m18 4l-7 -8m18 5l-6 -8M610 329l-8 8m18 -4l-7 8m18 -5l-6 8"/>
+     </g>
+     <!-- Tramvajové koleje podél hlavní třídy. -->
+     <path d="M690 285C770 280 900 285 1000 275M690 295C770 290 900 295 1000 285" fill="none" stroke="#625949" stroke-width="1.8"/>
+     <path d="M715 276v28m34 -30v28m34 -28v28m34 -28v28m34 -27v28m34 -29v28m34 -28v28m34 -28v28" stroke="#8a806d" stroke-width="1.2"/>
+     <g transform="translate(780 280)">
+      <rect x="-24" y="-13" width="48" height="24" rx="5" fill="#e8dfce" stroke="#625949" stroke-width="1.8"/>
+      <path d="M-16 -7h32M-14 3h7m7 0h7" fill="none" stroke="#625949" stroke-width="1.3"/>
+      <circle cx="-14" cy="12" r="3" fill="#625949"/><circle cx="14" cy="12" r="3" fill="#625949"/>
+     </g>
+     <text x="790" y="253" text-anchor="middle" font-size="11" letter-spacing="2">HLAVNÍ TŘÍDA</text>
+     <!-- Přechody pro chodce. -->
+     <g stroke="#8c826f" stroke-width="2.2">
+      <path d="M700 475v30m9 -31v30m9 -30v30m9 -30v30m9 -29v29"/>
+      <path d="M820 690v28m9 -29v28m9 -29v28m9 -28v28m9 -28v28"/>
+      <path d="M980 475v30m9 -31v30m9 -30v30m9 -30v30"/>
+     </g>
+    </g>
 
-    <!-- Město vzniká kolem cesty; domy a ulice nejsou uzavřené do samostatné plochy. -->
-    <g>
-     <use href="#house" transform="translate(590 145) scale(.9)"/>
-     <use href="#house" transform="translate(755 120) scale(1.05)"/>
-     <use href="#house" transform="translate(930 145) scale(.88)"/>
-     <use href="#house" transform="translate(575 330) scale(.8)"/>
-     <use href="#house" transform="translate(965 335) scale(.95)"/>
-     <use href="#house" transform="translate(865 705) scale(.82)"/>
-     <use href="#house" transform="translate(555 790) scale(.78)"/>
-    </g>
-    <g fill="none" stroke="#8b806d" stroke-width="2">
-     <path d="M535 235Q685 220 805 245T995 230M540 275Q690 260 820 282T1000 270"/>
-     <path d="M540 735Q690 715 820 738T1000 720"/>
-     <path d="M650 95Q630 230 665 365T650 690M900 90Q925 225 900 370T930 700"/>
-    </g>
-    <g fill="none" stroke="#625949" stroke-width="1.5" stroke-dasharray="5 5">
-     <path d="M535 235Q685 220 805 245T995 230M540 275Q690 260 820 282T1000 270"/>
-     <path d="M540 735Q690 715 820 738T1000 720"/>
+    <!-- Obytné domy a činžovní bloky v běžných městských ulicích. -->
+    <g id="cityHomes" stroke="#625949" stroke-width="1.8">
+     <g fill="#e8dfce">
+      <path d="M535 115l38 -20 40 20v58h-78Z"/><path d="M620 125l31 -17 34 17v50h-65Z"/>
+      <path d="M690 118l38 -20 39 20v60h-77Z"/><path d="M770 128l31 -16 34 16v48h-65Z"/>
+      <path d="M540 405l34 -18 36 18v55h-70Z"/><path d="M605 405l33 -17 36 17v56h-69Z"/>
+      <path d="M690 535l34 -18 37 18v58h-71Z"/><path d="M765 535l34 -18 37 18v58h-71Z"/>
+      <path d="M535 755l34 -18 37 18v55h-71Z"/><path d="M610 755l34 -18 37 18v55h-71Z"/>
+     </g>
+     <g fill="none" stroke-width="1.3">
+      <path d="M535 115l38 -20 40 20m7 10l31 -17 34 17m19 -7l38 -20 39 20m-8 10l31 -16 34 16"/>
+      <path d="M550 135h10v13h-10zm28 0h10v13h-10zm-28 25h10v13h-10zm28 0h10v13h-10z"/>
+      <path d="M704 135h11v14h-11zm28 0h11v14h-11zm-28 25h11v14h-11zm28 0h11v14h-11z"/>
+      <path d="M551 425h10v13h-10zm27 0h10v13h-10zm-27 22h10v13h-10zm27 0h10v13h-10z"/>
+      <path d="M702 555h11v14h-11zm29 0h11v14h-11zm-29 24h11v14h-11z"/>
+      <path d="M550 777h10v13h-10zm28 0h10v13h-10zm-28 22h10v13h-10zm28 0h10v13h-10z"/>
+     </g>
+     <g fill="none" stroke="#625949" stroke-width="1.6">
+      <path d="M535 115l38 -20 40 20M620 125l31 -17 34 17M690 118l38 -20 39 20M770 128l31 -16 34 16"/>
+     </g>
     </g>
 
-    <!-- Náměstí a park jsou součástí městské krajiny, park přirozeně navazuje na les. -->
-    <path d="M590 470Q650 435 725 455Q795 445 850 485Q890 535 850 590Q790 635 705 612Q630 628 585 570Q555 520 590 470Z"
-      fill="#eee9dc" fill-opacity=".72" stroke="#8f846f" stroke-width="1.8" stroke-dasharray="4 6"/>
-    <path d="M660 490Q710 465 760 490T805 540Q780 575 735 555T660 490Z" fill="none" stroke="#7d8e90" stroke-width="2.4"/>
+    <!-- Obchodní centrum s velkou prosklenou výlohou, vstupem a parkovištěm. -->
+    <g id="shoppingCentre">
+     <path d="M870 105l28 -19h92l24 19v132H870Z" fill="#e8dfce" stroke="#514b41" stroke-width="2.4"/>
+     <path d="M870 105l28 -19h92l24 19" fill="none" stroke="#514b41" stroke-width="2.4"/>
+     <rect x="884" y="123" width="117" height="27" fill="#ded3bd" stroke="#625949" stroke-width="1.5"/>
+     <text x="942" y="141" text-anchor="middle" font-size="11" font-weight="bold" letter-spacing="1.3">OBCHODNÍ CENTRUM</text>
+     <g fill="#d5e0dc" stroke="#625949" stroke-width="1.4">
+      <rect x="883" y="160" width="24" height="49"/><rect x="912" y="160" width="24" height="49"/>
+      <rect x="941" y="160" width="24" height="49"/><rect x="970" y="160" width="24" height="49"/>
+     </g>
+     <path d="M927 237v-26h31v26" fill="#eee7d8" stroke="#625949" stroke-width="1.5"/>
+     <text x="942" y="226" text-anchor="middle" font-size="9">VSTUP</text>
+     <g fill="none" stroke="#8e826e" stroke-width="1.3">
+      <path d="M875 250h125m-118 6h112m-105 6h98"/>
+      <path d="M880 245l14 -9m17 9l14 -9m17 9l14 -9m17 9l14 -9"/>
+     </g>
+     <text x="943" y="91" text-anchor="middle" font-size="10" letter-spacing="1.5">NÁKUPY A SLUŽBY</text>
+    </g>
+
+    <!-- Náměstí s radnicí a kašnou v samém středu města. -->
+    <g id="townSquare">
+     <path d="M705 365Q758 345 815 365L817 468Q760 488 705 466Z" fill="#eee7d8" stroke="#8e826f" stroke-width="2" stroke-dasharray="5 5"/>
+     <path d="M725 375l32 -18 32 18v37h-64Z" fill="#e8dfce" stroke="#625949" stroke-width="1.8"/>
+     <path d="M720 375l37 -25 37 25M747 350v-14m-5 0h10" fill="none" stroke="#625949" stroke-width="1.7"/>
+     <path d="M745 412v-17h24v17" fill="none" stroke="#625949" stroke-width="1.3"/>
+     <circle cx="780" cy="440" r="14" fill="#d9e0db" stroke="#625949" stroke-width="1.7"/>
+     <circle cx="780" cy="440" r="5" fill="none" stroke="#625949" stroke-width="1.2"/>
+     <path d="M780 422v-9m-18 27h-9m45 0h-9m-9 18v-8" stroke="#625949" stroke-width="1.3"/>
+     <g fill="none" stroke="#8d826f" stroke-width="1.2"><path d="M716 450h20m55 0h18m-90 9h20m55 0h18"/></g>
+    </g>
+
+    <!-- Městský park: stromy, klikaté cesty, rybník a dětské hřiště. -->
+    <g id="cityPark">
+     <path d="M520 530Q565 500 624 518Q682 525 690 580L680 677Q620 710 552 685Q510 650 520 580Z"
+       fill="#e2e4d7" stroke="#7d866e" stroke-width="2" stroke-dasharray="5 5"/>
+     <path d="M534 570Q575 540 619 560T675 590M535 640Q580 610 615 630T672 650" fill="none" stroke="#a79b84" stroke-width="4" stroke-linecap="round"/>
+     <path d="M555 585Q578 560 612 575Q642 594 624 615Q594 635 566 616Q548 604 555 585Z" fill="#d7e2df" stroke="#6f8288" stroke-width="1.7"/>
+     <path d="M585 568q8 -10 15 0m-6 -2v-9m-12 11h20" fill="none" stroke="#625949" stroke-width="1.2"/>
+     <g><use href="#tree" x="540" y="548" transform="translate(540 548) scale(.72) translate(-540 -548)"/>
+      <use href="#tree" x="654" y="548" transform="translate(654 548) scale(.72) translate(-654 -548)"/>
+      <use href="#tree" x="545" y="660" transform="translate(545 660) scale(.72) translate(-545 -660)"/>
+      <use href="#tree" x="653" y="665" transform="translate(653 665) scale(.72) translate(-653 -665)"/>
+      <use href="#tree" x="610" y="680" transform="translate(610 680) scale(.65) translate(-610 -680)"/></g>
+     <g fill="none" stroke="#625949" stroke-width="1.6">
+      <path d="M632 615v28m-11 -18h22m-18 -9l-8 -8m14 8l8 -8"/>
+      <path d="M638 633h27v20h-27zM644 633v-8h14v8"/>
+     </g>
+     <text x="605" y="700" text-anchor="middle" font-size="10" letter-spacing="1.2">MĚSTSKÝ PARK</text>
+    </g>
+
+    <!-- Kino s výrazným nápisem a filmovým pásem. -->
+    <g id="cityCinema">
+     <path d="M875 535l24 -18h92l23 18v112H875Z" fill="#e8dfce" stroke="#514b41" stroke-width="2.3"/>
+     <path d="M875 535l24 -18h92l23 18" fill="none" stroke="#514b41" stroke-width="2.3"/>
+     <rect x="890" y="539" width="108" height="29" fill="#dfd5c4" stroke="#625949" stroke-width="1.4"/>
+     <text x="944" y="558" text-anchor="middle" font-size="16" font-weight="bold" letter-spacing="3">KINO</text>
+     <rect x="890" y="580" width="108" height="48" fill="#d7dfdc" stroke="#625949" stroke-width="1.5"/>
+     <path d="M900 588h88m-88 8h88m-88 8h88m-88 8h88m-88 8h88" stroke="#9b927f" stroke-width="1"/>
+     <path d="M932 628v-28h24v28" fill="#eee7d8" stroke="#625949" stroke-width="1.5"/>
+     <g fill="#625949"><circle cx="897" cy="585" r="2"/><circle cx="991" cy="585" r="2"/><circle cx="897" cy="621" r="2"/><circle cx="991" cy="621" r="2"/></g>
+    </g>
+
+    <!-- Škola se školním dvorem a hřištěm v klidné obytné ulici. -->
+    <g id="citySchool">
+     <path d="M765 755l70 -30 72 30v91H765Z" fill="#e8dfce" stroke="#514b41" stroke-width="2.3"/>
+     <path d="M765 755l70 -30 72 30" fill="none" stroke="#514b41" stroke-width="2.3"/>
+     <rect x="813" y="763" width="45" height="22" fill="#dfd5c4" stroke="#625949" stroke-width="1.3"/>
+     <text x="835" y="778" text-anchor="middle" font-size="12" font-weight="bold" letter-spacing="1.4">ŠKOLA</text>
+     <g fill="#d5e0dc" stroke="#625949" stroke-width="1.3">
+      <rect x="779" y="792" width="15" height="18"/><rect x="802" y="792" width="15" height="18"/>
+      <rect x="855" y="792" width="15" height="18"/><rect x="879" y="792" width="15" height="18"/>
+     </g>
+     <path d="M830 846v-37h20v37" fill="#eee7d8" stroke="#625949" stroke-width="1.5"/>
+     <path d="M750 860h125m-118 -8v-14m18 14v-14m18 14v-14m18 14v-14" fill="none" stroke="#8d826f" stroke-width="1.5"/>
+     <g fill="none" stroke="#625949" stroke-width="1.5"><path d="M920 770v70m-8 -58h16m-16 20h16"/></g>
+    </g>
+
+    <!-- Další obytné domy a menší služby dotvářejí souvislou uliční zástavbu. -->
     <g>
-     <use href="#tree" x="600" y="470"/><use href="#tree" x="845" y="470"/><use href="#pine" x="620" y="605"/>
-     <use href="#tree" x="820" y="610"/><use href="#tree" x="520" y="460"/><use href="#tree" x="500" y="680"/>
+     <use href="#house" transform="translate(945 390) scale(.62)"/>
+     <use href="#house" transform="translate(945 440) scale(.58)"/>
+     <use href="#house" transform="translate(720 615) scale(.58)"/>
+     <use href="#house" transform="translate(735 810) scale(.48)"/>
     </g>
-    <path d="M570 650Q670 625 755 652T930 650" fill="none" stroke="#9e927c" stroke-width="12" opacity=".2"/>
-    <text x="745" y="580" text-anchor="middle" font-size="14" letter-spacing="2">MĚSTSKÝ PARK</text>
-    <text x="770" y="42" text-anchor="middle" font-size="19" font-weight="bold" letter-spacing="3">MĚSTO</text>
-    <text x="770" y="62" text-anchor="middle" font-size="11" letter-spacing="2">NÁMĚSTÍ · ULICE · STARÉ DOMY</text>
-    <text x="750" y="398" text-anchor="middle" font-size="12" letter-spacing="2">STARÉ NÁMĚSTÍ</text>
-    <g fill="none" stroke="#625949" stroke-width="1.8">
-     <path d="M735 410l18 -15 18 15v20h-36Z"/><path d="M730 410l23 -20 23 20"/>
-     <path d="M748 430v-12h11v12"/>
+    <g fill="none" stroke="#8a806d" stroke-width="1.3">
+     <path d="M690 610h70m-70 9h70m-70 9h70M680 625v28m8 -28v28m8 -28v28"/>
+     <path d="M895 670h115m-115 8h115m-115 8h115"/>
     </g>
+    <text x="770" y="43" text-anchor="middle" font-size="19" font-weight="bold" letter-spacing="3">MĚSTO</text>
+    <text x="770" y="63" text-anchor="middle" font-size="11" letter-spacing="2">OBYTNÉ ULICE · OBCHODY · PARKY A ŠKOLA</text>
+
+    <!-- Zastávky MHD a přechody ukazují, kudy se městem opravdu chodí. -->
+    <g fill="none" stroke="#625949" stroke-width="1.6">
+     <path d="M565 310v37m-9 -29h18m-18 8h18m-18 8h18"/>
+      <path d="M560 308h10l4 4v5h-14Z"/>
+     <path d="M968 305v28m-9 -19h18m-18 8h18m-18 8h18"/>
+    </g>
+    <text x="560" y="365" font-size="9" text-anchor="middle" letter-spacing="1">ZASTÁVKA</text>
 
     <!-- Město se postupně rozvolňuje do zahrad, sadů, polí a venkovských cest. -->
     <g fill="none" stroke="#a99b83" stroke-width="1.5">
@@ -251,7 +376,7 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
     <text x="35" y="890" font-size="10" letter-spacing="1.5">JEDEN SOUVISLÝ PLÁN KRAJINY · 18 ZASTAVENÍ</text>
     <g id="mapNodes"></g>
    </svg>
-   <div class="map-caption">Jedna krajina vede od lesa přes ulice a městský park až k vesnici, polím a kopcům. Čísla 1–18 označují jednotlivá zastavení. Klikni na místo a otevři jeho detail.</div>
+   <div class="map-caption">Jedna krajina vede od lesa přes skutečné město s ulicemi, obchodním centrem, parkem, kinem a školou až k vesnici, polím a kopcům. Čísla 1–18 označují jednotlivá zastavení.</div>
    <div class="legend">
     <span><i class="legend-dot"></i> Nové místo</span>
     <span><i class="legend-dot done"></i> Dokončeno</span>
