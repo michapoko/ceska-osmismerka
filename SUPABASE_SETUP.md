@@ -37,3 +37,13 @@
 - Region je kontrola umístění primárních dat, nikoli automatická záruka souladu s GDPR. Prověř DPA, zálohy, logy, subdodavatele a mezinárodní přenosy.
 - Edge Function pro smazání účtu se volá s regionem eu-central-1; funkce je nasazená globálně, ale volání je směrováno do Frankfurtu.
 - Knihovna Supabase JS se nyní načítá z esm.sh až po otevření účtových funkcí. Pokud chceme minimalizovat dalšího příjemce IP adresy, můžeme ji v další iteraci zabalit přímo do statických souborů aplikace.
+
+## Aktivace účtů až po kontrole
+Soubor supabase-config.js má přepínač accountsEnabled nastavený na false. Nezapínej ho, dokud nebude:
+- vytvořen a zabezpečen Supabase projekt v regionu eu-central-1;
+- spuštěno SQL schema a ověřeno RLS;
+- nastaven vlastní SMTP dodavatel a ověřena e-mailová šablona OTP;
+- doplněna a právně zkontrolována privacy.html s identitou správce a retenčními lhůtami;
+- doplněna CAPTCHA ochrana do front-endu a ověřena s Auth;
+- nasazena a otestována Edge Function delete-account.
+Po dokončení kontroly lze nastavit accountsEnabled na true. Do té doby zůstává bezpečně dostupné hostovské hraní.
