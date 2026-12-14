@@ -5,24 +5,23 @@
 - Project ref: `ntibfmvdvimrrkwtazmx`.
 - Region: Frankfurt / Central EU, `eu-central-1`.
 - Organizace je na plánu Free; cena za vytvoření projektu byla potvrzena jako **0 USD/měsíc**. Případné další účtované služby nebo limity je nutné sledovat v dashboardu.
-- Počáteční databázové schéma `supabase/schema.sql` už bylo úspěšně nasazeno.
+- Databázové schéma a následné migrace jsou nasazeny: `initial_game_schema`, `restrict_private_schema_access`, `grant_minimal_private_rpc_access`, `tighten_rpc_execute_privileges`, `restore_invoker_rpc_wrappers`.
 - RLS je zapnuté pro všechny tři datové tabulky.
 - Webová konfigurace obsahuje Project URL a veřejný publishable key, ale `accountsEnabled` zůstává **false**.
 
 ## Co už existuje
 - `index.html`: úvodní menu, host režim a UI pro OTP účet, přihlášení, žebříček a relace z jiných zařízení.
 - `supabase-config.js`: Project URL a publishable key; cloudové účty jsou bezpečně vypnuté.
-- `supabase/schema.sql`: tabulky, RLS a omezené RPC funkce. Privilegované helpery jsou v neveřejném schématu `private`; veřejné RPC wrappery používají `SECURITY INVOKER`.
-- `supabase/functions/delete-account/index.ts`: serverový endpoint pro smazání účtu; nově používá `@supabase/server`, ověřuje přihlášeného uživatele a vyžaduje čerstvé přihlášení (nejvýše 10 minut). Na produkční projekt se ještě musí nasadit.
+- `supabase/schema.sql`: aktuální zdrojový snapshot tabulek, RLS, privátních helperů a veřejných RPC wrapperů. Wrappery používají `SECURITY INVOKER`; klientské role mají úzce omezený přístup k helperům ve schématu `private`. Schéma `private` musí zůstat mimo Data API → Exposed schemas.
+- `supabase/functions/delete-account/index.ts`: serverový endpoint pro smazání účtu. Je nasazen v Supabase jako `delete-account`, stav `ACTIVE`, verze 1, `verify_jwt = true`. Používá `@supabase/server`, ověřuje vlastníka účtu a vyžaduje přihlášení mladší než 10 minut.
 - `privacy.html`: pracovní návrh informace o zpracování údajů; před zveřejněním musí být doplněn a právně zkontrolován.
 
 ## Zbývající kroky před aktivací účtů
-1. V Authentication → Providers → Email ověř nastavení e-mail OTP a potvrzování e-mailu.
-2. Uprav e-mailovou šablonu tak, aby zpráva obsahovala `{{ .Token }}` (jednorázový číselný kód).
-3. Pro skutečné uživatele nastav vlastní SMTP službu. Vestavěný SMTP Supabase je pouze pro testování: zprávy posílá jen na předem povolené adresy členů týmu a má nízký limit. Před výběrem SMTP dodavatele prověř jeho DPA, lokalitu, subdodavatele a retenční lhůty.
-4. Nastav Site URL na `https://michapoko.github.io` a povol Redirect URL `https://michapoko.github.io/ceska-osmismerka/`.
-5. Nasadit Edge Function `delete-account`. Bez CLI lze v Dashboardu otevřít [Edge Functions](https://supabase.com/dashboard/project/ntibfmvdvimrrkwtazmx/functions), vybrat **Deploy a new function → Via Editor**, vytvořit funkci `delete-account` a vložit celý obsah [index.ts](https://github.com/michapoko/ceska-osmismerka/blob/main/supabase/functions/delete-account/index.ts). Ponechat zapnuté **Verify JWT**. Funkce používá `@supabase/server` s `auth: 'user'`, `ctx.supabaseAdmin` a automaticky dostupný `SUPABASE_SECRET_KEYS`; tajný klíč se nikam nekopíruje. `supabase/config.toml` drží stejnou volbu pro budoucí CLI nasazení.
-6. Před otevřením registrací doplň identitu a kontakt správce, retenční lhůty, posuď DPA/subdodavatele a aktualizuj `privacy.html`.
+1. V Authentication → Providers → Email ověř nastavení OTP a potvrzení e-mailu; vlastník projektu hlásí, že OTP šablona s `{{ .Token }}` a URL konfigurace už jsou nastavené. Chybí end-to-end test doručení a ověření kódu.
+2. Vlastník projektu nastavil vlastní Gmail SMTP. Před ostrým provozem ještě ověřit doručitelnost, limity, podmínky účtu a vhodnost Gmailu pro očekávaný objem zpráv.
+3. Edge Function `delete-account` už je nasazená. Otevři [Edge Functions](https://supabase.com/dashboard/project/ntibfmvdvimrrkwtazmx/functions) pro kontrolu jejího stavu. Funkce má `Verify JWT` zapnuté a používá `@supabase/server` s `auth: 'user'` a serverový `ctx.supabaseAdmin`; žádný tajný klíč se nekopíruje do GitHubu.
+4. V Supabase Data API → Exposed schemas ověř, že `private` není mezi vystavenými schématy. Zůstaň u standardních veřejných schémat; interní helpery nesmí být dostupné jako samostatné REST RPC endpointy.
+5. Před otevřením registrací doplň identitu a adresu správce, konkrétní retenční lhůty a datum aktualizace, ověř DPA/subdodavatele a dokonči právní kontrolu `privacy.html`.
 7. Cloudflare Turnstile widget pro hostname `michapoko.github.io` byl vytvořen v režimu Managed.
 8. Veřejný Sitekey je uložen v `supabase-config.js`; klientská integrace v `index.html` načítá widget a předává token do `signInWithOtp`. Funkčnost vykreslení a získání tokenu byla vizuálně ověřena na iPadu.
 9. Majitel potvrdil zapnutí CAPTCHA ochrany v Supabase → Authentication → Attack Protection s poskytovatelem Cloudflare Turnstile a vložení Secret key. Hodnotu tajného klíče nelze zpětně číst ani nezávisle ověřit.
@@ -36,7 +35,7 @@
 - Herní relace jsou oddělené per zařízení; načtení relace z dalšího zařízení vytvoří novou relaci, aby souběžné hraní nepřepisovalo původní.
 - Skóre z klienta je zatím základně validováno, nikoli odolné proti sofistikovanému podvádění. Pro soutěžní veřejnou verzi bude vhodné serverové ověřování puzzle seedů a řešení.
 - Tlačítko pro smazání účtu volá `delete-account`. Funkce před nevratným výmazem požaduje autentizaci mladší než 10 minut, odvolá obnovovací relace a poté odstraní uživatele; FK k profilu, relacím a výsledkům mají `ON DELETE CASCADE`. Již vydané access tokeny mohou zůstat platné do expirace. Po nasazení je nutné otestovat celý tok na testovacím účtu.
-- První bezpečnostní kontrola databáze nenašla kritickou chybu. Supabase upozornil na informační nález `RLS Enabled No Policy` u `level_results`; tabulka je záměrně bez přímé klientské politiky a zápisy/čtení probíhají jen přes omezené RPC funkce. Druhý informační nález je nepoužitý index; v prázdné nové databázi není důvod ho zatím odstraňovat.
+- Aktuální Supabase linter nehlásí warning ani critical bezpečnostní problém. Zůstávají dva informační nálezy: `RLS Enabled No Policy` u `level_results` (záměrně bez přímého klientského přístupu; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx` v dosud prázdné databázi.
 - Právní text je návrh, nikoli právní stanovisko.
 
 ## Region a dodavatelé
@@ -48,7 +47,13 @@
 - SMTP Gmail, e-mailová OTP šablona a URL konfigurace byly nastaveny majitelem; jejich konkrétní hodnoty nejsou z administrace zpřístupněny, proto nejsou nezávisle ověřené.
 - Cloudflare Turnstile se úspěšně vykreslil v UI a vrátil token. Zpětné ověření tajného klíče na straně Supabase zatím nelze bez testovacího OTP požadavku potvrdit.
 - Databázové FK `profiles`, `game_sessions` a `level_results` odkazují na `auth.users` s `ON DELETE CASCADE`.
-- V projektu zatím nebyla nasazena žádná Edge Function.
+- V projektu je nasazena funkce `delete-account` (ACTIVE, verze 1, JWT verification zapnuto). Její logika zatím nebyla ověřena kompletním testovacím výmazem, protože registrace zůstávají vypnuté.
+
+## Aktuální technický stav databáze
+- Poslední audit ověřil: anonymní role nemůže spustit registrační RPC; role `authenticated` může volat registrační, profilové a herní RPC; veřejná role může volat pouze veřejný žebříček.
+- Klientské role nemají `USAGE` ani `EXECUTE` na interních helper funkcích v soukromém schématu? **Pozor: pro volání SECURITY INVOKER wrapperů mají nyní `USAGE` na schématu `private` a jednotlivé funkce mají cílené `EXECUTE` granty. Proto musí `private` zůstat mimo Data API Exposed schemas.**
+- Test `public.get_public_leaderboard()` proběhl a v prázdné databázi vrátil prázdný seznam.
+- Supabase linter: žádný warning/critical bezpečnostní nález; pouze výše popsané informační položky.
 
 ## Aktivace účtů až po kontrole
 `supabase-config.js` má `accountsEnabled: false`. Nezapínej ho, dokud nebudou hotové všechny kroky výše. Do té doby zůstává dostupné hostovské hraní.
