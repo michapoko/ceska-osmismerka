@@ -22,6 +22,8 @@
 
 ## Důležité poznámky
 - Věk 15+ je v aplikaci samostatné prohlášení; není to nezávislé ověření věku.
+- Veřejný provoz OTP registrací vyžaduje vlastní SMTP. Výchozí Supabase SMTP slouží jen pro testování a má restrikce adres i limit odesílání.
+- Před veřejným provozem zapni ochranu proti botům (např. Supabase CAPTCHA s Cloudflare Turnstile nebo hCaptcha) a uprav klientský kód tak, aby odesílal ověřovací token.
 - Veřejný žebříček je samostatný opt-in; výchozí hodnota je false.
 - E-mail se nevrací do veřejného žebříčku.
 - get_public_leaderboard vrací jen přezdívku, body a počet úrovní.
