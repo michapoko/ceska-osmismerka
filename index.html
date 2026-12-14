@@ -218,7 +218,35 @@ function setLevelDefinition(levelId){
  return true;
 }
 
-function generate(){board=Array.from({length:SIZE},()=>Array(SIZE).fill(""));for(const word of WORDS){const chars=Array.from(word);let placed=false;for(let tries=0;tries<10000&&!placed;tries++){const[dr,dc]=DIRS[Math.floor(Math.random()*8)],r=Math.floor(Math.random()*SIZE),c=Math.floor(Math.random()*SIZE),er=r+(chars.length-1)*dr,ec=c+(chars.length-1)*dc;if(er<0||er>=SIZE||ec<0||ec>=SIZE)continue;let fits=true;for(let i=0;i<chars.length;i++){const old=board[r+i*dr][c+i*dc];if(old&&old!==chars[i])fits=false}if(!fits)continue;for(let i=0;i<chars.length;i++)board[r+i*dr][c+i*dc]=chars[i];placed=true}if(!placed)throw Error("Nelze umístit "+word)}for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!board[r][c])board[r][c]=ALPHABET[Math.floor(Math.random()*ALPHABET.length)];found=new Set();mistakes=0;lines=[];render();save()}
+function generate(){
+ let generatedBoard=null;
+ const orderedWords=[...WORDS].sort((a,b)=>Array.from(b).length-Array.from(a).length);
+ for(let restart=0;restart<60&&!generatedBoard;restart++){
+  const candidateBoard=Array.from({length:SIZE},()=>Array(SIZE).fill(""));
+  let complete=true;
+  for(const word of orderedWords){
+   const chars=Array.from(word),placements=[];
+   for(const [dr,dc] of DIRS)for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+    const er=r+(chars.length-1)*dr,ec=c+(chars.length-1)*dc;
+    if(er<0||er>=SIZE||ec<0||ec>=SIZE)continue;
+    let fits=true;
+    for(let i=0;i<chars.length;i++){
+     const old=candidateBoard[r+i*dr][c+i*dc];
+     if(old&&old!==chars[i]){fits=false;break}
+    }
+    if(fits)placements.push({r,c,dr,dc});
+   }
+   if(!placements.length){complete=false;break}
+   const chosen=placements[Math.floor(Math.random()*placements.length)];
+   for(let i=0;i<chars.length;i++)candidateBoard[chosen.r+i*chosen.dr][chosen.c+i*chosen.dc]=chars[i];
+  }
+  if(complete)generatedBoard=candidateBoard;
+ }
+ if(!generatedBoard)throw Error("Tuto osmisměrku se nepodařilo sestavit. Zkus to prosím znovu.");
+ board=generatedBoard;
+ for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!board[r][c])board[r][c]=ALPHABET[Math.floor(Math.random()*ALPHABET.length)];
+ found=new Set();mistakes=0;lines=[];render();save();
+}
 function cellsFor(l){const dr=Math.sign(l.end.r-l.start.r),dc=Math.sign(l.end.c-l.start.c),n=Math.max(Math.abs(l.end.r-l.start.r),Math.abs(l.end.c-l.start.c));return Array.from({length:n+1},(_,i)=>({r:l.start.r+i*dr,c:l.start.c+i*dc}))}
 function render(){gridEl.innerHTML="";for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const e=document.createElement("div");e.className="cell";e.textContent=board[r][c];e.dataset.r=r;e.dataset.c=c;e.id="cell-"+r+"-"+c;if(lines.some(l=>cellsFor(l).some(p=>p.r===r&&p.c===c)))e.classList.add("found-letter");gridEl.append(e)}
  wordsEl.innerHTML="";WORDS.forEach(w=>{const e=document.createElement("div");e.className="word"+(found.has(w)?" done":"");const mark=document.createElement("span");mark.className="mark";mark.textContent=found.has(w)?"✓":"";const label=document.createElement("span");label.textContent=w;e.append(mark,label);wordsEl.append(e)});
