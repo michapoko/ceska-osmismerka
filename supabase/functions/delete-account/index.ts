@@ -27,7 +27,7 @@ const authenticatedHandler = withSupabase(
     const userId = ctx.userClaims?.sub;
     const authTime = Number(ctx.userClaims?.auth_time ?? 0);
     const authHeader = req.headers.get("Authorization") ?? "";
-    const accessToken = authHeader.replace(/^Bearer\\s+/i, "");
+    const accessToken = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
 
     if (!userId || !accessToken) {
       return jsonResponse({ code: "unauthorized", error: "Přihlášení je povinné." }, 401);
