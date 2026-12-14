@@ -226,6 +226,18 @@ as $$
   limit 100;
 $$;
 
+create or replace function private.get_my_level_results()
+returns table(level_id text,stars smallint,mistakes integer,completed_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select r.level_id,r.stars,r.mistakes,r.completed_at
+  from public.level_results r
+  where r.user_id = auth.uid();
+$;
+
 -- Server-only recent-auth-session check used by the delete-account Edge Function.
 -- The public wrapper is granted only to service_role; it is not an end-user RPC.
 create or replace function private.is_auth_session_recent(
@@ -249,6 +261,14 @@ as $
       and (s.not_after is null or s.not_after > now())
   );
 $;
+
+create or replace function public.get_my_level_results()
+returns table(level_id text,stars smallint,mistakes integer,completed_at timestamptz)
+language sql
+stable
+security invoker
+set search_path = ''
+as $ select * from private.get_my_level_results(); $;
 
 create or replace function public.is_auth_session_recent(
   p_user_id uuid,
@@ -281,6 +301,7 @@ revoke all on function private.update_profile_settings(text,boolean) from public
 revoke all on function private.save_game_session(uuid,text,jsonb) from public, anon, authenticated, service_role;
 revoke all on function private.submit_level_result(text,integer) from public, anon, authenticated, service_role;
 revoke all on function private.get_public_leaderboard() from public, anon, authenticated, service_role;
+revoke all on function private.get_my_level_results() from public, anon, authenticated, service_role;
 
 grant execute on function private.register_profile(text,boolean,boolean) to authenticated;
 grant execute on function private.update_profile_settings(text,boolean) to authenticated;
@@ -288,6 +309,7 @@ grant execute on function private.save_game_session(uuid,text,jsonb) to authenti
 grant execute on function private.submit_level_result(text,integer) to authenticated;
 -- The leaderboard helper returns only nicknames and scores from opted-in profiles.
 grant execute on function private.get_public_leaderboard() to anon, authenticated;
+grant execute on function private.get_my_level_results() to authenticated;
 
 -- Public RPC wrappers are SECURITY INVOKER, have an empty search_path, and can
 -- call only the narrowly granted helper functions in the non-exposed private schema.
@@ -336,9 +358,11 @@ revoke all on function public.update_profile_settings(text,boolean) from public,
 revoke all on function public.save_game_session(uuid,text,jsonb) from public, anon, authenticated, service_role;
 revoke all on function public.submit_level_result(text,integer) from public, anon, authenticated, service_role;
 revoke all on function public.get_public_leaderboard() from public, anon, authenticated, service_role;
+revoke all on function public.get_my_level_results() from public, anon, authenticated, service_role;
 
 grant execute on function public.register_profile(text,boolean,boolean) to authenticated;
 grant execute on function public.update_profile_settings(text,boolean) to authenticated;
 grant execute on function public.save_game_session(uuid,text,jsonb) to authenticated;
 grant execute on function public.submit_level_result(text,integer) to authenticated;
 grant execute on function public.get_public_leaderboard() to anon, authenticated;
+grant execute on function public.get_my_level_results() to authenticated;
