@@ -5,7 +5,7 @@
 - Project ref: `ntibfmvdvimrrkwtazmx`.
 - Region: Frankfurt / Central EU, `eu-central-1`.
 - Organizace je na plánu Free; cena za vytvoření projektu byla potvrzena jako **0 USD/měsíc**. Případné další účtované služby nebo limity je nutné sledovat v dashboardu.
-- Databázové schéma a následné migrace jsou nasazeny: `initial_game_schema`, `restrict_private_schema_access`, `grant_minimal_private_rpc_access`, `tighten_rpc_execute_privileges`, `restore_invoker_rpc_wrappers`, `add_recent_auth_session_check_for_deletion`.
+- Databázové schéma a následné migrace jsou nasazeny: `initial_game_schema`, `restrict_private_schema_access`, `grant_minimal_private_rpc_access`, `tighten_rpc_execute_privileges`, `restore_invoker_rpc_wrappers`, `add_recent_auth_session_check_for_deletion`, `allow_multiple_word_search_levels`, `add_own_level_results_rpc`, `add_animals_sublevel`, `add_town_and_outskirts_levels`.
 - RLS je zapnuté pro všechny tři datové tabulky.
 - Webová konfigurace obsahuje Project URL, veřejný publishable key a Turnstile Sitekey. `accountsEnabled` bylo během testování dočasně `true`, ale po úspěšném testu smazání bylo vráceno na **false**.
 
@@ -69,10 +69,14 @@
 Cloudové účty ponech vypnuté, dokud nebudou dokončeny end-to-end testy, ověření vystavených schémat, doplnění identifikace správce, retenčních lhůt a právní kontrola informace o soukromí.
 
 
-## Mapa hry a přírodní podúrovně
-- Herní katalog úrovní je sdílený v `levels.js`; používají jej herní obrazovka i samostatná stránka `mapa.html`.
-- První oblast je **Les na okraji města** a obsahuje šest zastavení: úvodní Lesní stezka (`forest-01`, zachovává původní slova i lokální postup), Zvířata v lese (`animals-01`), Stromy a květiny (`plants-01`), Tajemství potoka (`water-01`), Plody a houby (`berries-01`) a Křídla nad mýtinou (`birds-01`).
-- Stránka `mapa.html` obsahuje schematickou tužkovou mapu s klikacími zastaveními. Detail každého místa zobrazuje postup, počet zbývajících slov a hodnocení. Výběr spouští `index.html?level=<id>`.
-- Postup hosta i účtu se ukládá odděleně podle úrovně v `localStorage`. Při dokončení se ukládají hvězdičky pro mapu. Cloudové relace a výsledky používají samostatná ID úrovní; databázové RPC `save_game_session` a `submit_level_result` povolují všech šest zastavení první oblasti.
-- Přihlášená mapa (až budou cloudové účty znovu povoleny) načítá vlastní rozehrané relace z `game_sessions` přes existující RLS politiku `sessions_select_own` a pouze vlastní dokončené výsledky přes RPC `get_my_level_results`. Tato funkce má interní helper ve schématu `private` a veřejný wrapper `SECURITY INVOKER`; přímý klientský přístup k `level_results` zůstává zakázán. Bezpečnostní audit po přidání tohoto RPC nevrátil žádné security warning ani critical nálezy.
-- Service worker používá cache `ceska-osmismerka-v26`, která zahrnuje `mapa.html` a `levels.js`; navigace s `?level=` používá cachovanou stránku hry i při offline otevření.
+## Mapa hry – tři oblasti a 18 úrovní
+- Herní katalog všech oblastí a úrovní je sdílený v `levels.js`; používají jej herní obrazovka i samostatná stránka `mapa.html`.
+- Mapa má tři oblasti, každá obsahuje šest osmisměrek (celkem 18 úrovní a 144 slov):
+  - **Příroda – Les na okraji města:** Lesní stezka (`forest-01`, zachovává původní slova i uložený postup), Zvířata (`animals-01`), Rostliny (`plants-01`), Potok (`water-01`), Lesní plody (`berries-01`), Ptáci a hmyz (`birds-01`).
+  - **Město – Ulice, náměstí a parky:** Náměstí (`town-01`), Obchody (`town-02`), Doprava (`town-03`), Městský park (`town-04`), Kultura (`town-05`), Škola (`town-06`).
+  - **Za městem – Vesnice, pole a kopce:** Pole a louky (`beyond-01`), Vesnice (`beyond-02`), Kopce (`beyond-03`), Sad (`beyond-04`), Nádraží (`beyond-05`), Vyhlídka (`beyond-06`).
+- Každá úroveň má vlastní 10×10 mřížku, osm hledaných slov a vlastní lokální i cloudový postup. Generátor nejprve umisťuje delší slova a před vyplněním mřížky zkontroluje dostupná umístění; zkouška 1 800 náhodných mřížek proběhla bez selhání.
+- Stránka `mapa.html` obsahuje tužkou kreslený plán všech tří oblastí. Všech 18 bodů se vykresluje z katalogu a dostává jedinečné globální číslo 1–18; dokončené místo si číslo ponechá a stav dokončení se zobrazuje zvlášť. Kliknutí otevře detail místa, počet nalezených a zbývajících slov a hodnocení. Výběr spouští `index.html?level=<id>`.
+- Postup hosta i účtu se ukládá odděleně podle ID úrovně v `localStorage`. Při dokončení se ukládají hvězdičky pro mapu. Cloudové relace a výsledky používají samostatná ID úrovní; databázové RPC `save_game_session` a `submit_level_result` povolují všech 18 aktuálních ID a zachovávají několik starších ID pro kompatibilitu.
+- Přihlášená mapa (až budou cloudové účty znovu povoleny) načítá vlastní rozehrané relace z `game_sessions` přes existující RLS politiku `sessions_select_own` a pouze vlastní dokončené výsledky přes RPC `get_my_level_results`. Přímý klientský přístup k `level_results` zůstává zakázán.
+- Service worker používá cache `ceska-osmismerka-v27`, která zahrnuje `mapa.html` a `levels.js`; navigace s `?level=` používá cachovanou stránku hry i při offline otevření.
