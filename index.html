@@ -325,14 +325,27 @@ document.getElementById("verifyCode").addEventListener("click",async()=>{
  }catch(e){document.getElementById("accountMessage").textContent=e.message||"Ověření se nepodařilo."}
  finally{btn.disabled=false}
 });
+function isValidGameState(state){
+ return !!state&&Array.isArray(state.board)&&state.board.length===10&&state.board.every(row=>Array.isArray(row)&&row.length===10);
+}
+function applyGameState(state,fallbackLevelId){
+ board=state.board;
+ found=new Set(Array.isArray(state.found)?state.found:[]);
+ mistakes=Number(state.mistakes)||0;
+ lines=Array.isArray(state.lines)?state.lines:[];
+ currentLevelId=state.levelId||fallbackLevelId||"forest-01";
+ render();
+}
+function foundCount(state){
+ return Array.isArray(state?.found)?state.found.length:0;
+}
 async function hydrateSignedInUser(user){
  const sb=supabaseClient||await getSupabase();
  currentUser=user;
  const {data:profile,error:profileError}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",user.id).maybeSingle();
  if(profileError){
   console.warn("Profile restore failed",profileError.message);
-  currentProfile=null;
-  renderHome();
+  currentProfile=null;renderHome();
   document.getElementById("cloudNotice").textContent="Přihlášení je obnoveno, ale profil se nepodařilo načíst. Obnov stránku nebo zkus připojení.";
   return;
  }
@@ -342,16 +355,62 @@ async function hydrateSignedInUser(user){
   document.getElementById("cloudNotice").textContent="Účet je přihlášený, ale chybí hráčský profil. Otevři nastavení nebo kontaktuj správce.";
   return;
  }
- currentSessionId=getDeviceSessionId();
- if(!loadLocal()){
-  const {data:remote,error:remoteError}=await sb.from("game_sessions").select("id,level_id,state,updated_at").eq("id",currentSessionId).maybeSingle();
-  if(remoteError)console.warn("Cloud session restore failed",remoteError.message);
-  const state=remote?.state;
-  if(state&&Array.isArray(state.board)&&state.board.length===10){
-   board=state.board;found=new Set(state.found||[]);mistakes=state.mistakes||0;lines=state.lines||[];currentLevelId=state.levelId||remote.level_id||"forest-01";render();
-  }else generate();
+
+ const deviceKey="ceska-device-session-"+user.id;
+ let deviceSessionId=localStorage.getItem(deviceKey);
+ if(!deviceSessionId){deviceSessionId=crypto.randomUUID();localStorage.setItem(deviceKey,deviceSessionId)}
+ currentSessionId=deviceSessionId;
+
+ // Load this device's own account state, not the pre-login guest state.
+ let localState=null;
+ try{
+  const raw=localStorage.getItem(localStateKey());
+  if(raw){const parsed=JSON.parse(raw);if(isValidGameState(parsed))localState=parsed}
+ }catch(e){console.warn("Local account state unreadable",e.message)}
+
+ const {data:remoteRows,error:remoteError}=await sb.from("game_sessions")
+  .select("id,level_id,state,updated_at")
+  .order("updated_at",{ascending:false})
+  .limit(20);
+ if(remoteError)console.warn("Cloud session restore failed",remoteError.message);
+
+ // On a new device, prefer a more advanced cloud copy of the same level.
+ // Do not replace local progress with an older or less-complete session.
+ const levelForComparison=localState?.levelId||currentLevelId||"forest-01";
+ const candidates=(remoteRows||[]).filter(row=>row.level_id===levelForComparison&&isValidGameState(row.state));
+ candidates.sort((a,b)=>{
+  const progress=foundCount(b.state)-foundCount(a.state);
+  if(progress!==0)return progress;
+  const mistakesDiff=(Number(a.state.mistakes)||0)-(Number(b.state.mistakes)||0);
+  if(mistakesDiff!==0)return mistakesDiff;
+  return new Date(b.updated_at).getTime()-new Date(a.updated_at).getTime();
+ });
+ const bestRemote=candidates[0]||null;
+ const localProgress=foundCount(localState);
+ const remoteProgress=foundCount(bestRemote?.state);
+ const shouldRestoreRemote=!!bestRemote&&(
+  !localState||
+  (bestRemote.id!==deviceSessionId&&remoteProgress>localProgress)
+ );
+
+ if(shouldRestoreRemote){
+  applyGameState(bestRemote.state,bestRemote.level_id);
+  // Keep the other device's original session intact; create a separate copy
+  // for this device so simultaneous play cannot overwrite the source session.
+  currentSessionId=crypto.randomUUID();
+  localStorage.setItem(deviceKey,currentSessionId);
+  save();
+  renderHome();
+  document.getElementById("cloudNotice").textContent=
+   "Načetl jsem postup z jiného zařízení: "+remoteProgress+" nalezená slova. Tato kopie se ukládá samostatně.";
+ }else if(localState){
+  applyGameState(localState,localState.levelId);
+  renderHome();
+ }else{
+  // No account-local or cloud save yet: keep the current guest board and adopt it.
+  save();
+  renderHome();
  }
- renderHome();
  await loadCloudSessionsSummary();
 }
 async function restoreSession(){
