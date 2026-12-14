@@ -25,7 +25,7 @@ const authenticatedHandler = withSupabase(
     }
 
     const userId = ctx.userClaims?.id ?? ctx.jwtClaims?.sub;
-    const authTime = Number(ctx.jwtClaims?.auth_time ?? 0);
+    const sessionId = ctx.jwtClaims?.session_id;
     const authHeader = req.headers.get("Authorization") ?? "";
     const accessToken = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
 
@@ -33,12 +33,35 @@ const authenticatedHandler = withSupabase(
       return jsonResponse({ code: "unauthorized", error: "Přihlášení je povinné." }, 401);
     }
 
-    // Require a recent email OTP login before an irreversible account deletion.
-    const nowSeconds = Math.floor(Date.now() / 1000);
-    if (!authTime || nowSeconds - authTime > 10 * 60 || authTime > nowSeconds + 60) {
+    // Verify the exact JWT session against auth.sessions. Supabase projects
+    // using asymmetric JWT signing do not always include auth_time in the
+    // claims exposed by the edge SDK, so do not depend on that optional claim.
+    if (!sessionId) {
       return jsonResponse({
         code: "reauthentication_required",
-        error: "Před smazáním účtu se prosím z bezpečnostních důvodů znovu přihlas.",
+        error: "Chybí identifikace přihlašovací relace. Přihlas se prosím znovu.",
+      }, 403);
+    }
+
+    const { data: sessionIsRecent, error: sessionCheckError } =
+      await ctx.supabaseAdmin.rpc("is_auth_session_recent", {
+        p_user_id: userId,
+        p_session_id: sessionId,
+        p_max_age_seconds: 600,
+      });
+
+    if (sessionCheckError) {
+      console.error("delete-account: recent session check failed", sessionCheckError.message);
+      return jsonResponse({
+        code: "session_check_failed",
+        error: "Nepodařilo se ověřit čerstvost přihlášení. Účet nebyl smazán.",
+      }, 500);
+    }
+
+    if (sessionIsRecent !== true) {
+      return jsonResponse({
+        code: "reauthentication_required",
+        error: "Přihlas se prosím znovu a potom zopakuj smazání účtu.",
       }, 403);
     }
 
