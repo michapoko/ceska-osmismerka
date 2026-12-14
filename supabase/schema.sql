@@ -240,11 +240,17 @@ revoke all on function private.get_public_leaderboard() from public;
 
 -- Clients cannot invoke internal helpers or use the private schema directly.
 revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated, anon;
 revoke all on function private.register_profile(text,boolean,boolean) from public, anon, authenticated;
 revoke all on function private.update_profile_settings(text,boolean) from public, anon, authenticated;
 revoke all on function private.save_game_session(uuid,text,jsonb) from public, anon, authenticated;
 revoke all on function private.submit_level_result(text,integer) from public, anon, authenticated;
 revoke all on function private.get_public_leaderboard() from public, anon, authenticated;
+grant execute on function private.register_profile(text,boolean,boolean) to authenticated;
+grant execute on function private.update_profile_settings(text,boolean) to authenticated;
+grant execute on function private.save_game_session(uuid,text,jsonb) to authenticated;
+grant execute on function private.submit_level_result(text,integer) to authenticated;
+grant execute on function private.get_public_leaderboard() to anon, authenticated;
 
 -- Exposed RPC wrappers are deliberately narrow SECURITY DEFINER entry points.
 -- Execution is revoked from PUBLIC below and granted only to the required roles.
