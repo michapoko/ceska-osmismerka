@@ -160,7 +160,7 @@ document.getElementById("backHome").addEventListener("click",showHome);
 document.getElementById("continueGame").addEventListener("click",()=>{if(!loadLocal())generate();showGame()});
 
 function renderHome(){const inUser=!!currentUser;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);if(inUser){document.getElementById("homeNickname").textContent=currentProfile?.nickname||"Hráč";document.getElementById("cloudNotice").textContent="Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje bez účtu. Cloudové účty se aktivují po doplnění konfigurace serveru."}}
-function openAccount(mode){authMode=mode;document.getElementById("accountTitle").textContent=mode==="register"?"VYTVOŘIT ÚČET":"PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent=mode==="register"?"Založ si účet pro přenos postupu mezi zařízeními.":"Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.toggle("hidden",mode!=="register");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování ještě není nakonfigurované. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden")}
+function openAccount(mode){authMode=mode;currentUser=null;currentProfile=null;document.getElementById("emailInput").disabled=false;document.getElementById("verifyCode").textContent="OVĚŘIT A POKRAČOVAT";document.getElementById("accountTitle").textContent=mode==="register"?"VYTVOŘIT ÚČET":"PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent=mode==="register"?"Založ si účet pro přenos postupu mezi zařízeními.":"Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.toggle("hidden",mode!=="register");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování ještě není nakonfigurované. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden")}
 document.getElementById("openRegister").addEventListener("click",()=>openAccount("register"));
 document.getElementById("openLogin").addEventListener("click",()=>openAccount("login"));
 document.getElementById("cancelAccount").addEventListener("click",()=>document.getElementById("accountDialog").classList.add("hidden"));
@@ -179,19 +179,38 @@ document.getElementById("sendCode").addEventListener("click",async()=>{
   document.getElementById("requestCodeStep").classList.add("hidden");document.getElementById("verifyCodeStep").classList.remove("hidden");document.getElementById("sendCode").classList.add("hidden");document.getElementById("verifyCode").classList.remove("hidden");document.getElementById("accountMessage").textContent="Kód jsme poslali na "+email+". Zkontroluj také složku Spam."
  }catch(e){document.getElementById("accountMessage").textContent=e.message||"Kód se nepodařilo odeslat."}finally{btn.disabled=false}
 });
+async function finishProfileRegistration(){
+ const nickname=document.getElementById("nicknameInput").value.trim();
+ const age=document.getElementById("ageCheck").checked;
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(nickname)){document.getElementById("accountMessage").textContent="Přezdívka musí mít 3–20 znaků.";return}
+ if(!age){document.getElementById("accountMessage").textContent="Potvrď, že ti je alespoň 15 let.";return}
+ pendingNickname=nickname;pendingLeaderboard=document.getElementById("leaderboardCheck").checked;
+ const sb=await getSupabase();
+ const {data:profile,error}=await sb.rpc("register_profile",{p_nickname:pendingNickname,p_age_confirmed:true,p_leaderboard_opt_in:pendingLeaderboard});
+ if(error){
+  document.getElementById("requestCodeStep").classList.remove("hidden");
+  document.getElementById("verifyCodeStep").classList.add("hidden");
+  document.getElementById("emailInput").disabled=true;
+  document.getElementById("verifyCode").textContent="DOKONČIT REGISTRACI";
+  document.getElementById("accountMessage").textContent=(error.message||"Profil se nepodařilo uložit.")+" Oprav přezdívku nebo nastavení a zkus dokončit registraci znovu.";
+  return;
+ }
+ currentProfile=profile;currentSessionId=getDeviceSessionId();save();
+ document.getElementById("accountDialog").classList.add("hidden");renderHome();await loadCloudSessionsSummary();
+}
 document.getElementById("verifyCode").addEventListener("click",async()=>{
- const token=document.getElementById("otpInput").value.trim();if(!token){document.getElementById("accountMessage").textContent="Zadej kód z e-mailu.";return}
  const btn=document.getElementById("verifyCode");btn.disabled=true;document.getElementById("accountMessage").textContent="Ověřuji…";
- try{const sb=await getSupabase();const {data,error}=await sb.auth.verifyOtp({email:pendingEmail,token,type:"email"});if(error)throw error;currentUser=data.user;
-  if(authMode==="register"){
-   const {data:profile,error:profileError}=await sb.rpc("register_profile",{p_nickname:pendingNickname,p_age_confirmed:true,p_leaderboard_opt_in:pendingLeaderboard});
-   if(profileError)throw profileError;currentProfile=profile;
-  }else{
-   const {data:profile,error:profileError}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();
-   if(profileError)throw new Error("Účet existuje, ale profil není dokončen. Kontaktuj podporu.");currentProfile=profile;
-  }
-  currentSessionId=getDeviceSessionId();save();document.getElementById("accountDialog").classList.add("hidden");renderHome();await loadCloudSessionsSummary();
- }catch(e){document.getElementById("accountMessage").textContent=e.message||"Ověření se nepodařilo."}finally{btn.disabled=false}
+ try{
+  if(currentUser&&authMode==="register"){await finishProfileRegistration();return}
+  const token=document.getElementById("otpInput").value.trim();if(!token)throw new Error("Zadej kód z e-mailu.");
+  const sb=await getSupabase();const {data,error}=await sb.auth.verifyOtp({email:pendingEmail,token,type:"email"});if(error)throw error;currentUser=data.user;
+  if(authMode==="register"){await finishProfileRegistration();return}
+  const {data:profile,error:profileError}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();
+  if(profileError)throw new Error("Účet existuje, ale profil není dokončen. Zkus znovu registraci nebo kontaktuj podporu.");
+  currentProfile=profile;currentSessionId=getDeviceSessionId();if(!loadLocal())generate();save();
+  document.getElementById("accountDialog").classList.add("hidden");renderHome();await loadCloudSessionsSummary();
+ }catch(e){document.getElementById("accountMessage").textContent=e.message||"Ověření se nepodařilo."}
+ finally{btn.disabled=false}
 });
 async function restoreSession(){try{if(!cloudConfigured())return;const sb=await getSupabase();const {data}=await sb.auth.getSession();if(!data.session)return;currentUser=data.session.user;const {data:profile,error}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();if(!error){currentProfile=profile;currentSessionId=getDeviceSessionId();if(!loadLocal())generate();renderHome();loadCloudSessionsSummary()}}catch(e){console.warn("Restore session failed",e.message)}}
 async function loadCloudSessionsSummary(){if(!supabaseClient||!currentUser)return;const {data,error}=await supabaseClient.from("game_sessions").select("id,level_id,state,updated_at").order("updated_at",{ascending:false}).limit(10);if(error){console.warn(error.message);return}window.remoteSessions=data||[]}
