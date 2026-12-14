@@ -1,0 +1,155 @@
+-- Česká osmisměrka: základní Supabase schéma (EU projekt doporučen).
+-- Spusť celé v Supabase SQL Editoru nového projektu.
+-- E-mail zůstává v auth.users a nikdy se nevrací z veřejného žebříčku.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  nickname text not null,
+  leaderboard_opt_in boolean not null default false,
+  age_confirmed_at timestamptz not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint profiles_nickname_format check (nickname ~ '^[A-Za-z0-9_]{3,20}$')
+);
+create unique index if not exists profiles_nickname_lower_uq on public.profiles (lower(nickname));
+
+create table if not exists public.game_sessions (
+  id uuid primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  level_id text not null,
+  state jsonb not null,
+  updated_at timestamptz not null default now()
+);
+create index if not exists game_sessions_user_updated_idx on public.game_sessions (user_id, updated_at desc);
+
+create table if not exists public.level_results (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  level_id text not null,
+  stars smallint not null check (stars between 1 and 3),
+  mistakes integer not null check (mistakes >= 0),
+  completed_at timestamptz not null default now(),
+  primary key (user_id, level_id)
+);
+
+alter table public.profiles enable row level security;
+alter table public.game_sessions enable row level security;
+alter table public.level_results enable row level security;
+
+drop policy if exists "profile_select_own" on public.profiles;
+create policy "profile_select_own" on public.profiles for select to authenticated using (auth.uid() = id);
+
+drop policy if exists "sessions_select_own" on public.game_sessions;
+create policy "sessions_select_own" on public.game_sessions for select to authenticated using (auth.uid() = user_id);
+
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
+revoke all on public.game_sessions from anon, authenticated;
+grant select on public.game_sessions to authenticated;
+revoke all on public.level_results from anon, authenticated;
+
+create or replace function public.register_profile(
+  p_nickname text, p_age_confirmed boolean, p_leaderboard_opt_in boolean default false
+) returns public.profiles
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_profile public.profiles;
+  v_nickname text := trim(p_nickname);
+begin
+  if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
+  if p_age_confirmed is distinct from true then raise exception 'Pro cloudový účet je nutné potvrdit věk alespoň 15 let.'; end if;
+  if v_nickname !~ '^[A-Za-z0-9_]{3,20}$' then raise exception 'Přezdívka musí mít 3–20 znaků.'; end if;
+  insert into public.profiles(id, nickname, leaderboard_opt_in, age_confirmed_at)
+  values(v_user_id, v_nickname, coalesce(p_leaderboard_opt_in,false), now())
+  on conflict (id) do update set nickname=excluded.nickname, leaderboard_opt_in=excluded.leaderboard_opt_in, updated_at=now()
+  returning * into v_profile;
+  return v_profile;
+end;
+$$;
+
+create or replace function public.update_profile_settings(
+  p_nickname text, p_leaderboard_opt_in boolean
+) returns public.profiles
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_profile public.profiles;
+  v_nickname text := trim(p_nickname);
+begin
+  if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
+  if v_nickname !~ '^[A-Za-z0-9_]{3,20}$' then raise exception 'Přezdívka musí mít 3–20 znaků.'; end if;
+  update public.profiles set nickname=v_nickname, leaderboard_opt_in=coalesce(p_leaderboard_opt_in,false), updated_at=now()
+   where id=v_user_id returning * into v_profile;
+  if not found then raise exception 'Profil nebyl nalezen.'; end if;
+  return v_profile;
+end;
+$$;
+
+create or replace function public.save_game_session(
+  p_session_id uuid, p_level_id text, p_state jsonb
+) returns boolean
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
+  if p_session_id is null or length(p_level_id) > 80 then raise exception 'Neplatná relace.'; end if;
+  insert into public.game_sessions(id,user_id,level_id,state,updated_at)
+  values(p_session_id,v_user_id,p_level_id,p_state,now())
+  on conflict (id) do update set state=excluded.state,level_id=excluded.level_id,updated_at=now()
+  where public.game_sessions.user_id=v_user_id;
+  return true;
+end;
+$$;
+
+create or replace function public.submit_level_result(
+  p_level_id text, p_stars integer, p_mistakes integer
+) returns void
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
+  if p_stars not between 1 and 3 or p_mistakes < 0 or length(p_level_id) > 80 then raise exception 'Neplatný výsledek.'; end if;
+  insert into public.level_results(user_id,level_id,stars,mistakes)
+  values(v_user_id,p_level_id,p_stars,p_mistakes)
+  on conflict (user_id,level_id) do update
+    set stars=greatest(public.level_results.stars,excluded.stars),
+        mistakes=case
+          when excluded.stars>public.level_results.stars then excluded.mistakes
+          when excluded.stars=public.level_results.stars then least(public.level_results.mistakes,excluded.mistakes)
+          else public.level_results.mistakes end,
+        completed_at=case
+          when excluded.stars>public.level_results.stars
+            or (excluded.stars=public.level_results.stars and excluded.mistakes<public.level_results.mistakes)
+          then now() else public.level_results.completed_at end;
+end;
+$$;
+
+create or replace function public.get_public_leaderboard()
+returns table(position bigint,nickname text,points bigint,levels_completed bigint)
+language sql stable security definer set search_path = public, pg_temp
+as $$
+  select row_number() over(order by sum(r.stars) desc,count(*) desc,min(r.completed_at)),
+         p.nickname,sum(r.stars)::bigint,count(*)::bigint
+    from public.profiles p join public.level_results r on r.user_id=p.id
+   where p.leaderboard_opt_in=true
+   group by p.id,p.nickname
+   order by sum(r.stars) desc,count(*) desc,min(r.completed_at)
+   limit 100;
+$$;
+
+revoke all on function public.register_profile(text,boolean,boolean) from public;
+revoke all on function public.update_profile_settings(text,boolean) from public;
+revoke all on function public.save_game_session(uuid,text,jsonb) from public;
+revoke all on function public.submit_level_result(text,integer,integer) from public;
+revoke all on function public.get_public_leaderboard() from public;
+grant execute on function public.register_profile(text,boolean,boolean) to authenticated;
+grant execute on function public.update_profile_settings(text,boolean) to authenticated;
+grant execute on function public.save_game_session(uuid,text,jsonb) to authenticated;
+grant execute on function public.submit_level_result(text,integer,integer) to authenticated;
+grant execute on function public.get_public_leaderboard() to anon,authenticated;
