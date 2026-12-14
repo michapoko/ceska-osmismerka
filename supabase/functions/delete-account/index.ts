@@ -24,8 +24,8 @@ const authenticatedHandler = withSupabase(
       return jsonResponse({ code: "method_not_allowed", error: "Method not allowed." }, 405);
     }
 
-    const userId = ctx.userClaims?.sub;
-    const authTime = Number(ctx.userClaims?.auth_time ?? 0);
+    const userId = ctx.userClaims?.id ?? ctx.jwtClaims?.sub;
+    const authTime = Number(ctx.jwtClaims?.auth_time ?? 0);
     const authHeader = req.headers.get("Authorization") ?? "";
     const accessToken = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
 
