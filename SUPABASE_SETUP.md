@@ -7,7 +7,7 @@
 - Organizace je na plánu Free; cena za vytvoření projektu byla potvrzena jako **0 USD/měsíc**. Případné další účtované služby nebo limity je nutné sledovat v dashboardu.
 - Databázové schéma a následné migrace jsou nasazeny: `initial_game_schema`, `restrict_private_schema_access`, `grant_minimal_private_rpc_access`, `tighten_rpc_execute_privileges`, `restore_invoker_rpc_wrappers`.
 - RLS je zapnuté pro všechny tři datové tabulky.
-- Webová konfigurace obsahuje Project URL, veřejný publishable key a Turnstile Sitekey. `accountsEnabled` je nyní **dočasně true pouze pro kontrolovaný test OTP**; po testu se má vrátit na `false`.
+- Webová konfigurace obsahuje Project URL, veřejný publishable key a Turnstile Sitekey. `accountsEnabled` bylo během testování dočasně `true`, ale po úspěšném testu smazání bylo vráceno na **false**.
 
 ## Co už existuje
 - `index.html`: úvodní menu, host režim a UI pro OTP účet, přihlášení, žebříček a relace z jiných zařízení.
@@ -59,8 +59,8 @@
 - Test `public.get_public_leaderboard()` proběhl a v prázdné databázi vrátil prázdný seznam.
 - Supabase linter nehlásí warning ani critical bezpečnostní nález. Zůstávají dva informační nálezy: `level_results` bez přímé RLS politiky (záměrně; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx`.
 
-## Dočasný režim testování
-`supabase-config.js` má nyní `accountsEnabled: true` pouze pro kontrolovaný test OTP na známé adrese. Aplikace explicitně předává návratovou URL `https://michapoko.github.io/ceska-osmismerka/`. Aplikace je veřejně dostupná, takže během krátkého testovacího okna může registraci zkusit kdokoli. Ihned po testu vrať `accountsEnabled: false`. Toto dočasné povolení není souhlasem s ostrým veřejným spuštěním.
+## Stav po testu
+`supabase-config.js` má po úspěšném testu smazání účtu `accountsEnabled: false`. Cloudové registrace a přihlášení jsou dočasně vypnuté. Hostovské hraní zůstává dostupné. Účty znovu nezapínej, dokud nebude dokončena právní a provozní příprava veřejného spuštění.
 
 ## Ostré spuštění
 Cloudové účty ponech vypnuté, dokud nebudou dokončeny end-to-end testy, ověření vystavených schémat, doplnění identifikace správce, retenčních lhůt a právní kontrola informace o soukromí.
