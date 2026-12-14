@@ -1,10 +1,10 @@
 -- Česká osmisměrka – počáteční databázové schéma.
 -- Public API obálky jsou SECURITY INVOKER. Privilegované helpery jsou
 -- v neexponovaném schématu private, mají pevný search_path a kontrolují auth.uid().
+-- Důležité: schéma private nesmí být přidáno do Supabase Data API Exposed schemas.
 
 create schema if not exists private;
-revoke all on schema private from public;
--- No client role receives USAGE on the private schema.
+revoke all on schema private from public, anon, authenticated;
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -226,34 +226,27 @@ as $$
   limit 100;
 $$;
 
--- Only the minimum private helper execution privileges are granted.
-revoke all on function private.register_profile(text,boolean,boolean) from public;
-revoke all on function private.update_profile_settings(text,boolean) from public;
-revoke all on function private.save_game_session(uuid,text,jsonb) from public;
-revoke all on function private.submit_level_result(text,integer) from public;
-revoke all on function private.get_public_leaderboard() from public;
-
-
-
-
-
-
--- Clients cannot invoke internal helpers or use the private schema directly.
+-- Helper functions are intentionally kept in the non-exposed schema private.
+-- SECURITY INVOKER wrappers below require USAGE on this schema and narrowly scoped
+-- EXECUTE grants for their callers. Keep private OUT of Data API > Exposed schemas.
 revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to authenticated, anon;
-revoke all on function private.register_profile(text,boolean,boolean) from public, anon, authenticated;
-revoke all on function private.update_profile_settings(text,boolean) from public, anon, authenticated;
-revoke all on function private.save_game_session(uuid,text,jsonb) from public, anon, authenticated;
-revoke all on function private.submit_level_result(text,integer) from public, anon, authenticated;
-revoke all on function private.get_public_leaderboard() from public, anon, authenticated;
+grant usage on schema private to anon, authenticated;
+
+revoke all on function private.register_profile(text,boolean,boolean) from public, anon, authenticated, service_role;
+revoke all on function private.update_profile_settings(text,boolean) from public, anon, authenticated, service_role;
+revoke all on function private.save_game_session(uuid,text,jsonb) from public, anon, authenticated, service_role;
+revoke all on function private.submit_level_result(text,integer) from public, anon, authenticated, service_role;
+revoke all on function private.get_public_leaderboard() from public, anon, authenticated, service_role;
+
 grant execute on function private.register_profile(text,boolean,boolean) to authenticated;
 grant execute on function private.update_profile_settings(text,boolean) to authenticated;
 grant execute on function private.save_game_session(uuid,text,jsonb) to authenticated;
 grant execute on function private.submit_level_result(text,integer) to authenticated;
+-- The leaderboard helper returns only nicknames and scores from opted-in profiles.
 grant execute on function private.get_public_leaderboard() to anon, authenticated;
 
--- Exposed RPC wrappers are deliberately narrow SECURITY DEFINER entry points.
--- Execution is revoked from PUBLIC below and granted only to the required roles.
+-- Public RPC wrappers are SECURITY INVOKER, have an empty search_path, and can
+-- call only the narrowly granted helper functions in the non-exposed private schema.
 create or replace function public.register_profile(
   p_nickname text, p_age_confirmed boolean, p_leaderboard_opt_in boolean default false
 ) returns public.profiles
@@ -294,13 +287,14 @@ security invoker
 set search_path = ''
 as $$ select * from private.get_public_leaderboard(); $$;
 
-revoke all on function public.register_profile(text,boolean,boolean) from public;
-revoke all on function public.update_profile_settings(text,boolean) from public;
-revoke all on function public.save_game_session(uuid,text,jsonb) from public;
-revoke all on function public.submit_level_result(text,integer) from public;
-revoke all on function public.get_public_leaderboard() from public;
+revoke all on function public.register_profile(text,boolean,boolean) from public, anon, authenticated, service_role;
+revoke all on function public.update_profile_settings(text,boolean) from public, anon, authenticated, service_role;
+revoke all on function public.save_game_session(uuid,text,jsonb) from public, anon, authenticated, service_role;
+revoke all on function public.submit_level_result(text,integer) from public, anon, authenticated, service_role;
+revoke all on function public.get_public_leaderboard() from public, anon, authenticated, service_role;
+
 grant execute on function public.register_profile(text,boolean,boolean) to authenticated;
 grant execute on function public.update_profile_settings(text,boolean) to authenticated;
 grant execute on function public.save_game_session(uuid,text,jsonb) to authenticated;
 grant execute on function public.submit_level_result(text,integer) to authenticated;
-grant execute on function public.get_public_leaderboard() to anon,authenticated;
+grant execute on function public.get_public_leaderboard() to anon, authenticated;
