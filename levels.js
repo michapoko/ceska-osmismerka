@@ -73,7 +73,7 @@ window.GAME_MAP = {
           name: "Srdce města", mapLabel: "Náměstí",
           description: "Projdi se po hlavním náměstí a prohlédni si budovy, kašnu i tržiště.",
           hint: "Uprostřed města se potkávají lidé, příběhy i staré hodiny.",
-          x: 600, y: 220, labelSide: "below",
+          x: 760, y: 420, labelSide: "below",
           words: ["NÁMĚSTÍ", "RADNICE", "KAŠNA", "LAVIČKA", "HODINY", "SOCHA", "DLAŽBA", "TRH"]
         },
         {
@@ -81,7 +81,7 @@ window.GAME_MAP = {
           name: "Výlohy a obchůdky", mapLabel: "Obchody",
           description: "Nakoukni do výloh a zjisti, co všechno najdeš v městských obchodech.",
           hint: "Vůně čerstvého pečiva, knihy, pošta a světla výloh.",
-          x: 760, y: 405, labelSide: "above",
+          x: 970, y: 225, labelSide: "below",
           words: ["PEKÁRNA", "LÉKÁRNA", "OBCHOD", "KINO", "KAVÁRNA", "POŠTA", "VÝLOHA", "KNIHA"]
         },
         {
@@ -89,7 +89,7 @@ window.GAME_MAP = {
           name: "Městský ruch", mapLabel: "Doprava",
           description: "Sleduj město v pohybu. Najdi dopravní prostředky i místa, kde se zastavují.",
           hint: "Cinknutí tramvaje, zelená na semaforu a autobus na zastávce.",
-          x: 930, y: 220, labelSide: "below",
+          x: 555, y: 330, labelSide: "above",
           words: ["TRAMVAJ", "AUTOBUS", "KOLO", "TAXI", "VLAK", "SILNICE", "SEMAFOR", "ZASTÁVKA"]
         },
         {
@@ -97,7 +97,7 @@ window.GAME_MAP = {
           name: "Zelená oáza", mapLabel: "Městský park",
           description: "Na chvíli uteč od ruchu ulic do parku s lavičkami, hřištěm a rybníkem.",
           hint: "Pod korunami stromů je i ve velkém městě klid.",
-          x: 600, y: 650, labelSide: "above",
+          x: 585, y: 635, labelSide: "above",
           words: ["FONTÁNA", "HŘIŠTĚ", "LAVIČKA", "TRÁVNÍK", "KVĚTINA", "RYBNÍK", "MOSTEK", "STROM"]
         },
         {
@@ -105,7 +105,7 @@ window.GAME_MAP = {
           name: "Město příběhů", mapLabel: "Kultura",
           description: "Navštiv místa, kde se hraje, vystavuje, čte a poslouchá hudba.",
           hint: "Zhasnou světla, zvedne se opona a začíná představení.",
-          x: 760, y: 780, labelSide: "above",
+          x: 970, y: 625, labelSide: "below",
           words: ["DIVADLO", "MUZEUM", "GALERIE", "KONCERT", "HUDBA", "KNIHA", "OBRAZ", "JEVIŠTĚ"]
         },
         {
@@ -113,7 +113,7 @@ window.GAME_MAP = {
           name: "Školní dvůr", mapLabel: "Škola",
           description: "Prozkoumej třídu, školní pomůcky i zvonek, který oznamuje konec hodiny.",
           hint: "Sešit na lavici, tužka v ruce a tabule před tebou.",
-          x: 930, y: 650, labelSide: "above",
+          x: 940, y: 805, labelSide: "above",
           words: ["ŠKOLA", "TŘÍDA", "TABULE", "UČITEL", "ŽÁK", "SEŠIT", "TUŽKA", "ZVONEK"]
         }
       ]
