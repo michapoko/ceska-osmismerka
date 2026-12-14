@@ -17,7 +17,7 @@
 - `privacy.html`: pracovní návrh informace o zpracování údajů; před zveřejněním musí být doplněn a právně zkontrolován.
 
 ## Zbývající kroky před aktivací účtů
-1. Ověřit e-mailové OTP end-to-end: vlastník hlásí nastavenou šablonu s `{{ .Token }}`, URL konfiguraci i Gmail SMTP, ale zatím nebyl úspěšně otestován skutečný e-mail s kódem a jeho ověření.
+1. Ověřit e-mailové OTP end-to-end. Pro nové/nepotvrzené adresy Supabase používá šablonu **Confirm signup**, pro již potvrzené adresy **Magic link**. V obou šablonách musí být použito `{{ .Token }}` a nesmí v nich zůstat odkaz `{{ .ConfirmationURL }}`. Aplikace výslovně předává `emailRedirectTo = https://michapoko.github.io/ceska-osmismerka/`. V Supabase URL Configuration nastav Site URL na stejnou adresu a tuto adresu ponech v Redirect URLs.
 2. V Supabase **Data API → Exposed schemas** ověřit, že schéma `private` není vystavené. Klientské role mají úzce omezený databázový přístup k helperům ve schématu `private` kvůli volání `SECURITY INVOKER` wrapperů; přímé REST vystavení interních helperů není zamýšlené.
 3. Provést testovací registraci, přihlášení, synchronizaci a výmaz pouze na testovacím účtu. Před testem bude nutné dočasně povolit cloudové účty; nyní jsou vypnuté.
 4. Před otevřením registrací doplnit skutečnou identitu a adresu správce, konkrétní retenční lhůty a datum aktualizace, ověřit DPA/subdodavatele a nechat právně zkontrolovat `privacy.html`.
@@ -41,8 +41,8 @@
 - Knihovna Supabase JS se nyní načítá z esm.sh až po otevření účtových funkcí. Pokud chceme minimalizovat dalšího příjemce IP adresy, můžeme ji v další iteraci zabalit přímo do statických souborů aplikace.
 
 ## Stav ověření
-- SMTP Gmail, e-mailová OTP šablona a URL konfigurace byly nastaveny majitelem; jejich konkrétní hodnoty nejsou z administrace zpřístupněny, proto nejsou nezávisle ověřené.
-- Cloudflare Turnstile se úspěšně vykreslil v UI a vrátil token. Zpětné ověření tajného klíče na straně Supabase zatím nelze bez testovacího OTP požadavku potvrdit.
+- SMTP Gmail a URL konfigurace byly nastaveny majitelem, ale první registrační test ukázal, že šablona Confirm signup stále odesílá odkaz; Magic link/OTP šablona sama nestačí. Je nutné upravit obě šablony a ověřit Site URL v Supabase.
+- Cloudflare Turnstile se úspěšně vykreslil v UI a vrátil token. První registrační e-mail byl doručen, ale obsahoval potvrzovací odkaz; ten skončil na kořenové adrese GitHub Pages s `otp_expired`. Pravděpodobným důvodem je nepřizpůsobená šablona Confirm signup a chybějící explicitní `emailRedirectTo`. Aplikace už byla opravena, Supabase šablony čekají na ruční úpravu.
 - Databázové FK `profiles`, `game_sessions` a `level_results` odkazují na `auth.users` s `ON DELETE CASCADE`.
 - V projektu je nasazena funkce `delete-account` (ACTIVE, verze 1, JWT verification zapnuto). Její logika zatím nebyla ověřena kompletním testovacím výmazem, protože registrace zůstávají vypnuté.
 
@@ -53,7 +53,7 @@
 - Supabase linter nehlásí warning ani critical bezpečnostní nález. Zůstávají dva informační nálezy: `level_results` bez přímé RLS politiky (záměrně; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx`.
 
 ## Dočasný režim testování
-`supabase-config.js` má nyní `accountsEnabled: true` pouze pro kontrolovaný test OTP na známé adrese. Aplikace je veřejně dostupná, takže během krátkého testovacího okna může registraci zkusit kdokoli. Ihned po testu vrať `accountsEnabled: false`. Toto dočasné povolení není souhlasem s ostrým veřejným spuštěním.
+`supabase-config.js` má nyní `accountsEnabled: true` pouze pro kontrolovaný test OTP na známé adrese. Aplikace explicitně předává návratovou URL `https://michapoko.github.io/ceska-osmismerka/`. Aplikace je veřejně dostupná, takže během krátkého testovacího okna může registraci zkusit kdokoli. Ihned po testu vrať `accountsEnabled: false`. Toto dočasné povolení není souhlasem s ostrým veřejným spuštěním.
 
 ## Ostré spuštění
 Cloudové účty ponech vypnuté, dokud nebudou dokončeny end-to-end testy, ověření vystavených schémat, doplnění identifikace správce, retenčních lhůt a právní kontrola informace o soukromí.
