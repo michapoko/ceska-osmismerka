@@ -9,6 +9,7 @@ create table if not exists public.profiles (
   nickname text not null,
   leaderboard_opt_in boolean not null default false,
   leaderboard_consent_at timestamptz,
+  leaderboard_consent_withdrawn_at timestamptz,
   leaderboard_consent_version text,
   age_confirmed_at timestamptz not null,
   created_at timestamptz not null default now(),
@@ -64,11 +65,12 @@ begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
   if p_age_confirmed is distinct from true then raise exception 'Pro cloudový účet je nutné potvrdit věk alespoň 15 let.'; end if;
   if v_nickname !~ '^[A-Za-z0-9_]{3,20}$' then raise exception 'Přezdívka musí mít 3–20 znaků.'; end if;
-  insert into public.profiles(id, nickname, leaderboard_opt_in, leaderboard_consent_at, leaderboard_consent_version, age_confirmed_at)
-  values(v_user_id, v_nickname, coalesce(p_leaderboard_opt_in,false), case when coalesce(p_leaderboard_opt_in,false) then now() else null end, case when coalesce(p_leaderboard_opt_in,false) then 'leaderboard-v1' else null end, now())
+  insert into public.profiles(id, nickname, leaderboard_opt_in, leaderboard_consent_at, leaderboard_consent_withdrawn_at, leaderboard_consent_version, age_confirmed_at)
+  values(v_user_id, v_nickname, coalesce(p_leaderboard_opt_in,false), case when coalesce(p_leaderboard_opt_in,false) then now() else null end, null, case when coalesce(p_leaderboard_opt_in,false) then 'leaderboard-v1' else null end, now())
   on conflict (id) do update set nickname=excluded.nickname, leaderboard_opt_in=excluded.leaderboard_opt_in,
-    leaderboard_consent_at=case when excluded.leaderboard_opt_in and not public.profiles.leaderboard_opt_in then now() when not excluded.leaderboard_opt_in then null else public.profiles.leaderboard_consent_at end,
-    leaderboard_consent_version=case when excluded.leaderboard_opt_in then 'leaderboard-v1' else null end,
+    leaderboard_consent_at=case when excluded.leaderboard_opt_in and not public.profiles.leaderboard_opt_in then now() else public.profiles.leaderboard_consent_at end,
+    leaderboard_consent_withdrawn_at=case when excluded.leaderboard_opt_in then null when public.profiles.leaderboard_opt_in then now() else public.profiles.leaderboard_consent_withdrawn_at end,
+    leaderboard_consent_version=case when excluded.leaderboard_opt_in then 'leaderboard-v1' else public.profiles.leaderboard_consent_version end,
     updated_at=now()
   returning * into v_profile;
   return v_profile;
@@ -88,8 +90,9 @@ begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
   if v_nickname !~ '^[A-Za-z0-9_]{3,20}$' then raise exception 'Přezdívka musí mít 3–20 znaků.'; end if;
   update public.profiles set nickname=v_nickname, leaderboard_opt_in=coalesce(p_leaderboard_opt_in,false),
-    leaderboard_consent_at=case when coalesce(p_leaderboard_opt_in,false) and not leaderboard_opt_in then now() when not coalesce(p_leaderboard_opt_in,false) then null else leaderboard_consent_at end,
-    leaderboard_consent_version=case when coalesce(p_leaderboard_opt_in,false) then 'leaderboard-v1' else null end,
+    leaderboard_consent_at=case when coalesce(p_leaderboard_opt_in,false) and not leaderboard_opt_in then now() else leaderboard_consent_at end,
+    leaderboard_consent_withdrawn_at=case when coalesce(p_leaderboard_opt_in,false) then null when leaderboard_opt_in then now() else leaderboard_consent_withdrawn_at end,
+    leaderboard_consent_version=case when coalesce(p_leaderboard_opt_in,false) then 'leaderboard-v1' else leaderboard_consent_version end,
     updated_at=now()
    where id=v_user_id returning * into v_profile;
   if not found then raise exception 'Profil nebyl nalezen.'; end if;
