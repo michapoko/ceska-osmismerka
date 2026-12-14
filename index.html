@@ -116,6 +116,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
  </div>
 </div>
 
+<script src="./supabase-config.js"></script>
 <script>
 const WORDS=["JAVOR","LIŠKA","POTOK","SRNA","MECH","DATEL","KÁMEN","ZAJÍC"];
 const ALPHABET=Array.from("AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVXYÝZŽ");
@@ -192,7 +193,7 @@ document.getElementById("verifyCode").addEventListener("click",async()=>{
   currentSessionId=getDeviceSessionId();save();document.getElementById("accountDialog").classList.add("hidden");renderHome();await loadCloudSessionsSummary();
  }catch(e){document.getElementById("accountMessage").textContent=e.message||"Ověření se nepodařilo."}finally{btn.disabled=false}
 });
-async function restoreSession(){try{if(!cloudConfigured())return;const sb=await getSupabase();const {data}=await sb.auth.getSession();if(!data.session)return;currentUser=data.session.user;const {data:profile,error}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();if(!error){currentProfile=profile;currentSessionId=getDeviceSessionId();renderHome();loadCloudSessionsSummary()}}catch(e){console.warn("Restore session failed",e.message)}}
+async function restoreSession(){try{if(!cloudConfigured())return;const sb=await getSupabase();const {data}=await sb.auth.getSession();if(!data.session)return;currentUser=data.session.user;const {data:profile,error}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();if(!error){currentProfile=profile;currentSessionId=getDeviceSessionId();if(!loadLocal())generate();renderHome();loadCloudSessionsSummary()}}catch(e){console.warn("Restore session failed",e.message)}}
 async function loadCloudSessionsSummary(){if(!supabaseClient||!currentUser)return;const {data,error}=await supabaseClient.from("game_sessions").select("id,level_id,state,updated_at").order("updated_at",{ascending:false}).limit(10);if(error){console.warn(error.message);return}window.remoteSessions=data||[]}
 document.getElementById("showSessions").addEventListener("click",async()=>{
  const box=document.getElementById("sessionsList");box.textContent="Načítám uložené relace…";document.getElementById("sessionsDialog").classList.remove("hidden");
