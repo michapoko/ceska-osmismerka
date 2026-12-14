@@ -4,5 +4,6 @@
 window.SUPABASE_CONFIG = {
   url: "https://ntibfmvdvimrrkwtazmx.supabase.co",
   anonKey: "sb_publishable_VYLIgFViib7ZgXrnb_HuHQ_6olQ27rq",
+  turnstileSiteKey: "", // doplní se po vytvoření widgetu v Cloudflare
   accountsEnabled: false
 };
