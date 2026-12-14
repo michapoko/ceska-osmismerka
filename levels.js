@@ -15,6 +15,18 @@ window.GAME_MAP = {
           id: "forest-01",
           chapter: 1,
           sublevel: 1,
+          title: "LESNÍ STEZKA",
+          name: "První výprava do lesa",
+          mapLabel: "Lesní stezka",
+          description: "Rozhlédni se kolem sebe a poznej les jako celek. Tvoje první kroky vedou mezi stromy, vodou a lesními obyvateli.",
+          hint: "Javor, liška, potok, srna, mech, datel, kámen a zajíc. Všechno začíná tady.",
+          x: 130, y: 455,
+          words: ["JAVOR", "LIŠKA", "POTOK", "SRNA", "MECH", "DATEL", "KÁMEN", "ZAJÍC"]
+        },
+        {
+          id: "animals-01",
+          chapter: 1,
+          sublevel: 2,
           title: "ZVÍŘATA",
           name: "Zvířata v lese",
           mapLabel: "Zvířata",
@@ -26,7 +38,7 @@ window.GAME_MAP = {
         {
           id: "plants-01",
           chapter: 1,
-          sublevel: 2,
+          sublevel: 3,
           title: "ROSTLINY",
           name: "Stromy a květiny",
           mapLabel: "Rostliny",
@@ -38,7 +50,7 @@ window.GAME_MAP = {
         {
           id: "water-01",
           chapter: 1,
-          sublevel: 3,
+          sublevel: 4,
           title: "U POTOKA",
           name: "Tajemství potoka",
           mapLabel: "Potok",
@@ -50,7 +62,7 @@ window.GAME_MAP = {
         {
           id: "berries-01",
           chapter: 1,
-          sublevel: 4,
+          sublevel: 5,
           title: "LESNÍ PLODY",
           name: "Plody a houby",
           mapLabel: "Plody",
@@ -62,7 +74,7 @@ window.GAME_MAP = {
         {
           id: "birds-01",
           chapter: 1,
-          sublevel: 5,
+          sublevel: 6,
           title: "PTÁCI A HMYZ",
           name: "Křídla nad mýtinou",
           mapLabel: "Křídla",
