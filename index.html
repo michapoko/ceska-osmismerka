@@ -34,6 +34,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .action.primary-action{border-color:var(--ink);background:#e5dac4}
 .settings-actions{margin-top:16px}
 .settings-actions .action{min-height:38px}
+ .level-picker-list{display:grid;gap:9px;margin:12px 0}.level-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 13px;border:1px solid #9a8d78;background:rgba(255,255,255,.25);color:var(--ink);text-align:left}.level-choice:active{background:#e5dac4}.level-choice-main{display:grid;gap:4px;min-width:0}.level-choice-name{font-weight:bold;font-size:15px;letter-spacing:.04em}.level-choice-description{font-size:11px;color:var(--muted);line-height:1.35}.level-choice-status{font-size:12px;white-space:nowrap;color:#8a642c;font-weight:bold}.result-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 @media(max-width:420px){.settings-actions{justify-content:stretch}.settings-actions .action{flex:1;padding:9px 7px;font-size:9px}.settings-card{padding:18px}}
 
 @media(orientation:portrait){.game{flex-direction:column;gap:10px;justify-content:flex-start}.board-wrap{width:min(calc(100vw - 28px),49dvh,560px)}.words-panel{width:min(100%,560px);max-width:none;align-self:stretch}.words{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 8px}.word{font-size:clamp(13px,2.4vw,17px);gap:4px;min-height:23px}.word .mark{width:11px;height:11px}.words-title{margin-bottom:7px}.stats{flex-direction:row;justify-content:space-between;margin-top:8px;padding-top:7px}.footer{font-size:9px}}
@@ -63,6 +64,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
    <div class="cloud-pill">CLOUDOVÝ ÚČET</div>
    <div class="home-actions">
     <button class="home-button primary" id="continueGame">POKRAČOVAT VE HŘE</button>
+     <button class="home-button" id="selectLevelButton">VYBRAT KAPITOLU</button>
     <button class="home-button" id="showSessions">ROZEHRANÉ HRY NA JINÝCH ZAŘÍZENÍCH</button>
     <button class="home-button" id="showLeaderboard">ŽEBŘÍČEK HRÁČŮ</button>
     <button class="home-button" id="showAccountSettings">NASTAVENÍ ÚČTU</button>
@@ -74,7 +76,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 </section>
 
 <main class="app hidden" id="gameScreen">
- <header class="masthead"><div class="kicker">LIST PRO VOLNÝ ČAS</div><h1>OSMISMĚRKA</h1><div class="meta"><span>KAPITOLA 1 · PŘÍRODA</span><span>ÚROVEŇ 1</span></div></header>
+ <header class="masthead"><div class="kicker">LIST PRO VOLNÝ ČAS</div><h1>OSMISMĚRKA</h1><div class="meta"><span id="chapterMeta">KAPITOLA 1 · PŘÍRODA</span><span id="levelMeta">ÚROVEŇ 1</span></div></header>
  <section class="game">
   <div class="board-wrap" id="boardWrap"><div class="grid" id="grid" aria-label="Mřížka osmisměrky"></div><svg class="ink-layer" id="inkLayer" aria-hidden="true"></svg></div>
   <aside class="words-panel"><div class="words-title">NAJDI TATO SLOVA</div><div class="words" id="words"></div><div class="stats"><span id="foundCount">NALEZENO 0/8</span><span id="mistakes">CHYBNÉ TAHY 0</span></div><div class="notice">Slova mohou být vodorovně, svisle i diagonálně, v obou směrech.</div></aside>
@@ -82,7 +84,11 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
  <footer class="footer"><span>TAHEM PŘEJEĎ OD PRVNÍHO K POSLEDNÍMU PÍSMENU</span><div class="actions"><button class="action" id="backHome">MENU</button><button class="action" id="reset">NOVÁ MŘÍŽKA</button></div></footer>
 </main>
 
-<div class="overlay" id="overlay"><div class="card"><h2>VÝBORNĚ!</h2><p>Osmisměrka je vyluštěná.</p><div class="stars" id="stars">★★★</div><p id="resultText"></p><button class="action" id="closeResult">ZPĚT KE HŘE</button></div></div>
+<div class="overlay" id="overlay"><div class="card"><h2>VÝBORNĚ!</h2><p>Osmisměrka je vyluštěná.</p><div class="stars" id="stars">★★★</div><p id="resultText"></p><div class="result-actions"><button class="action" id="closeResult">ZPĚT KE HŘE</button><button class="action" id="resultSelectLevels">VÝBĚR KAPITOL</button><button class="action primary-action" id="nextLevelButton">DALŠÍ KAPITOLA</button></div></div></div>
+
+<div class="dialog hidden" id="levelDialog" role="dialog" aria-modal="true" aria-labelledby="levelDialogTitle">
+ <div class="dialog-card"><h2 id="levelDialogTitle">VYBER KAPITOLU</h2><p class="dialog-subtitle">Každá kapitola má vlastní osmisměrku a vlastní postup. Všechny kapitoly jsou volně přístupné.</p><div id="levelList" class="level-picker-list"></div><div class="dialog-actions"><button class="action" id="closeLevelDialog">ZAVŘÍT</button></div></div>
+</div>
 
 <div class="dialog hidden" id="accountDialog" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
  <div class="dialog-card">
@@ -149,7 +155,14 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 
 <script src="./supabase-config.js"></script>
 <script>
-const WORDS=["JAVOR","LIŠKA","POTOK","SRNA","MECH","DATEL","KÁMEN","ZAJÍC"];
+const LEVELS=[
+ {id:"forest-01",chapter:1,title:"PŘÍRODA",name:"Lesní stezka",description:"Zvířata, stromy a život v lese.",words:["JAVOR","LIŠKA","POTOK","SRNA","MECH","DATEL","KÁMEN","ZAJÍC"]},
+ {id:"city-01",chapter:2,title:"MĚSTO",name:"Městské ulice",description:"Místa a věci, které potkáváme ve městě.",words:["PRAHA","TRAMVAJ","MOST","PARK","ULICE","VĚŽ","DŮM","NÁMĚSTÍ"]},
+ {id:"kitchen-01",chapter:3,title:"KUCHYNĚ",name:"Dobroty ze spíže",description:"Ovoce, zelenina a něco dobrého na zub.",words:["HRUŠKA","CHLEBA","SÝR","MED","KOLÁČ","BRAMBOR","POLÉVKA","MRKEV"]},
+ {id:"sea-01",chapter:4,title:"U VODY",name:"Tajemství moře",description:"Život na pláži i pod hladinou.",words:["PLÁŽ","VLNA","MOŘE","RYBA","LOĎ","KORÁL","MAJÁK","RACEK"]},
+ {id:"mountains-01",chapter:5,title:"HORY",name:"Cesta na vrchol",description:"Výprava do hor a lesních cest.",words:["HORA","SKÁLA","CESTA","VLAK","MAPA","STAN","PRAMEN","ÚDOLÍ"]}
+];
+let WORDS=LEVELS[0].words;
 const ALPHABET=Array.from("AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVXYÝZŽ");
 const DIRS=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]],SIZE=10;
 const gridEl=document.getElementById("grid"),wordsEl=document.getElementById("words"),svg=document.getElementById("inkLayer");
@@ -191,7 +204,21 @@ function resetTurnstile(){
  turnstileToken="";
  if(turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);
 }
-let currentLevelId="forest-01";
+function getLastLevelKey(userId=null){return userId?"ceska-last-level-user-"+userId:"ceska-last-level-guest"}
+function readLastLevel(userId=null){
+ try{const id=localStorage.getItem(getLastLevelKey(userId));return LEVELS.some(level=>level.id===id)?id:"forest-01"}catch(e){return "forest-01"}
+}
+let currentLevelId=readLastLevel(null);
+function rememberLastLevel(){try{localStorage.setItem(getLastLevelKey(currentUser?.id||null),currentLevelId)}catch(e){}}
+function setLevelDefinition(levelId){
+ const level=LEVELS.find(item=>item.id===levelId);
+ if(!level)return false;
+ currentLevelId=level.id;WORDS=level.words;rememberLastLevel();
+ const chapter=document.getElementById("chapterMeta"),number=document.getElementById("levelMeta");
+ if(chapter)chapter.textContent="KAPITOLA "+level.chapter+" · "+level.title;
+ if(number)number.textContent="ÚROVEŇ "+level.chapter;
+ return true;
+}
 
 function generate(){board=Array.from({length:SIZE},()=>Array(SIZE).fill(""));for(const word of WORDS){const chars=Array.from(word);let placed=false;for(let tries=0;tries<3000&&!placed;tries++){const[dr,dc]=DIRS[Math.floor(Math.random()*8)],r=Math.floor(Math.random()*SIZE),c=Math.floor(Math.random()*SIZE),er=r+(chars.length-1)*dr,ec=c+(chars.length-1)*dc;if(er<0||er>=SIZE||ec<0||ec>=SIZE)continue;let fits=true;for(let i=0;i<chars.length;i++){const old=board[r+i*dr][c+i*dc];if(old&&old!==chars[i])fits=false}if(!fits)continue;for(let i=0;i<chars.length;i++)board[r+i*dr][c+i*dc]=chars[i];placed=true}if(!placed)throw Error("Nelze umístit "+word)}for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!board[r][c])board[r][c]=ALPHABET[Math.floor(Math.random()*ALPHABET.length)];found=new Set();mistakes=0;lines=[];render();save()}
 function cellsFor(l){const dr=Math.sign(l.end.r-l.start.r),dc=Math.sign(l.end.c-l.start.c),n=Math.max(Math.abs(l.end.r-l.start.r),Math.abs(l.end.c-l.start.c));return Array.from({length:n+1},(_,i)=>({r:l.start.r+i*dr,c:l.start.c+i*dc}))}
@@ -201,7 +228,15 @@ function render(){gridEl.innerHTML="";for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;
 function drawLines(preview=null){svg.innerHTML="";const rect=gridEl.getBoundingClientRect(),wrap=svg.getBoundingClientRect(),cw=rect.width/SIZE,ch=rect.height/SIZE;const p=q=>({x:(q.c+.5)*cw+rect.left-wrap.left,y:(q.r+.5)*ch+rect.top-wrap.top});const all=preview?[...lines,preview]:lines;all.forEach((l,i)=>{const a=p(l.start),b=p(l.end),path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M "+a.x+" "+a.y+" L "+b.x+" "+b.y);path.setAttribute("fill","none");path.setAttribute("stroke","#183b68");path.setAttribute("stroke-width",String(Math.max(2.4,cw*.065)));path.setAttribute("stroke-linecap","round");path.setAttribute("opacity",preview&&i===all.length-1?".58":".88");svg.append(path)})}
 function pointCell(x,y){const r=gridEl.getBoundingClientRect();return{c:Math.max(0,Math.min(9,Math.floor((x-r.left)/r.width*10))),r:Math.max(0,Math.min(9,Math.floor((y-r.top)/r.height*10)))}}
 function submit(start,end){const dr=end.r-start.r,dc=end.c-start.c;if(!dr&&!dc)return;const n=Math.max(Math.abs(dr),Math.abs(dc));if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))){mistakes++;render();save();return}const cells=cellsFor({start,end}),candidate=cells.map(p=>board[p.r][p.c]).join(""),reverse=Array.from(candidate).reverse().join(""),match=WORDS.find(w=>w===candidate||w===reverse);if(match){if(found.has(match))return;found.add(match);lines.push({start,end});render();save();if(found.size===WORDS.length)finish()}else{mistakes++;render();save()}}
-function finish(){const n=mistakes<=2?3:mistakes<=5?2:1;document.getElementById("stars").textContent="★".repeat(n)+"☆".repeat(3-n);document.getElementById("resultText").textContent="Chybné tahy: "+mistakes+". Získáváš "+n+" "+(n===1?"hvězdičku":"hvězdičky")+".";document.getElementById("overlay").classList.add("show");if(currentUser)submitLevelResult(n,mistakes)}
+function finish(){
+ const n=mistakes<=2?3:mistakes<=5?2:1;
+ recordLevelResult(currentLevelId,n);
+ document.getElementById("stars").textContent="★".repeat(n)+"☆".repeat(3-n);
+ document.getElementById("resultText").textContent="Chybné tahy: "+mistakes+". Získáváš "+n+" "+(n===1?"hvězdičku":"hvězdičky")+".";
+ document.getElementById("nextLevelButton").classList.toggle("hidden",LEVELS.findIndex(level=>level.id===currentLevelId)>=LEVELS.length-1);
+ document.getElementById("overlay").classList.add("show");
+ if(currentUser)submitLevelResult(n,mistakes);
+}
 gridEl.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;e.preventDefault();pointerId=e.pointerId;gridEl.setPointerCapture(pointerId);pointerStart=pointCell(e.clientX,e.clientY);drawLines({start:pointerStart,end:pointerStart})});
 gridEl.addEventListener("pointermove",e=>{if(pointerId!==e.pointerId||!pointerStart)return;e.preventDefault();drawLines({start:pointerStart,end:pointCell(e.clientX,e.clientY)})});
 gridEl.addEventListener("pointerup",e=>{if(pointerId!==e.pointerId||!pointerStart)return;const start=pointerStart,end=pointCell(e.clientX,e.clientY);pointerStart=null;pointerId=null;drawLines();submit(start,end)});
@@ -210,18 +245,136 @@ document.getElementById("reset").addEventListener("click",()=>{generate();docume
 document.getElementById("closeResult").addEventListener("click",()=>document.getElementById("overlay").classList.remove("show"));
 window.addEventListener("resize",()=>drawLines());
 
-function localStateKey(){return currentUser?"ceska-game-state-user-"+currentUser.id:"ceska-game-state-guest"}
-function getDeviceSessionId(){if(!currentUser)return null;const k="ceska-device-session-"+currentUser.id;let id=localStorage.getItem(k);if(!id){id=crypto.randomUUID();localStorage.setItem(k,id)}return id}
+function localStateKey(levelId=currentLevelId){return currentUser?"ceska-game-state-user-"+currentUser.id+"-"+levelId:"ceska-game-state-guest-"+levelId}
+function legacyLocalStateKey(){return currentUser?"ceska-game-state-user-"+currentUser.id:"ceska-game-state-guest"}
+function deviceSessionStorageKey(levelId=currentLevelId,userId=currentUser?.id){return "ceska-device-session-"+userId+"-"+levelId}
+function getDeviceSessionId(levelId=currentLevelId,userId=currentUser?.id){
+ if(!userId)return null;
+ const key=deviceSessionStorageKey(levelId,userId);
+ let id=localStorage.getItem(key);
+ if(!id){id=crypto.randomUUID();localStorage.setItem(key,id)}
+ return id;
+}
 function stateSnapshot(){return{board,found:[...found],mistakes,lines,levelId:currentLevelId,updatedAt:new Date().toISOString()}}
-function save(){try{const state=stateSnapshot();localStorage.setItem(localStateKey(),JSON.stringify(state));if(currentUser&&supabaseClient){if(!currentSessionId)currentSessionId=getDeviceSessionId();clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>saveCloudSession(state),700)}}catch(e){console.warn("Local save failed",e)}}
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(localStateKey()));if(!s||!Array.isArray(s.board)||s.board.length!==10)return false;board=s.board;found=new Set(s.found||[]);mistakes=s.mistakes||0;lines=s.lines||[];currentLevelId=s.levelId||"forest-01";render();return true}catch(e){return false}}
-async function saveCloudSession(state){if(!supabaseClient||!currentUser)return;const sessionId=currentSessionId||getDeviceSessionId();currentSessionId=sessionId;const {error}=await supabaseClient.rpc("save_game_session",{p_session_id:sessionId,p_level_id:currentLevelId,p_state:state});if(error)console.warn("Cloud save failed",error.message)}
-async function submitLevelResult(_stars,wrong){if(!supabaseClient||!currentUser)return;const {error}=await supabaseClient.rpc("submit_level_result",{p_level_id:currentLevelId,p_mistakes:wrong});if(error)console.warn("Score sync failed",error.message)}
-function showGame(){document.getElementById("homeScreen").classList.add("hidden");document.getElementById("gameScreen").classList.remove("hidden");if(!board.length&&!loadLocal())generate();requestAnimationFrame(drawLines)}
-function showHome(){document.getElementById("gameScreen").classList.add("hidden");document.getElementById("homeScreen").classList.remove("hidden");document.getElementById("overlay").classList.remove("show");renderHome()}
-document.getElementById("guestPlay").addEventListener("click",()=>{currentUser=null;currentProfile=null;currentSessionId=null;if(!loadLocal())generate();showGame()});
+function save(){
+ try{
+  const levelId=currentLevelId,state=stateSnapshot();
+  localStorage.setItem(localStateKey(levelId),JSON.stringify(state));
+  rememberLastLevel();
+  if(currentUser&&supabaseClient){
+   const sessionId=currentSessionId||getDeviceSessionId(levelId);
+   currentSessionId=sessionId;
+   clearTimeout(cloudSaveTimer);
+   cloudSaveTimer=setTimeout(()=>saveCloudSession(state,levelId,sessionId),700);
+  }
+ }catch(e){console.warn("Local save failed",e)}
+}
+function loadLocal(levelId=currentLevelId){
+ try{
+  if(!setLevelDefinition(levelId))return false;
+  let raw=localStorage.getItem(localStateKey(levelId));
+  if(!raw&&levelId==="forest-01")raw=localStorage.getItem(legacyLocalStateKey());
+  if(!raw)return false;
+  const s=JSON.parse(raw);
+  if(!s||!Array.isArray(s.board)||s.board.length!==10||s.levelId&&s.levelId!==levelId)return false;
+  board=s.board;found=new Set(s.found||[]);mistakes=Number(s.mistakes)||0;lines=s.lines||[];currentLevelId=levelId;
+  if(!localStorage.getItem(localStateKey(levelId)))localStorage.setItem(localStateKey(levelId),JSON.stringify({...s,levelId}));
+  render();return true;
+ }catch(e){return false}
+}
+async function saveCloudSession(state,levelId,sessionId){
+ if(!supabaseClient||!currentUser)return;
+ const {error}=await supabaseClient.rpc("save_game_session",{p_session_id:sessionId,p_level_id:levelId,p_state:state});
+ if(error)console.warn("Cloud save failed",error.message);
+}
+async function submitLevelResult(_stars,wrong){
+ if(!supabaseClient||!currentUser)return;
+ const {error}=await supabaseClient.rpc("submit_level_result",{p_level_id:currentLevelId,p_mistakes:wrong});
+ if(error)console.warn("Score sync failed",error.message);
+}
+function readLevelProgress(){
+ try{return JSON.parse(localStorage.getItem(currentUser?"ceska-level-progress-user-"+currentUser.id:"ceska-level-progress-guest")||"{}")}catch(e){return{}}
+}
+function recordLevelResult(levelId,stars){
+ const progress=readLevelProgress();
+ progress[levelId]=Math.max(Number(progress[levelId])||0,stars);
+ try{localStorage.setItem(currentUser?"ceska-level-progress-user-"+currentUser.id:"ceska-level-progress-guest",JSON.stringify(progress))}catch(e){}
+}
+function renderLevelPicker(){
+ const list=document.getElementById("levelList"),progress=readLevelProgress();
+ list.innerHTML="";
+ LEVELS.forEach(level=>{
+  const stars=Math.max(0,Math.min(3,Number(progress[level.id])||0));
+  const button=document.createElement("button");button.type="button";button.className="level-choice";
+  const main=document.createElement("span");main.className="level-choice-main";
+  const name=document.createElement("span");name.className="level-choice-name";name.textContent=level.chapter+". "+level.name;
+  const description=document.createElement("span");description.className="level-choice-description";description.textContent=level.description;
+  const status=document.createElement("span");status.className="level-choice-status";status.textContent=stars?"★".repeat(stars)+"☆".repeat(3-stars):"NOVÁ";
+  main.append(name,description);button.append(main,status);
+  button.addEventListener("click",()=>startLevel(level.id));
+  list.append(button);
+ });
+}
+function openLevelPicker(){renderLevelPicker();document.getElementById("overlay").classList.remove("show");document.getElementById("levelDialog").classList.remove("hidden")}
+async function startLevel(levelId){
+ if(!setLevelDefinition(levelId))return;
+ document.getElementById("levelDialog").classList.add("hidden");
+ document.getElementById("overlay").classList.remove("show");
+ board=[];found=new Set();mistakes=0;lines=[];
+ currentSessionId=currentUser?getDeviceSessionId(levelId):null;
+ const hasLocal=loadLocal(levelId);
+ const localState=hasLocal?stateSnapshot():null;
+ let restoredRemote=false;
+ if(currentUser&&supabaseClient){
+  try{
+   const {data,error}=await supabaseClient.from("game_sessions").select("id,level_id,state,updated_at").eq("level_id",levelId).order("updated_at",{ascending:false}).limit(20);
+   if(error)throw error;
+   const candidates=(data||[]).filter(row=>row.level_id===levelId&&isValidGameState(row.state));
+   candidates.sort((a,b)=>{
+    const progress=foundCount(b.state)-foundCount(a.state);
+    if(progress!==0)return progress;
+    const mistakesDiff=(Number(a.state.mistakes)||0)-(Number(b.state.mistakes)||0);
+    if(mistakesDiff!==0)return mistakesDiff;
+    return new Date(b.updated_at).getTime()-new Date(a.updated_at).getTime();
+   });
+   const best=candidates[0];
+   const betterRemote=best&&(!localState||foundCount(best.state)>foundCount(localState)||(foundCount(best.state)===foundCount(localState)&&(Number(best.state.mistakes)||0)<(Number(localState.mistakes)||0)));
+   if(betterRemote){
+    applyGameState(best.state,levelId);
+    currentSessionId=crypto.randomUUID();
+    localStorage.setItem(deviceSessionStorageKey(levelId),currentSessionId);
+    restoredRemote=true;
+    save();
+   }
+  }catch(e){console.warn("Cloud level restore failed",e.message)}
+ }
+ if(!hasLocal&&!restoredRemote)generate();
+ else if(hasLocal&&!restoredRemote){render();save()}
+ showGame();
+}
+function showGame(){
+ document.getElementById("homeScreen").classList.add("hidden");
+ document.getElementById("gameScreen").classList.remove("hidden");
+ if(!board.length&&!loadLocal())generate();
+ requestAnimationFrame(drawLines);
+}
+function showHome(){
+ document.getElementById("gameScreen").classList.add("hidden");
+ document.getElementById("homeScreen").classList.remove("hidden");
+ document.getElementById("overlay").classList.remove("show");
+ document.getElementById("levelDialog").classList.add("hidden");
+ renderHome();
+}
+document.getElementById("guestPlay").addEventListener("click",()=>{currentUser=null;currentProfile=null;currentSessionId=null;openLevelPicker()});
 document.getElementById("backHome").addEventListener("click",showHome);
-document.getElementById("continueGame").addEventListener("click",()=>{if(!loadLocal())generate();showGame()});
+document.getElementById("continueGame").addEventListener("click",()=>{setLevelDefinition(readLastLevel(currentUser?.id||null));if(!loadLocal())generate();showGame()});
+document.getElementById("selectLevelButton").addEventListener("click",openLevelPicker);
+document.getElementById("closeLevelDialog").addEventListener("click",()=>document.getElementById("levelDialog").classList.add("hidden"));
+document.getElementById("resultSelectLevels").addEventListener("click",openLevelPicker);
+document.getElementById("nextLevelButton").addEventListener("click",()=>{
+ const index=LEVELS.findIndex(level=>level.id===currentLevelId);
+ if(index>=0&&index<LEVELS.length-1)startLevel(LEVELS[index+1].id);
+});
 
 function renderHome(){const inUser=!!currentUser;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);if(inUser){document.getElementById("homeNickname").textContent=currentProfile?.nickname||"Hráč";document.getElementById("cloudNotice").textContent="Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje bez účtu. Cloudové účty se aktivují po doplnění konfigurace serveru."}}
 function openAccount(mode){authMode=mode;document.getElementById("emailInput").value="";document.getElementById("emailInput").disabled=false;document.getElementById("nicknameInput").value="";document.getElementById("otpInput").value="";document.getElementById("ageCheck").checked=false;document.getElementById("leaderboardCheck").checked=false;document.getElementById("verifyCode").textContent="OVĚŘIT A POKRAČOVAT";document.getElementById("accountTitle").textContent=mode==="register"?"VYTVOŘIT ÚČET":"PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent=mode==="register"?"Založ si účet pro přenos postupu mezi zařízeními.":"Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.toggle("hidden",mode!=="register");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování ještě není nakonfigurované. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden");requestAnimationFrame(()=>initTurnstileWidget())}
@@ -294,7 +447,7 @@ async function finishProfileRegistration(){
   document.getElementById("accountMessage").textContent=(error.message||"Profil se nepodařilo uložit.")+" Oprav přezdívku nebo nastavení a zkus dokončit registraci znovu.";
   return;
  }
- currentProfile=profile;currentSessionId=getDeviceSessionId();save();
+ currentProfile=profile;currentSessionId=getDeviceSessionId(currentLevelId);save();
  document.getElementById("accountDialog").classList.add("hidden");renderHome();await loadCloudSessionsSummary();
 }
 document.getElementById("verifyCode").addEventListener("click",async()=>{
@@ -342,6 +495,7 @@ function foundCount(state){
 async function hydrateSignedInUser(user){
  const sb=supabaseClient||await getSupabase();
  currentUser=user;
+ setLevelDefinition(readLastLevel(user.id));
  const {data:profile,error:profileError}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",user.id).maybeSingle();
  if(profileError){
   console.warn("Profile restore failed",profileError.message);
@@ -356,7 +510,7 @@ async function hydrateSignedInUser(user){
   return;
  }
 
- const deviceKey="ceska-device-session-"+user.id;
+ const deviceKey=deviceSessionStorageKey(currentLevelId,user.id);
  let deviceSessionId=localStorage.getItem(deviceKey);
  if(!deviceSessionId){deviceSessionId=crypto.randomUUID();localStorage.setItem(deviceKey,deviceSessionId)}
  currentSessionId=deviceSessionId;
@@ -425,7 +579,7 @@ async function loadCloudSessionsSummary(){if(!supabaseClient||!currentUser)retur
 document.getElementById("showSessions").addEventListener("click",async()=>{
  const box=document.getElementById("sessionsList");box.textContent="Načítám uložené relace…";document.getElementById("sessionsDialog").classList.remove("hidden");
  try{await loadCloudSessionsSummary();box.innerHTML="";const items=(window.remoteSessions||[]).filter(s=>s.id!==currentSessionId);if(!items.length){box.textContent="Zatím nemáš uloženou rozehranou hru z jiného zařízení.";return}
- items.forEach((s,i)=>{const row=document.createElement("div");row.className="session-row";const label=document.createElement("span");label.textContent="Úroveň: "+s.level_id+" · "+new Date(s.updated_at).toLocaleString("cs-CZ");const b=document.createElement("button");b.className="action";b.textContent="POKRAČOVAT";b.addEventListener("click",()=>{const st=s.state;if(!st||!Array.isArray(st.board))return;board=st.board;found=new Set(st.found||[]);mistakes=st.mistakes||0;lines=st.lines||[];currentLevelId=st.levelId||s.level_id;currentSessionId=crypto.randomUUID();save();document.getElementById("sessionsDialog").classList.add("hidden");showGame()});row.append(label,b);box.append(row)})
+ items.forEach((s,i)=>{const row=document.createElement("div");row.className="session-row";const label=document.createElement("span");label.textContent="Úroveň: "+s.level_id+" · "+new Date(s.updated_at).toLocaleString("cs-CZ");const b=document.createElement("button");b.className="action";b.textContent="POKRAČOVAT";b.addEventListener("click",()=>{const st=s.state;if(!st||!Array.isArray(st.board))return;applyGameState(st,s.level_id);currentSessionId=crypto.randomUUID();localStorage.setItem(deviceSessionStorageKey(currentLevelId),currentSessionId);save();document.getElementById("sessionsDialog").classList.add("hidden");showGame()});row.append(label,b);box.append(row)})
  }catch(e){box.textContent=e.message||"Relace se nepodařilo načíst."}
 });
 document.getElementById("closeSessions").addEventListener("click",()=>document.getElementById("sessionsDialog").classList.add("hidden"));
