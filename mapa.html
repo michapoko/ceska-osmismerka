@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9dfc9">
+<meta name="apple-mobile-web-app-title" content="Osmisměrka – mapa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>Mapa hry – Česká osmisměrka</title>
+<style>
+:root{--paper:#f1e8d5;--paper2:#e9dfc9;--ink:#25231f;--blue:#183b68;--muted:#766e60;--line:rgba(55,43,29,.28);--gold:#a66b20}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper2);color:var(--ink)}
+body{font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.32),transparent 40%),repeating-linear-gradient(0deg,rgba(80,60,35,.018) 0px,rgba(80,60,35,.018) 1px,transparent 1px,transparent 4px),var(--paper2);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;cursor:pointer}a{color:#344f70;text-underline-offset:3px}
+.page{width:min(1240px,100%);margin:0 auto;padding:18px clamp(14px,3vw,30px) 28px}
+.header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-bottom:3px double var(--ink);padding:4px 0 14px;margin-bottom:16px}
+.kicker{font-size:10px;font-weight:bold;letter-spacing:.23em;color:var(--muted)}
+h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7px 0}
+.subtitle{font-size:13px;color:var(--muted);line-height:1.5}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.action{border:1px solid #625949;background:rgba(255,255,255,.22);color:var(--ink);padding:9px 13px;border-radius:2px;font-size:10px;font-weight:bold;letter-spacing:.06em;text-decoration:none}
+.action.primary{background:#e5dac4;border-color:var(--ink)}
+.map-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 14px;font-size:11px;letter-spacing:.07em;font-weight:bold;flex-wrap:wrap}
+.summary-progress{color:#625949}
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.map-frame{background:#f8f1e3;border:1px solid rgba(30,25,18,.55);box-shadow:3px 4px 12px rgba(48,37,24,.13);padding:9px;position:relative}
+.map-ribbon{display:flex;justify-content:space-between;gap:10px;padding:4px 5px 9px;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.12em;font-weight:bold;color:#655b4c}
+.map-svg{display:block;width:100%;height:auto;margin-top:8px;background:#f7f0e2;border:1px solid rgba(75,63,48,.24)}
+.map-caption{font-size:10px;line-height:1.5;color:var(--muted);padding:8px 4px 1px}
+.map-svg text{font-family:Georgia,"Times New Roman",serif;fill:#514a3e;pointer-events:none}
+.map-node{cursor:pointer;outline:none}
+.map-node .node-disc{fill:#f8f1e3;stroke:#39342d;stroke-width:2.8}
+.map-node .node-ring{fill:none;stroke:#817766;stroke-width:1;stroke-dasharray:3 3}
+.map-node .node-number{font-size:17px;font-weight:bold;text-anchor:middle;dominant-baseline:middle}
+.map-node .node-label{font-size:17px;font-weight:bold;text-anchor:middle;paint-order:stroke;stroke:#f7f0e2;stroke-width:5px;stroke-linejoin:round}
+.map-node .node-status{font-size:12px;text-anchor:middle;paint-order:stroke;stroke:#f7f0e2;stroke-width:4px}
+.map-node:hover .node-disc,.map-node:focus .node-disc,.map-node.selected .node-disc{stroke:#183b68;stroke-width:4}
+.map-node.selected .node-ring{stroke:#183b68;stroke-width:2;stroke-dasharray:0}
+.map-node.complete .node-disc{fill:#e9dfc9}
+.map-node.complete .node-number{fill:#183b68}
+.map-node.current .current-halo{display:block}
+.current-halo{display:none;fill:none;stroke:#a66b20;stroke-width:3;stroke-dasharray:4 4}
+.future-marker{opacity:.55}
+.detail-card{background:#f8f1e3;border:1px solid rgba(30,25,18,.55);box-shadow:3px 4px 12px rgba(48,37,24,.1);padding:20px;position:sticky;top:14px}
+.detail-kicker{font-size:10px;letter-spacing:.18em;font-weight:bold;color:var(--muted)}
+.detail-card h2{font-size:25px;line-height:1.15;margin:8px 0}
+.detail-description{font-size:13px;line-height:1.55;color:#514a3e}
+.hint{font-size:12px;line-height:1.5;font-style:italic;color:#766e60;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.progress-label{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:bold;margin:18px 0 7px}
+.progress-track{height:8px;border:1px solid #948875;background:#ebe2d1;overflow:hidden}
+.progress-fill{height:100%;width:0;background:#183b68;transition:width .2s ease}
+.words-left{font-size:12px;color:#625949;line-height:1.5;margin:9px 0 16px}
+.stars{font-size:20px;letter-spacing:3px;color:var(--gold);margin:3px 0 15px}
+.start-button{width:100%;min-height:44px;background:#e5dac4;border:1px solid var(--ink);font-size:11px;font-weight:bold;letter-spacing:.08em;padding:11px}
+.detail-secondary{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px;font-size:10px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:15px 2px 0;font-size:10px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{width:12px;height:12px;border:1.5px solid #39342d;border-radius:50%;display:inline-block;background:#f8f1e3}
+.legend-dot.done{background:#e9dfc9;border-color:#183b68}
+.legend-dot.here{border:2px dashed #a66b20}
+.bottom-note{border-top:1px solid var(--line);margin-top:18px;padding-top:11px;font-size:10px;color:var(--muted);line-height:1.5}
+.map-node:focus-visible .node-disc{stroke:#183b68;stroke-width:5}
+@media(max-width:850px){.map-layout{grid-template-columns:1fr}.detail-card{position:static}.map-svg{max-height:68vh}.header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}}
+@media(max-width:520px){.page{padding:12px 10px 20px}.map-frame{padding:5px}.map-ribbon{font-size:8px}.map-node .node-label{font-size:18px}.detail-card{padding:16px}.header-actions .action{flex:1;text-align:center}}
+</style>
+</head>
+<body>
+<main class="page">
+ <header class="header">
+  <div>
+   <div class="kicker">ČESKÁ OSMISMĚRKA · TVÁ DOBRODRUŽNÁ CESTA</div>
+   <h1>MAPA HRY</h1>
+   <div class="subtitle">Vydej se z města do lesa. Každé zastavení ukrývá novou osmisměrku.</div>
+  </div>
+  <div class="header-actions">
+   <a class="action" href="./">ZPĚT DO MENU</a>
+   <button class="action primary" id="continueButton" type="button">POKRAČOVAT V ROZEHRANÉ</button>
+  </div>
+ </header>
+ <div class="map-summary">
+  <span id="mapAreaTitle">OBLAST 01 · LES NA OKRAJI MĚSTA</span>
+  <span class="summary-progress" id="overallProgress">0 / 40 SLOV · 0 / 5 MÍST PROZKOUMÁNO</span>
+ </div>
+ <div class="map-layout">
+  <section class="map-frame" aria-label="Interaktivní mapa hry">
+   <div class="map-ribbon"><span>VÝPRAVA 01 · PŘÍRODA</span><span>RUČNĚ KRESLENÝ PLÁN KRAJINY</span></div>
+   <svg class="map-svg" id="gameMap" viewBox="0 0 1000 680" role="group" aria-label="Mapa lesa na okraji města s pěti interaktivními zastaveními">
+    <defs>
+     <pattern id="paperGrain" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M4 8l5 1M21 27l4 -1M31 7l2 2M8 33l3 -1" stroke="#b6a88f" stroke-width=".7" opacity=".22" fill="none"/>
+     </pattern>
+     <g id="tree">
+      <path d="M0 9L-3 27M0 9L4 27" stroke="#625949" stroke-width="2" fill="none"/>
+      <path d="M0 -20C-10 -22 -18 -14 -16 -5C-24 0 -18 13 -7 12C-1 20 11 15 13 7C23 0 15 -13 7 -14C7 -22 2 -24 0 -20Z" fill="#e9dfc9" stroke="#625949" stroke-width="1.7"/>
+      <path d="M-12 -7q7 -5 12 0t12 -1M-8 7q8 -5 16 0" fill="none" stroke="#8b806d" stroke-width="1"/>
+     </g>
+     <g id="pine">
+      <path d="M0 -24L-15 2H-7L-19 18H19L7 2H15Z" fill="#eee5d3" stroke="#625949" stroke-width="1.7"/>
+      <path d="M0 17v12" stroke="#625949" stroke-width="2"/>
+      <path d="M-9 -1q9 -5 18 0M-12 9q12 -5 24 0" fill="none" stroke="#8b806d" stroke-width="1"/>
+     </g>
+    </defs>
+    <rect x="0" y="0" width="1000" height="680" fill="#f7f0e2"/>
+    <rect x="0" y="0" width="1000" height="680" fill="url(#paperGrain)"/>
+    <path d="M0 0H690Q735 42 710 105Q655 160 684 235Q730 302 675 370Q650 445 710 500Q755 575 695 680H0Z" fill="#eee7d7" stroke="#9b907d" stroke-width="1.7"/>
+    <path d="M12 12Q160 35 270 12T520 20M20 640Q170 615 310 650T620 642M40 95Q130 80 218 96M90 570q95 -20 180 5M430 50q80 22 160 0" fill="none" stroke="#b8ad99" stroke-width="1.2" stroke-dasharray="3 7"/>
+    <!-- Město na východním okraji -->
+    <g fill="#e8dfce" stroke="#625949" stroke-width="2">
+     <path d="M744 28l54 -18 52 21v53h-106Z"/><path d="M870 40l42 -24 61 24v54h-103Z"/>
+     <path d="M730 115l38 -19 44 17v44h-82Z"/><path d="M840 118l53 -23 54 22v48H840Z"/>
+     <path d="M925 186l38 -18 31 16v43h-69Z"/>
+    </g>
+    <g fill="none" stroke="#625949" stroke-width="1.6">
+     <path d="M744 28l54 -18 52 21M870 40l42 -24 61 24M730 115l38 -19 44 17M840 118l53 -23 54 22"/>
+     <path d="M770 43v18m18 -23v23m-68 88h15m9 0h17m100 -13h15m10 0h17"/>
+     <path d="M692 0q-22 85 12 154t-4 144q-30 65 4 120" stroke-width="8" opacity=".45"/>
+     <path d="M692 0q-22 85 12 154t-4 144q-30 65 4 120" stroke="#f7f0e2" stroke-width="4" stroke-dasharray="8 8"/>
+    </g>
+    <text x="855" y="15" font-size="18" font-weight="bold" text-anchor="middle" letter-spacing="3">MĚSTO</text>
+    <text x="855" y="245" font-size="12" text-anchor="middle" letter-spacing="2">TADY KONČÍ ULICE</text>
+    <!-- Lesní vrstevnice -->
+    <g fill="none" stroke="#b3a78f" stroke-width="1.1" opacity=".8">
+     <path d="M25 180Q120 115 225 160T430 135T640 176M0 220Q125 165 235 215T452 192T675 225"/>
+     <path d="M10 370Q120 330 230 360T445 345T674 380M0 410Q110 380 240 410T440 398T682 425"/>
+     <path d="M8 535Q140 490 275 532T495 515T690 544M10 575Q140 548 274 575T495 557T680 584"/>
+    </g>
+    <!-- Mýtina -->
+    <path d="M365 220Q435 190 515 220Q572 255 550 318Q529 370 455 375Q370 368 338 320Q320 261 365 220Z" fill="#f2ead8" stroke="#8f846f" stroke-width="1.8" stroke-dasharray="3 4"/>
+    <path d="M385 247q22 -16 42 0t40 -2t40 1M366 330q45 15 78 -1t70 0" stroke="#b2a58d" stroke-width="1.2" fill="none"/>
+    <text x="448" y="288" font-size="18" text-anchor="middle" letter-spacing="3">MÝTINA</text>
+    <!-- Potok -->
+    <path d="M100 640C170 560 165 510 250 470S370 440 420 385S500 330 565 350S660 415 735 390S850 390 1000 330" fill="none" stroke="#8f9da0" stroke-width="23" opacity=".3"/>
+    <path d="M100 640C170 560 165 510 250 470S370 440 420 385S500 330 565 350S660 415 735 390S850 390 1000 330" fill="none" stroke="#6f8288" stroke-width="2.4" stroke-dasharray="11 7"/>
+    <path d="M110 632C178 560 175 516 254 478S374 444 423 391S504 337 562 357S661 423 736 398S858 397 994 339" fill="none" stroke="#f9f4e9" stroke-width="1.2" stroke-dasharray="4 10"/>
+    <text x="586" y="452" font-size="14" letter-spacing="2" transform="rotate(-12 586 452)">POTOK</text>
+    <!-- Lesní cesta -->
+    <path d="M155 650C195 585 210 530 280 500S370 435 390 365S405 290 460 260S570 225 615 260S680 330 720 345S790 300 800 260" fill="none" stroke="#a99b83" stroke-width="24" opacity=".3"/>
+    <path d="M155 650C195 585 210 530 280 500S370 435 390 365S405 290 460 260S570 225 615 260S680 330 720 345S790 300 800 260" fill="none" stroke="#716653" stroke-width="2.4" stroke-dasharray="4 7"/>
+    <!-- Stromy -->
+    <g>
+     <use href="#tree" x="85" y="125"/><use href="#pine" x="160" y="110"/><use href="#tree" x="250" y="95"/>
+     <use href="#pine" x="335" y="95"/><use href="#tree" x="430" y="82"/><use href="#pine" x="550" y="102"/>
+     <use href="#tree" x="625" y="115"/><use href="#tree" x="75" y="270"/><use href="#pine" x="155" y="250"/>
+     <use href="#tree" x="190" y="365"/><use href="#pine" x="80" y="440"/><use href="#tree" x="165" y="610"/>
+     <use href="#pine" x="420" y="520"/><use href="#tree" x="520" y="585"/><use href="#pine" x="635" y="570"/>
+     <use href="#tree" x="600" y="500"/><use href="#pine" x="850" y="500"/><use href="#tree" x="930" y="445"/>
+     <use href="#pine" x="900" y="280"/><use href="#tree" x="540" y="160"/><use href="#tree" x="675" y="245"/>
+    </g>
+    <!-- Orientační místa -->
+    <g fill="none" stroke="#655b4c" stroke-width="1.7">
+     <path d="M90 340l18 -12 18 12v23H90Z"/><path d="M86 340l22 -15 22 15M108 363v-13h9v13"/>
+     <path d="M840 600l25 -38 25 38Z"/><path d="M854 600v-15h22v15"/>
+    </g>
+    <text x="108" y="386" font-size="13" text-anchor="middle">LESOVNA</text>
+    <text x="865" y="620" font-size="13" text-anchor="middle">STARÝ LOM</text>
+    <!-- Klikací zastavení -->
+    <g class="map-node" data-level-id="forest-01" role="button" tabindex="0" aria-label="Zvířata v lese">
+     <circle class="current-halo" cx="255" cy="300" r="37"/>
+     <circle class="node-ring" cx="255" cy="300" r="31"/>
+     <circle class="node-disc" cx="255" cy="300" r="24"/>
+     <text class="node-number" x="255" y="300">1</text>
+     <text class="node-label" x="255" y="345">ZVÍŘATA</text><text class="node-status" x="255" y="363">LESNÍ OBYVATELÉ</text>
+    </g>
+    <g class="map-node" data-level-id="plants-01" role="button" tabindex="0" aria-label="Stromy a květiny">
+     <circle class="current-halo" cx="480" cy="170" r="37"/>
+     <circle class="node-ring" cx="480" cy="170" r="31"/>
+     <circle class="node-disc" cx="480" cy="170" r="24"/>
+     <text class="node-number" x="480" y="170">2</text>
+     <text class="node-label" x="480" y="125">ROSTLINY</text><text class="node-status" x="480" y="106">STROMY A KVĚTINY</text>
+    </g>
+    <g class="map-node" data-level-id="water-01" role="button" tabindex="0" aria-label="Tajemství potoka">
+     <circle class="current-halo" cx="700" cy="420" r="37"/>
+     <circle class="node-ring" cx="700" cy="420" r="31"/>
+     <circle class="node-disc" cx="700" cy="420" r="24"/>
+     <text class="node-number" x="700" y="420">3</text>
+     <text class="node-label" x="700" y="465">U POTOKA</text><text class="node-status" x="700" y="483">ŽIVOT U VODY</text>
+    </g>
+    <g class="map-node" data-level-id="berries-01" role="button" tabindex="0" aria-label="Plody a houby">
+     <circle class="current-halo" cx="300" cy="535" r="37"/>
+     <circle class="node-ring" cx="300" cy="535" r="31"/>
+     <circle class="node-disc" cx="300" cy="535" r="24"/>
+     <text class="node-number" x="300" y="535">4</text>
+     <text class="node-label" x="300" y="580">LESNÍ PLODY</text><text class="node-status" x="300" y="598">HOUBY A BOBULE</text>
+    </g>
+    <g class="map-node" data-level-id="birds-01" role="button" tabindex="0" aria-label="Křídla nad mýtinou">
+     <circle class="current-halo" cx="760" cy="205" r="37"/>
+     <circle class="node-ring" cx="760" cy="205" r="31"/>
+     <circle class="node-disc" cx="760" cy="205" r="24"/>
+     <text class="node-number" x="760" y="205">5</text>
+     <text class="node-label" x="760" y="250">PTÁCI A HMYZ</text><text class="node-status" x="760" y="268">KŘÍDLA NAD LESem</text>
+    </g>
+    <g class="future-marker">
+     <circle cx="910" cy="72" r="25" fill="#f7f0e2" stroke="#817766" stroke-width="2" stroke-dasharray="4 4"/>
+     <text x="910" y="78" text-anchor="middle" font-size="20">Ⅱ</text>
+     <text x="910" y="110" text-anchor="middle" font-size="14" font-weight="bold">MĚSTO</text>
+     <text x="910" y="127" text-anchor="middle" font-size="11">DALŠÍ VÝPRAVA</text>
+    </g>
+    <g class="future-marker">
+     <circle cx="900" cy="540" r="25" fill="#f7f0e2" stroke="#817766" stroke-width="2" stroke-dasharray="4 4"/>
+     <text x="900" y="546" text-anchor="middle" font-size="20">Ⅲ</text>
+     <text x="900" y="578" text-anchor="middle" font-size="14" font-weight="bold">ZA MĚSTEM</text>
+     <text x="900" y="595" text-anchor="middle" font-size="11">PŘIPRAVUJEME</text>
+    </g>
+    <g transform="translate(40 45)" opacity=".8">
+     <circle r="24" fill="none" stroke="#625949" stroke-width="1.5"/><path d="M0 -17L5 0L0 17L-5 0Z" fill="#625949"/><text x="0" y="-30" font-size="12" text-anchor="middle" font-weight="bold">S</text>
+    </g>
+    <text x="33" y="668" font-size="10" letter-spacing="2">PLÁN KRAJINY · NENÍ V MĚŘÍTKU</text>
+   </svg>
+   <div class="map-caption">Mapa je schematická. Klikni na očíslované zastavení a podívej se, co se tam skrývá.</div>
+   <div class="legend">
+    <span><i class="legend-dot"></i> Nové místo</span>
+    <span><i class="legend-dot done"></i> Dokončeno</span>
+    <span><i class="legend-dot here"></i> Tvoje poslední místo</span>
+   </div>
+  </section>
+  <aside class="detail-card" id="detailPanel" aria-live="polite">
+   <div class="detail-kicker" id="detailKicker">ZASTAVENÍ 1 · KAPITOLA 1</div>
+   <h2 id="detailTitle">Zvířata v lese</h2>
+   <p class="detail-description" id="detailDescription">Prozkoumej lesní pěšiny a najdi obyvatele, kteří se schovávají mezi stromy.</p>
+   <p class="hint" id="detailHint">Stopy v mechu, šustění v kapradí a oči mezi větvemi.</p>
+   <div class="progress-label"><span>POSTUP V OSMISMĚRCE</span><span id="progressText">0 / 8</span></div>
+   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+   <p class="words-left" id="wordsLeft">Čeká na tebe 8 skrytých slov.</p>
+   <div class="stars" id="detailStars">☆☆☆</div>
+   <button class="start-button" id="startLevel" type="button">VYRAZIT NA CESTU</button>
+   <div class="detail-secondary"><span id="currentLocation">Tvoje poslední místo</span><span id="levelStatus">NOVÉ MÍSTO</span></div>
+  </aside>
+ </div>
+ <p class="bottom-note">Postup se na tomto zařízení ukládá automaticky. U účtu se používá jeho vlastní uložený postup; hostovské hraní zůstává oddělené.</p>
+</main>
+<script src="./levels.js"></script>
+<script>
+const levels=window.GAME_LEVELS||[];
+const map=window.GAME_MAP||{areas:[]};
+const levelById=new Map(levels.map(level=>[level.id,level]));
+const authStorageKey="sb-ntibfmvdvimrrkwtazmx-auth-token";
+function getUserId(){
+ try{
+  const auth=JSON.parse(localStorage.getItem(authStorageKey)||"null");
+  return auth?.user?.id||auth?.session?.user?.id||auth?.currentSession?.user?.id||null;
+ }catch(e){return null}
+}
+const userId=getUserId();
+const progressKey=userId?"ceska-level-progress-user-"+userId:"ceska-level-progress-guest";
+const lastKey=userId?"ceska-last-level-user-"+userId:"ceska-last-level-guest";
+function readJson(key){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch(e){return{}}}
+const progress=readJson(progressKey);
+function localState(levelId){
+ const key=userId?"ceska-game-state-user-"+userId+"-"+levelId:"ceska-game-state-guest-"+levelId;
+ let raw=localStorage.getItem(key);
+ if(!raw&&levelId==="forest-01"&&!userId)raw=localStorage.getItem("ceska-game-state-guest");
+ if(!raw&&levelId==="forest-01"&&userId)raw=localStorage.getItem("ceska-game-state-user-"+userId);
+ try{return raw?JSON.parse(raw):null}catch(e){return null}
+}
+function levelStats(level){
+ const state=localState(level.id);
+ const stars=Math.max(0,Math.min(3,Number(progress[level.id])||0));
+ const foundCount=stars>=1?level.words.length:Math.min(level.words.length,Array.isArray(state?.found)?state.found.length:0);
+ return{state,stars,found:foundCount,total:level.words.length,complete:stars>0||foundCount===level.words.length};
+}
+const stats=new Map(levels.map(level=>[level.id,levelStats(level)]));
+const lastLevelId=levelById.has(localStorage.getItem(lastKey))?localStorage.getItem(lastKey):"forest-01";
+let selectedLevelId=lastLevelId;
+const totalWords=levels.reduce((sum,level)=>sum+level.words.length,0);
+const foundWords=levels.reduce((sum,level)=>sum+(stats.get(level.id)?.found||0),0);
+const completed=levels.filter(level=>stats.get(level.id)?.complete).length;
+document.getElementById("overallProgress").textContent=foundWords+" / "+totalWords+" SLOV · "+completed+" / "+levels.length+" MÍST PROZKOUMÁNO";
+const lastLevel=levelById.get(lastLevelId);
+document.getElementById("mapAreaTitle").textContent="OBLAST "+String(lastLevel?.chapter||1).padStart(2,"0")+" · "+(map.title||"PŘÍRODA").toLocaleUpperCase("cs-CZ");
+function statusText(s){
+ if(s.complete)return "DOKONČENO";
+ if(s.found>0)return "ROZEHRÁNO";
+ return "NOVÉ MÍSTO";
+}
+function renderNodes(){
+ document.querySelectorAll(".map-node").forEach(node=>{
+  const id=node.dataset.levelId,level=levelById.get(id),s=stats.get(id);
+  if(!level||!s)return;
+  node.classList.toggle("selected",id===selectedLevelId);
+  node.classList.toggle("current",id===lastLevelId);
+  node.classList.toggle("complete",s.complete);
+  const number=node.querySelector(".node-number");
+  if(number)number.textContent=s.complete?"✓":String(level.sublevel);
+  const status=node.querySelector(".node-status");
+  if(status)status.textContent=s.complete?"DOKONČENO":s.found>0?(s.found+" / "+s.total+" SLOV"):level.mapLabel.toLocaleUpperCase("cs-CZ");
+ }
+ );
+}
+function selectLevel(levelId){
+ const level=levelById.get(levelId);if(!level)return;
+ selectedLevelId=levelId;
+ const s=stats.get(levelId);
+ document.getElementById("detailKicker").textContent="ZASTAVENÍ "+level.sublevel+" · KAPITOLA "+level.chapter;
+ document.getElementById("detailTitle").textContent=level.name;
+ document.getElementById("detailDescription").textContent=level.description;
+ document.getElementById("detailHint").textContent=level.hint;
+ document.getElementById("progressText").textContent=s.found+" / "+s.total;
+ document.getElementById("progressFill").style.width=(s.found/s.total*100)+"%";
+ const remaining=Math.max(0,s.total-s.found);
+ document.getElementById("wordsLeft").textContent=s.complete?"Všechna slova nalezena. Můžeš si úroveň zahrát znovu a vylepšit hodnocení.":remaining+" "+(remaining===1?"slovo":"slov")+" ještě čeká na objevení.";
+ document.getElementById("detailStars").textContent=s.stars?"★".repeat(s.stars)+"☆".repeat(3-s.stars):"☆☆☆";
+ document.getElementById("startLevel").textContent=s.complete?"ZAHRÁT ZNOVU":s.found>0?"POKRAČOVAT V LUŠTĚNÍ":"VYRAZIT NA CESTU";
+ document.getElementById("currentLocation").textContent=levelId===lastLevelId?"Tvoje poslední místo":"";
+ document.getElementById("levelStatus").textContent=statusText(s);
+ renderNodes();
+}
+document.querySelectorAll(".map-node").forEach(node=>{
+ const activate=()=>selectLevel(node.dataset.levelId);
+ node.addEventListener("click",activate);
+ node.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate()}});
+});
+document.getElementById("startLevel").addEventListener("click",()=>{
+ if(!levelById.has(selectedLevelId))return;
+ window.location.href="./?level="+encodeURIComponent(selectedLevelId);
+});
+document.getElementById("continueButton").addEventListener("click",()=>{
+ window.location.href="./?level="+encodeURIComponent(lastLevelId);
+});
+renderNodes();
+selectLevel(selectedLevelId);
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
