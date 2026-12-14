@@ -213,7 +213,7 @@ document.getElementById("sendCode").addEventListener("click",async()=>{
  const captchaToken=turnstileToken;
  const btn=document.getElementById("sendCode");btn.disabled=true;document.getElementById("accountMessage").textContent="Odesílám žádost…";
  try{const sb=await getSupabase();pendingEmail=email;pendingNickname=nickname;pendingLeaderboard=document.getElementById("leaderboardCheck").checked;
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:authMode==="register",data:authMode==="register"?{nickname,age_confirmed:true}:undefined,...(captchaToken?{captchaToken}:{})}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:authMode==="register",emailRedirectTo:"https://michapoko.github.io/ceska-osmismerka/",data:authMode==="register"?{nickname,age_confirmed:true}:undefined,...(captchaToken?{captchaToken}:{})}});
   if(error)throw error;
   resetTurnstile();
   document.getElementById("requestCodeStep").classList.add("hidden");document.getElementById("verifyCodeStep").classList.remove("hidden");document.getElementById("sendCode").classList.add("hidden");document.getElementById("verifyCode").classList.remove("hidden");document.getElementById("accountMessage").textContent="Kód jsme poslali na "+email+". Zkontroluj také složku Spam."
