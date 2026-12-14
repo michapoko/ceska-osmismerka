@@ -54,10 +54,10 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
    <div class="home-actions">
     <button class="home-button primary" id="guestPlay">HRÁT JAKO HOST</button>
      <a class="home-button" href="./mapa.html" style="display:block;text-decoration:none">MAPA HRY</a>
-    <button class="home-button" id="openRegister">VYTVOŘIT HRÁČSKÝ ÚČET</button>
+    <button class="home-button hidden" id="openRegister" type="button" aria-hidden="true" tabindex="-1">VYTVOŘIT HRÁČSKÝ ÚČET</button>
     <button class="home-button" id="openLogin">PŘIHLÁSIT SE</button>
    </div>
-   <p class="home-note">Jako host můžeš hrát bez registrace. Postup hosta se ukládá jen v tomto zařízení. Účet přidá synchronizaci mezi zařízeními a možnost zapojit se do žebříčku.</p>
+   <p class="home-note">Jako host můžeš hrát bez registrace. Tvůj postup se ukládá v tomto zařízení.</p>
   </div>
   <div id="signedInMenu" class="hidden">
    <div class="home-subtitle">VÍTEJ ZPĚT,</div>
@@ -72,7 +72,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
     <button class="home-button" id="showAccountSettings">NASTAVENÍ ÚČTU</button>
    </div>
   </div>
-  <div class="home-links"><a href="./privacy.html">Informace o soukromí</a><a href="https://github.com/michapoko/ceska-osmismerka">Projekt na GitHubu</a></div>
+  <div class="home-links"><a href="./privacy.html">Informace o soukromí</a></div>
   <p class="legal-small" id="cloudNotice">Hraní jako host je dostupné. Cloudové účty se aktivují po dokončení konfigurace serveru.</p>
  </div>
 </section>
