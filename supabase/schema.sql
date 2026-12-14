@@ -151,7 +151,7 @@ as $$
 declare v_user_id uuid := auth.uid();
 begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
-  if p_session_id is null or p_level_id is null or p_level_id not in ('forest-01','city-01','kitchen-01','sea-01','mountains-01') then
+  if p_session_id is null or p_level_id is null or p_level_id not in ('forest-01','plants-01','water-01','berries-01','birds-01','city-01','kitchen-01','sea-01','mountains-01') then
     raise exception 'Neplatná relace nebo neznámá úroveň.';
   end if;
   if p_state is null or jsonb_typeof(p_state) <> 'object'
@@ -183,7 +183,7 @@ declare
   v_stars integer;
 begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
-  if p_level_id is null or p_level_id not in ('forest-01','city-01','kitchen-01','sea-01','mountains-01') or p_mistakes < 0 or p_mistakes > 999 then
+  if p_level_id is null or p_level_id not in ('forest-01','plants-01','water-01','berries-01','birds-01','city-01','kitchen-01','sea-01','mountains-01') or p_mistakes < 0 or p_mistakes > 999 then
     raise exception 'Neplatný výsledek.';
   end if;
 
