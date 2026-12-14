@@ -21,7 +21,7 @@
 2. Uprav e-mailovou šablonu tak, aby zpráva obsahovala `{{ .Token }}` (jednorázový číselný kód).
 3. Pro skutečné uživatele nastav vlastní SMTP službu. Vestavěný SMTP Supabase je pouze pro testování: zprávy posílá jen na předem povolené adresy členů týmu a má nízký limit. Před výběrem SMTP dodavatele prověř jeho DPA, lokalitu, subdodavatele a retenční lhůty.
 4. Nastav Site URL na `https://michapoko.github.io` a povol Redirect URL `https://michapoko.github.io/ceska-osmismerka/`.
-5. Nasadit Edge Function `delete-account` s výchozím `verify_jwt = true`; brána Supabase i `withSupabase({ auth: 'user' })` ověří přihlašovací JWT. Funkce používá serverový `ctx.supabaseAdmin` a automaticky dostupný `SUPABASE_SECRET_KEYS`; tajný klíč nesmí být v GitHubu ani v klientu. Před nasazením je v repozitáři nastavena odpovídající konfigurace `supabase/config.toml`.
+5. Nasadit Edge Function `delete-account`. Bez CLI lze v Dashboardu otevřít [Edge Functions](https://supabase.com/dashboard/project/ntibfmvdvimrrkwtazmx/functions), vybrat **Deploy a new function → Via Editor**, vytvořit funkci `delete-account` a vložit celý obsah [index.ts](https://github.com/michapoko/ceska-osmismerka/blob/main/supabase/functions/delete-account/index.ts). Ponechat zapnuté **Verify JWT**. Funkce používá `@supabase/server` s `auth: 'user'`, `ctx.supabaseAdmin` a automaticky dostupný `SUPABASE_SECRET_KEYS`; tajný klíč se nikam nekopíruje. `supabase/config.toml` drží stejnou volbu pro budoucí CLI nasazení.
 6. Před otevřením registrací doplň identitu a kontakt správce, retenční lhůty, posuď DPA/subdodavatele a aktualizuj `privacy.html`.
 7. Cloudflare Turnstile widget pro hostname `michapoko.github.io` byl vytvořen v režimu Managed.
 8. Veřejný Sitekey je uložen v `supabase-config.js`; klientská integrace v `index.html` načítá widget a předává token do `signInWithOtp`. Funkčnost vykreslení a získání tokenu byla vizuálně ověřena na iPadu.
@@ -29,8 +29,8 @@
 10. Ověř celý proces registrace, přihlášení, synchronizace, odhlášení a výmazu účtu v testovacím provozu.
 
 ## Bezpečnostní a provozní poznámky
-- Klientská integrace Cloudflare Turnstile je připravená: aplikace načte widget podle veřejného Sitekey a předá token do `signInWithOtp({ options: { captchaToken } })`. Samotná serverová ochrana v Supabase ještě není zapnutá. Zapni ji až po vložení Sitekey do klienta a Secret key do Supabase.
-- Turnstile používá hostname `michapoko.github.io` (bez protokolu a cesty). Cloudflare vyžaduje povolený hostname a token se musí serverově ověřit; tokeny vyprší po 5 minutách a jsou jednorázové.
+- Klientská integrace Cloudflare Turnstile je připravená: aplikace načte widget podle veřejného Sitekey a předá token do `signInWithOtp({ options: { captchaToken } })`. Majitel potvrdil zapnutí serverové CAPTCHA ochrany v Supabase a vložení Turnstile Secret key; samotnou tajnou hodnotu nelze nezávisle přečíst.
+- Turnstile používá hostname `michapoko.github.io` (bez protokolu a cesty). Token má platnost 5 minut a lze ho použít jen jednou; Supabase Auth jej ověřuje proti secretu poskytovatele.
 - Věk 15+ je v aplikaci samostatné prohlášení; není to nezávislé ověření věku.
 - Veřejný žebříček je samostatný opt-in; výchozí hodnota je false. E-mail se do žebříčku nevrací.
 - Herní relace jsou oddělené per zařízení; načtení relace z dalšího zařízení vytvoří novou relaci, aby souběžné hraní nepřepisovalo původní.
