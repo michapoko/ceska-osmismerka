@@ -23,10 +23,13 @@
 4. Nastav Site URL na `https://michapoko.github.io` a povol Redirect URL `https://michapoko.github.io/ceska-osmismerka/`.
 5. Nasazení Edge Function `delete-account` a nastavení jejích secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Tajný service-role klíč patří pouze do serverových secrets.
 6. Před otevřením registrací doplň identitu a kontakt správce, retenční lhůty, posuď DPA/subdodavatele a aktualizuj `privacy.html`.
-7. Před veřejným provozem zapni ochranu proti botům (např. Supabase CAPTCHA s Cloudflare Turnstile nebo hCaptcha) a uprav klientský kód tak, aby odesílal ověřovací token.
-8. Ověř celý proces registrace, přihlášení, synchronizace, odhlášení a výmazu účtu v testovacím provozu.
+7. Ve Cloudflare Turnstile vytvoř widget pro hostname `michapoko.github.io`, v režimu Managed a regionu Rest of World. Zkopíruj Sitekey a Secret key.
+8. Veřejný Sitekey vlož do položky `turnstileSiteKey` v `supabase-config.js`. Klientská integrace v `index.html` už token získá a předá Supabase do `signInWithOtp`.
+9. V Supabase Authentication → Protection → CAPTCHA zapni ochranu, vyber Cloudflare Turnstile a vlož Secret key. Secret key nikdy nevkládej do GitHubu ani do klientské aplikace.
+10. Ověř celý proces registrace, přihlášení, synchronizace, odhlášení a výmazu účtu v testovacím provozu.
 
 ## Bezpečnostní a provozní poznámky
+- Klientská integrace Cloudflare Turnstile je připravená: aplikace načte widget podle veřejného Sitekey a předá token do `signInWithOtp({ options: { captchaToken } })`. Samotná serverová ochrana v Supabase ještě není zapnutá. Zapni ji až po vložení Sitekey do klienta a Secret key do Supabase.
 - Turnstile používá hostname `michapoko.github.io` (bez protokolu a cesty). Cloudflare vyžaduje povolený hostname a token se musí serverově ověřit; tokeny vyprší po 5 minutách a jsou jednorázové.
 - Věk 15+ je v aplikaci samostatné prohlášení; není to nezávislé ověření věku.
 - Veřejný žebříček je samostatný opt-in; výchozí hodnota je false. E-mail se do žebříčku nevrací.
