@@ -1,48 +1,219 @@
 <!doctype html>
 <html lang="cs">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e9dfc9"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Osmisměrka">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9dfc9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Osmisměrka">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Česká osmisměrka</title>
 <style>
 :root{--paper:#f1e8d5;--paper2:#e9dfc9;--ink:#25231f;--blue:#183b68;--muted:#766e60;--line:rgba(55,43,29,.28);--shadow:rgba(48,37,24,.13)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper2);color:var(--ink)}body{font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.32),transparent 40%),repeating-linear-gradient(0deg,rgba(80,60,35,.018) 0px,rgba(80,60,35,.018) 1px,transparent 1px,transparent 4px),var(--paper2);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
-button{font:inherit}.app{width:min(1120px,100%);margin:0 auto;padding:14px clamp(12px,3vw,28px) 18px;min-height:100dvh;display:flex;flex-direction:column;gap:12px}
+button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}a{color:#344f70;text-underline-offset:3px}
+.hidden{display:none!important}.app{width:min(1120px,100%);margin:0 auto;padding:14px clamp(12px,3vw,28px) 18px;min-height:100dvh;display:flex;flex-direction:column;gap:12px}
 .masthead{text-align:center;border-bottom:3px double var(--ink);padding:4px 0 10px}.kicker{font-size:11px;letter-spacing:.24em;font-weight:bold}h1{font-size:clamp(27px,4vw,39px);line-height:1;margin:7px 0 8px;letter-spacing:.045em}.meta{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;font-weight:bold}
 .game{display:flex;flex:1;align-items:center;justify-content:center;gap:clamp(16px,3vw,32px);min-height:0}.board-wrap{width:min(72vw,min(64vh,650px));aspect-ratio:1;padding:8px;background:#f8f1e3;border:1px solid rgba(30,25,18,.5);box-shadow:3px 4px 12px var(--shadow);flex:none;position:relative}
 .grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);touch-action:none;user-select:none;-webkit-user-select:none}.cell{display:flex;align-items:center;justify-content:center;font-size:clamp(19px,3.2vw,29px);font-weight:500;line-height:1;position:relative;z-index:1;touch-action:none;user-select:none;-webkit-user-select:none}
-/* Nalezená písmena škrtá pouze jedna souvislá SVG inkoustová čára. */.ink-layer{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;overflow:visible}
+.ink-layer{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;overflow:visible}
 .words-panel{width:220px;max-width:28%;align-self:center}.words-title{font-size:13px;font-weight:bold;letter-spacing:.09em;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}.words{display:grid;grid-template-columns:1fr;gap:9px}.word{display:flex;align-items:center;gap:8px;font-size:clamp(16px,2vw,20px);min-height:25px}.word .mark{width:13px;height:13px;border:1px solid var(--muted);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:10px sans-serif;flex:none}.word.done{color:#37506d;text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--blue)}.word.done .mark{background:var(--blue);border-color:var(--blue);color:white}
-.stats{border-top:1px solid var(--line);margin-top:14px;padding-top:10px;font:700 11px Georgia,serif;letter-spacing:.06em;display:flex;flex-direction:column;gap:7px}.footer{border-top:1px solid var(--line);padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.06em;font-weight:bold}.actions{display:flex;gap:7px;flex-wrap:wrap}.action{border:1px solid #625949;background:rgba(255,255,255,.22);color:var(--ink);padding:8px 11px;border-radius:2px;font-size:10px;font-weight:bold;letter-spacing:.06em}.action:active{background:#e1d4bc}.notice{font-size:12px;color:var(--muted);line-height:1.4;margin-top:3px}
+.stats{border-top:1px solid var(--line);margin-top:14px;padding-top:10px;font:700 11px Georgia,serif;letter-spacing:.06em;display:flex;flex-direction:column;gap:7px}.footer{border-top:1px solid var(--line);padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.06em;font-weight:bold}.actions{display:flex;gap:7px;flex-wrap:wrap}.action{border:1px solid #625949;background:rgba(255,255,255,.22);color:var(--ink);padding:8px 11px;border-radius:2px;font-size:10px;font-weight:bold;letter-spacing:.06em}.action:active,.home-button:active{background:#e1d4bc}.notice{font-size:12px;color:var(--muted);line-height:1.4;margin-top:3px}
 .overlay{position:fixed;inset:0;background:rgba(20,18,15,.35);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.overlay.show{display:flex}.card{background:var(--paper);border:1px solid var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.2);padding:28px 30px;text-align:center;width:min(360px,100%)}.card h2{font-size:30px;margin:0 0 8px}.stars{font-size:38px;letter-spacing:5px;color:#a66b20;margin:12px 0}.card p{font-size:14px;line-height:1.5}
+.home-screen{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}.home-paper{width:min(580px,100%);background:rgba(248,241,227,.93);padding:clamp(22px,5vw,42px);border:1px solid rgba(30,25,18,.55);box-shadow:4px 6px 20px var(--shadow);text-align:center}.home-kicker{font-size:11px;letter-spacing:.24em;font-weight:bold;color:#655b4c}.home-title{font-size:clamp(34px,7vw,52px);font-weight:900;letter-spacing:.06em;margin:9px 0 6px}.home-subtitle{font-size:12px;letter-spacing:.13em;color:var(--muted);line-height:1.6}.home-rule{border:0;border-top:3px double var(--ink);margin:18px 0}.home-actions{display:grid;gap:10px;margin-top:22px}.home-button{min-height:46px;border:1px solid #625949;background:rgba(255,255,255,.25);padding:11px 16px;color:var(--ink);font-weight:bold;letter-spacing:.08em;font-size:12px}.home-button.primary{background:#e5dac4;border:1px solid var(--ink)}.home-note{font-size:12px;line-height:1.5;color:var(--muted);margin:15px 0 0}.home-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:17px;font-size:12px}.home-user{font-size:19px;font-weight:bold;margin:10px 0 4px}.cloud-pill{display:inline-block;border:1px solid #998c78;border-radius:99px;padding:4px 10px;font-size:10px;letter-spacing:.08em;color:#625949;margin-top:5px}
+.dialog{position:fixed;inset:0;z-index:30;background:rgba(22,19,15,.46);display:flex;align-items:center;justify-content:center;padding:16px}.dialog-card{width:min(470px,100%);max-height:min(90dvh,780px);overflow:auto;background:var(--paper);border:1px solid var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.24);padding:22px;text-align:left}.dialog-card h2{font-size:25px;text-align:center;margin:0 0 6px}.dialog-subtitle{font-size:13px;text-align:center;color:var(--muted);line-height:1.45;margin:0 0 18px}.form-label{display:block;font-size:12px;font-weight:bold;margin:13px 0 5px;letter-spacing:.04em}.form-input{width:100%;min-height:44px;background:#fffaf0;border:1px solid #9a8d78;border-radius:2px;padding:10px 12px;font:16px Georgia,serif;color:#25231f}.check-row{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;margin:13px 0;color:#3f392f}.check-row input{width:18px;height:18px;flex:none;margin:0}.dialog-message{min-height:22px;color:#625949;font-size:12px;line-height:1.45;margin:10px 0}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.legal-small{font-size:11px;line-height:1.5;color:#6e665b}.leader-row{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}.leader-score{font-weight:bold;color:#9a671f}.session-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;text-align:left;font-size:13px}
 @media(orientation:portrait){.game{flex-direction:column;gap:10px;justify-content:flex-start}.board-wrap{width:min(calc(100vw - 28px),49dvh,560px)}.words-panel{width:min(100%,560px);max-width:none;align-self:stretch}.words{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 8px}.word{font-size:clamp(13px,2.4vw,17px);gap:4px;min-height:23px}.word .mark{width:11px;height:11px}.words-title{margin-bottom:7px}.stats{flex-direction:row;justify-content:space-between;margin-top:8px;padding-top:7px}.footer{font-size:9px}}
 @media(max-height:700px) and (orientation:portrait){.app{gap:7px;padding-top:7px}.masthead{padding-bottom:6px}h1{font-size:27px;margin:4px 0 5px}.board-wrap{width:min(calc(100vw - 28px),43dvh,500px)}.words{gap:3px 7px}.word{font-size:14px;min-height:19px}}
 @media(max-width:600px) and (orientation:landscape){.app{padding:7px 12px;gap:7px}.masthead{padding-bottom:5px}h1{font-size:24px;margin:3px 0 4px}.kicker,.meta{font-size:9px}.board-wrap{width:min(66vh,58vw)}.cell{font-size:clamp(16px,3.4vh,24px)}.words-panel{width:160px}.word{font-size:16px;min-height:20px}.words{gap:5px}.footer{font-size:8px}}
-</style></head>
-<body><main class="app"><header class="masthead"><div class="kicker">LIST PRO VOLNÝ ČAS</div><h1>OSMISMĚRKA</h1><div class="meta"><span>KAPITOLA 1 · PŘÍRODA</span><span>ÚROVEŇ 1</span></div></header>
-<section class="game"><div class="board-wrap" id="boardWrap"><div class="grid" id="grid" aria-label="Mřížka osmisměrky"></div><svg class="ink-layer" id="inkLayer" aria-hidden="true"></svg></div><aside class="words-panel"><div class="words-title">NAJDI TATO SLOVA</div><div class="words" id="words"></div><div class="stats"><span id="foundCount">NALEZENO 0/8</span><span id="mistakes">CHYBNÉ TAHY 0</span></div><div class="notice">Slova mohou být vodorovně, svisle i diagonálně, v obou směrech.</div></aside></section>
-<footer class="footer"><span>TAHEM PŘEJEĎ OD PRVNÍHO K POSLEDNÍMU PÍSMENU</span><div class="actions"><button class="action" id="reset">NOVÁ MŘÍŽKA</button></div></footer></main>
+</style>
+</head>
+<body>
+<section id="homeScreen" class="home-screen">
+ <div class="home-paper">
+  <div class="home-kicker">LIST PRO VOLNÝ ČAS</div>
+  <div class="home-title">OSMISMĚRKA</div>
+  <div class="home-subtitle">LUŠTĚTE · SBÍREJTE HVĚZDY · SOUTĚŽTE</div>
+  <hr class="home-rule">
+  <div id="signedOutMenu">
+   <div class="home-subtitle">Vítej v české osmisměrce.</div>
+   <div class="home-actions">
+    <button class="home-button primary" id="guestPlay">HRÁT JAKO HOST</button>
+    <button class="home-button" id="openRegister">VYTVOŘIT HRÁČSKÝ ÚČET</button>
+    <button class="home-button" id="openLogin">PŘIHLÁSIT SE</button>
+   </div>
+   <p class="home-note">Jako host můžeš hrát bez registrace. Postup hosta se ukládá jen v tomto zařízení. Účet přidá synchronizaci mezi zařízeními a možnost zapojit se do žebříčku.</p>
+  </div>
+  <div id="signedInMenu" class="hidden">
+   <div class="home-subtitle">VÍTEJ ZPĚT,</div>
+   <div class="home-user" id="homeNickname">Hráč</div>
+   <div class="cloud-pill">CLOUDOVÝ ÚČET</div>
+   <div class="home-actions">
+    <button class="home-button primary" id="continueGame">POKRAČOVAT VE HŘE</button>
+    <button class="home-button" id="showSessions">ROZEHRANÉ HRY NA JINÝCH ZAŘÍZENÍCH</button>
+    <button class="home-button" id="showLeaderboard">ŽEBŘÍČEK HRÁČŮ</button>
+    <button class="home-button" id="showAccountSettings">NASTAVENÍ ÚČTU</button>
+   </div>
+  </div>
+  <div class="home-links"><a href="./privacy.html">Informace o soukromí</a><a href="https://github.com/michapoko/ceska-osmismerka">Projekt na GitHubu</a></div>
+  <p class="legal-small" id="cloudNotice">Hraní jako host je dostupné. Cloudové účty se aktivují po dokončení konfigurace serveru.</p>
+ </div>
+</section>
+
+<main class="app hidden" id="gameScreen">
+ <header class="masthead"><div class="kicker">LIST PRO VOLNÝ ČAS</div><h1>OSMISMĚRKA</h1><div class="meta"><span>KAPITOLA 1 · PŘÍRODA</span><span>ÚROVEŇ 1</span></div></header>
+ <section class="game">
+  <div class="board-wrap" id="boardWrap"><div class="grid" id="grid" aria-label="Mřížka osmisměrky"></div><svg class="ink-layer" id="inkLayer" aria-hidden="true"></svg></div>
+  <aside class="words-panel"><div class="words-title">NAJDI TATO SLOVA</div><div class="words" id="words"></div><div class="stats"><span id="foundCount">NALEZENO 0/8</span><span id="mistakes">CHYBNÉ TAHY 0</span></div><div class="notice">Slova mohou být vodorovně, svisle i diagonálně, v obou směrech.</div></aside>
+ </section>
+ <footer class="footer"><span>TAHEM PŘEJEĎ OD PRVNÍHO K POSLEDNÍMU PÍSMENU</span><div class="actions"><button class="action" id="backHome">MENU</button><button class="action" id="reset">NOVÁ MŘÍŽKA</button></div></footer>
+</main>
+
 <div class="overlay" id="overlay"><div class="card"><h2>VÝBORNĚ!</h2><p>Osmisměrka je vyluštěná.</p><div class="stars" id="stars">★★★</div><p id="resultText"></p><button class="action" id="closeResult">ZPĚT KE HŘE</button></div></div>
+
+<div class="dialog hidden" id="accountDialog" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+ <div class="dialog-card">
+  <h2 id="accountTitle">HRÁČSKÝ ÚČET</h2>
+  <p class="dialog-subtitle" id="accountSubtitle">Vytvoř si účet pro synchronizaci mezi zařízeními.</p>
+  <div id="requestCodeStep">
+   <label class="form-label" for="emailInput">E-MAIL</label><input class="form-input" id="emailInput" type="email" autocomplete="email" placeholder="vas@email.cz">
+   <div id="registerFields">
+    <label class="form-label" for="nicknameInput">PŘEZDÍVKA</label><input class="form-input" id="nicknameInput" maxlength="20" autocomplete="nickname" placeholder="Např. LovecSlov">
+    <label class="check-row"><input type="checkbox" id="ageCheck"><span>Potvrzuji, že mi je alespoň 15 let. Jde o mé vlastní prohlášení o věku.</span></label>
+    <label class="check-row"><input type="checkbox" id="leaderboardCheck"><span>Dobrovolně souhlasím se zveřejněním své přezdívky a bodového skóre ve veřejném žebříčku. Souhlas mohu kdykoli odvolat.</span></label>
+   </div>
+  </div>
+  <div id="verifyCodeStep" class="hidden">
+   <label class="form-label" for="otpInput">JEDNORÁZOVÝ KÓD Z E-MAILU</label><input class="form-input" id="otpInput" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Zadej kód">
+   <p class="legal-small">Kód nikomu nepřeposílej. Platnost a počet pokusů řídí ověřovací služba.</p>
+  </div>
+  <div class="dialog-message" id="accountMessage" role="status"></div>
+  <div class="dialog-actions">
+   <button class="action" id="cancelAccount">ZAVŘÍT</button>
+   <button class="action" id="sendCode">POSLAT KÓD</button>
+   <button class="action hidden" id="verifyCode">OVĚŘIT A POKRAČOVAT</button>
+  </div>
+  <p class="legal-small">Účet není nutný pro hraní jako host. E-mail není viditelný ostatním hráčům. Před aktivací registrací musí být dokončeny a zveřejněny informace o správci a zpracování údajů.</p>
+ </div>
+</div>
+
+<div class="dialog hidden" id="leaderboardDialog" role="dialog" aria-modal="true">
+ <div class="dialog-card"><h2>ŽEBŘÍČEK LUŠTITELŮ</h2><p class="dialog-subtitle">Zobrazují se jen hráči, kteří s tím výslovně souhlasili.</p><div id="leaderboardList" class="legal-small">Načítám žebříček…</div><div class="dialog-actions"><button class="action" id="closeLeaderboard">ZAVŘÍT</button></div></div>
+</div>
+
+<div class="dialog hidden" id="sessionsDialog" role="dialog" aria-modal="true">
+ <div class="dialog-card"><h2>ROZEHRANÉ HRY</h2><p class="dialog-subtitle">Vyber uloženou relaci z jiného zařízení. Pokračování vytvoří samostatnou kopii, aby se souběžné hraní nepřepisovalo.</p><div id="sessionsList" class="legal-small">Načítám uložené relace…</div><div class="dialog-actions"><button class="action" id="closeSessions">ZAVŘÍT</button></div></div>
+</div>
+
+<div class="dialog hidden" id="settingsDialog" role="dialog" aria-modal="true">
+ <div class="dialog-card"><h2>NASTAVENÍ ÚČTU</h2><p class="dialog-subtitle" id="settingsName">Profil hráče</p>
+  <label class="form-label" for="settingsNickname">PŘEZDÍVKA</label><input class="form-input" id="settingsNickname" maxlength="20">
+  <label class="check-row"><input type="checkbox" id="settingsLeaderboard"><span>Souhlasím se zveřejněním přezdívky a skóre ve veřejném žebříčku.</span></label>
+  <div class="dialog-message" id="settingsMessage"></div>
+  <div class="dialog-actions"><button class="action" id="logoutButton">ODHLÁSIT</button><button class="action" id="deleteAccountButton">SMAZAT ÚČET</button><button class="action" id="saveSettings">ULOŽIT</button><button class="action" id="closeSettings">ZAVŘÍT</button></div>
+ </div>
+</div>
+
 <script>
-const WORDS=["JAVOR","LIŠKA","POTOK","SRNA","MECH","DATEL","KÁMEN","ZAJÍC"],ALPHABET=Array.from("AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVXYÝZŽ"),DIRS=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]],SIZE=10;
+const WORDS=["JAVOR","LIŠKA","POTOK","SRNA","MECH","DATEL","KÁMEN","ZAJÍC"];
+const ALPHABET=Array.from("AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVXYÝZŽ");
+const DIRS=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]],SIZE=10;
 const gridEl=document.getElementById("grid"),wordsEl=document.getElementById("words"),svg=document.getElementById("inkLayer");
 let board=[],found=new Set(),mistakes=0,lines=[],pointerStart=null,pointerId=null;
+let authMode="register",pendingEmail="",pendingNickname="",pendingLeaderboard=false,supabaseClient=null,currentUser=null,currentProfile=null,currentSessionId=null,cloudSaveTimer=null;
+const SUPABASE_URL=window.SUPABASE_CONFIG?.url||"";
+const SUPABASE_ANON_KEY=window.SUPABASE_CONFIG?.anonKey||"";
+const cloudConfigured=()=>Boolean(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabaseSdkReady!==false);
+let currentLevelId="forest-01";
+
 function generate(){board=Array.from({length:SIZE},()=>Array(SIZE).fill(""));for(const word of WORDS){const chars=Array.from(word);let placed=false;for(let tries=0;tries<3000&&!placed;tries++){const[dr,dc]=DIRS[Math.floor(Math.random()*8)],r=Math.floor(Math.random()*SIZE),c=Math.floor(Math.random()*SIZE),er=r+(chars.length-1)*dr,ec=c+(chars.length-1)*dc;if(er<0||er>=SIZE||ec<0||ec>=SIZE)continue;let fits=true;for(let i=0;i<chars.length;i++){const old=board[r+i*dr][c+i*dc];if(old&&old!==chars[i])fits=false}if(!fits)continue;for(let i=0;i<chars.length;i++)board[r+i*dr][c+i*dc]=chars[i];placed=true}if(!placed)throw Error("Nelze umístit "+word)}for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!board[r][c])board[r][c]=ALPHABET[Math.floor(Math.random()*ALPHABET.length)];found=new Set();mistakes=0;lines=[];render();save()}
 function cellsFor(l){const dr=Math.sign(l.end.r-l.start.r),dc=Math.sign(l.end.c-l.start.c),n=Math.max(Math.abs(l.end.r-l.start.r),Math.abs(l.end.c-l.start.c));return Array.from({length:n+1},(_,i)=>({r:l.start.r+i*dr,c:l.start.c+i*dc}))}
 function render(){gridEl.innerHTML="";for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const e=document.createElement("div");e.className="cell";e.textContent=board[r][c];e.dataset.r=r;e.dataset.c=c;e.id="cell-"+r+"-"+c;if(lines.some(l=>cellsFor(l).some(p=>p.r===r&&p.c===c)))e.classList.add("found-letter");gridEl.append(e)}
-wordsEl.innerHTML="";WORDS.forEach(w=>{const e=document.createElement("div");e.className="word"+(found.has(w)?" done":"");const mark=document.createElement("span");mark.className="mark";mark.textContent=found.has(w)?"✓":"";const label=document.createElement("span");label.textContent=w;e.append(mark,label);wordsEl.append(e)});document.getElementById("foundCount").textContent="NALEZENO "+found.size+"/"+WORDS.length;document.getElementById("mistakes").textContent="CHYBNÉ TAHY "+mistakes;drawLines()}
+ wordsEl.innerHTML="";WORDS.forEach(w=>{const e=document.createElement("div");e.className="word"+(found.has(w)?" done":"");const mark=document.createElement("span");mark.className="mark";mark.textContent=found.has(w)?"✓":"";const label=document.createElement("span");label.textContent=w;e.append(mark,label);wordsEl.append(e)});
+ document.getElementById("foundCount").textContent="NALEZENO "+found.size+"/"+WORDS.length;document.getElementById("mistakes").textContent="CHYBNÉ TAHY "+mistakes;drawLines()}
 function drawLines(preview=null){svg.innerHTML="";const rect=gridEl.getBoundingClientRect(),wrap=svg.getBoundingClientRect(),cw=rect.width/SIZE,ch=rect.height/SIZE;const p=q=>({x:(q.c+.5)*cw+rect.left-wrap.left,y:(q.r+.5)*ch+rect.top-wrap.top});const all=preview?[...lines,preview]:lines;all.forEach((l,i)=>{const a=p(l.start),b=p(l.end),path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M "+a.x+" "+a.y+" L "+b.x+" "+b.y);path.setAttribute("fill","none");path.setAttribute("stroke","#183b68");path.setAttribute("stroke-width",String(Math.max(2.4,cw*.065)));path.setAttribute("stroke-linecap","round");path.setAttribute("opacity",preview&&i===all.length-1?".58":".88");svg.append(path)})}
 function pointCell(x,y){const r=gridEl.getBoundingClientRect();return{c:Math.max(0,Math.min(9,Math.floor((x-r.left)/r.width*10))),r:Math.max(0,Math.min(9,Math.floor((y-r.top)/r.height*10)))}}
 function submit(start,end){const dr=end.r-start.r,dc=end.c-start.c;if(!dr&&!dc)return;const n=Math.max(Math.abs(dr),Math.abs(dc));if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))){mistakes++;render();save();return}const cells=cellsFor({start,end}),candidate=cells.map(p=>board[p.r][p.c]).join(""),reverse=Array.from(candidate).reverse().join(""),match=WORDS.find(w=>w===candidate||w===reverse);if(match){if(found.has(match))return;found.add(match);lines.push({start,end});render();save();if(found.size===WORDS.length)finish()}else{mistakes++;render();save()}}
-function finish(){const n=mistakes<=2?3:mistakes<=5?2:1;document.getElementById("stars").textContent="★".repeat(n)+"☆".repeat(3-n);document.getElementById("resultText").textContent="Chybné tahy: "+mistakes+". Získáváš "+n+" "+(n===1?"hvězdičku":"hvězdičky")+".";document.getElementById("overlay").classList.add("show")}
+function finish(){const n=mistakes<=2?3:mistakes<=5?2:1;document.getElementById("stars").textContent="★".repeat(n)+"☆".repeat(3-n);document.getElementById("resultText").textContent="Chybné tahy: "+mistakes+". Získáváš "+n+" "+(n===1?"hvězdičku":"hvězdičky")+".";document.getElementById("overlay").classList.add("show");if(currentUser)submitLevelResult(n,mistakes)}
 gridEl.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;e.preventDefault();pointerId=e.pointerId;gridEl.setPointerCapture(pointerId);pointerStart=pointCell(e.clientX,e.clientY);drawLines({start:pointerStart,end:pointerStart})});
 gridEl.addEventListener("pointermove",e=>{if(pointerId!==e.pointerId||!pointerStart)return;e.preventDefault();drawLines({start:pointerStart,end:pointCell(e.clientX,e.clientY)})});
 gridEl.addEventListener("pointerup",e=>{if(pointerId!==e.pointerId||!pointerStart)return;const start=pointerStart,end=pointCell(e.clientX,e.clientY);pointerStart=null;pointerId=null;drawLines();submit(start,end)});
 gridEl.addEventListener("pointercancel",()=>{pointerStart=null;pointerId=null;drawLines()});
-document.getElementById("reset").addEventListener("click",()=>{generate();document.getElementById("overlay").classList.remove("show")});document.getElementById("closeResult").addEventListener("click",()=>document.getElementById("overlay").classList.remove("show"));window.addEventListener("resize",()=>drawLines());
-function save(){try{localStorage.setItem("ceska-osmismerka-v01",JSON.stringify({board,found:[...found],mistakes,lines}))}catch(e){}}
-function restore(){try{const s=JSON.parse(localStorage.getItem("ceska-osmismerka-v01"));if(!s||!Array.isArray(s.board)||s.board.length!==10)return false;board=s.board;found=new Set(s.found||[]);mistakes=s.mistakes||0;lines=s.lines||[];render();return true}catch(e){return false}}
-if(!restore())generate();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-</script></body></html>
+document.getElementById("reset").addEventListener("click",()=>{generate();document.getElementById("overlay").classList.remove("show")});
+document.getElementById("closeResult").addEventListener("click",()=>document.getElementById("overlay").classList.remove("show"));
+window.addEventListener("resize",()=>drawLines());
+
+function localStateKey(){return currentUser?"ceska-game-state-user-"+currentUser.id:"ceska-game-state-guest"}
+function getDeviceSessionId(){if(!currentUser)return null;const k="ceska-device-session-"+currentUser.id;let id=localStorage.getItem(k);if(!id){id=crypto.randomUUID();localStorage.setItem(k,id)}return id}
+function stateSnapshot(){return{board,found:[...found],mistakes,lines,levelId:currentLevelId,updatedAt:new Date().toISOString()}}
+function save(){try{const state=stateSnapshot();localStorage.setItem(localStateKey(),JSON.stringify(state));if(currentUser&&supabaseClient){if(!currentSessionId)currentSessionId=getDeviceSessionId();clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>saveCloudSession(state),700)}}catch(e){console.warn("Local save failed",e)}}
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(localStateKey()));if(!s||!Array.isArray(s.board)||s.board.length!==10)return false;board=s.board;found=new Set(s.found||[]);mistakes=s.mistakes||0;lines=s.lines||[];currentLevelId=s.levelId||"forest-01";render();return true}catch(e){return false}}
+async function saveCloudSession(state){if(!supabaseClient||!currentUser)return;const sessionId=currentSessionId||getDeviceSessionId();currentSessionId=sessionId;const {error}=await supabaseClient.rpc("save_game_session",{p_session_id:sessionId,p_level_id:currentLevelId,p_state:state});if(error)console.warn("Cloud save failed",error.message)}
+async function submitLevelResult(stars,wrong){if(!supabaseClient||!currentUser)return;const {error}=await supabaseClient.rpc("submit_level_result",{p_level_id:currentLevelId,p_stars:stars,p_mistakes:wrong});if(error)console.warn("Score sync failed",error.message)}
+function showGame(){document.getElementById("homeScreen").classList.add("hidden");document.getElementById("gameScreen").classList.remove("hidden");if(!board.length&&!loadLocal())generate();requestAnimationFrame(drawLines)}
+function showHome(){document.getElementById("gameScreen").classList.add("hidden");document.getElementById("homeScreen").classList.remove("hidden");document.getElementById("overlay").classList.remove("show");renderHome()}
+document.getElementById("guestPlay").addEventListener("click",()=>{currentUser=null;currentProfile=null;currentSessionId=null;if(!loadLocal())generate();showGame()});
+document.getElementById("backHome").addEventListener("click",showHome);
+document.getElementById("continueGame").addEventListener("click",()=>{if(!loadLocal())generate();showGame()});
+
+function renderHome(){const inUser=!!currentUser;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);if(inUser){document.getElementById("homeNickname").textContent=currentProfile?.nickname||"Hráč";document.getElementById("cloudNotice").textContent="Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje bez účtu. Cloudové účty se aktivují po doplnění konfigurace serveru."}}
+function openAccount(mode){authMode=mode;document.getElementById("accountTitle").textContent=mode==="register"?"VYTVOŘIT ÚČET":"PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent=mode==="register"?"Založ si účet pro přenos postupu mezi zařízeními.":"Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.toggle("hidden",mode!=="register");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování ještě není nakonfigurované. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden")}
+document.getElementById("openRegister").addEventListener("click",()=>openAccount("register"));
+document.getElementById("openLogin").addEventListener("click",()=>openAccount("login"));
+document.getElementById("cancelAccount").addEventListener("click",()=>document.getElementById("accountDialog").classList.add("hidden"));
+async function getSupabase(){if(!cloudConfigured())throw new Error("Cloudový účet ještě není nakonfigurovaný. Hraní jako host funguje dál.");if(supabaseClient)return supabaseClient;const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");supabaseClient=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return supabaseClient}
+document.getElementById("sendCode").addEventListener("click",async()=>{
+ const email=document.getElementById("emailInput").value.trim();
+ const nickname=document.getElementById("nicknameInput").value.trim();
+ const age=document.getElementById("ageCheck").checked;
+ if(!email){document.getElementById("accountMessage").textContent="Vyplň e-mailovou adresu.";return}
+ if(authMode==="register"&&(!/^[A-Za-z0-9_]{3,20}$/.test(nickname))){document.getElementById("accountMessage").textContent="Přezdívka musí mít 3–20 znaků: písmena bez diakritiky, čísla nebo podtržítko.";return}
+ if(authMode==="register"&&!age){document.getElementById("accountMessage").textContent="Pro cloudový účet je potřeba potvrdit věk alespoň 15 let.";return}
+ const btn=document.getElementById("sendCode");btn.disabled=true;document.getElementById("accountMessage").textContent="Odesílám žádost…";
+ try{const sb=await getSupabase();pendingEmail=email;pendingNickname=nickname;pendingLeaderboard=document.getElementById("leaderboardCheck").checked;
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:authMode==="register",data:authMode==="register"?{nickname,age_confirmed:true}:undefined}});
+  if(error)throw error;
+  document.getElementById("requestCodeStep").classList.add("hidden");document.getElementById("verifyCodeStep").classList.remove("hidden");document.getElementById("sendCode").classList.add("hidden");document.getElementById("verifyCode").classList.remove("hidden");document.getElementById("accountMessage").textContent="Kód jsme poslali na "+email+". Zkontroluj také složku Spam."
+ }catch(e){document.getElementById("accountMessage").textContent=e.message||"Kód se nepodařilo odeslat."}finally{btn.disabled=false}
+});
+document.getElementById("verifyCode").addEventListener("click",async()=>{
+ const token=document.getElementById("otpInput").value.trim();if(!token){document.getElementById("accountMessage").textContent="Zadej kód z e-mailu.";return}
+ const btn=document.getElementById("verifyCode");btn.disabled=true;document.getElementById("accountMessage").textContent="Ověřuji…";
+ try{const sb=await getSupabase();const {data,error}=await sb.auth.verifyOtp({email:pendingEmail,token,type:"email"});if(error)throw error;currentUser=data.user;
+  if(authMode==="register"){
+   const {data:profile,error:profileError}=await sb.rpc("register_profile",{p_nickname:pendingNickname,p_age_confirmed:true,p_leaderboard_opt_in:pendingLeaderboard});
+   if(profileError)throw profileError;currentProfile=profile;
+  }else{
+   const {data:profile,error:profileError}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();
+   if(profileError)throw new Error("Účet existuje, ale profil není dokončen. Kontaktuj podporu.");currentProfile=profile;
+  }
+  currentSessionId=getDeviceSessionId();save();document.getElementById("accountDialog").classList.add("hidden");renderHome();await loadCloudSessionsSummary();
+ }catch(e){document.getElementById("accountMessage").textContent=e.message||"Ověření se nepodařilo."}finally{btn.disabled=false}
+});
+async function restoreSession(){try{if(!cloudConfigured())return;const sb=await getSupabase();const {data}=await sb.auth.getSession();if(!data.session)return;currentUser=data.session.user;const {data:profile,error}=await sb.from("profiles").select("id,nickname,leaderboard_opt_in").eq("id",currentUser.id).single();if(!error){currentProfile=profile;currentSessionId=getDeviceSessionId();renderHome();loadCloudSessionsSummary()}}catch(e){console.warn("Restore session failed",e.message)}}
+async function loadCloudSessionsSummary(){if(!supabaseClient||!currentUser)return;const {data,error}=await supabaseClient.from("game_sessions").select("id,level_id,state,updated_at").order("updated_at",{ascending:false}).limit(10);if(error){console.warn(error.message);return}window.remoteSessions=data||[]}
+document.getElementById("showSessions").addEventListener("click",async()=>{
+ const box=document.getElementById("sessionsList");box.textContent="Načítám uložené relace…";document.getElementById("sessionsDialog").classList.remove("hidden");
+ try{await loadCloudSessionsSummary();box.innerHTML="";const items=(window.remoteSessions||[]).filter(s=>s.id!==currentSessionId);if(!items.length){box.textContent="Zatím nemáš uloženou rozehranou hru z jiného zařízení.";return}
+ items.forEach((s,i)=>{const row=document.createElement("div");row.className="session-row";const label=document.createElement("span");label.textContent="Úroveň: "+s.level_id+" · "+new Date(s.updated_at).toLocaleString("cs-CZ");const b=document.createElement("button");b.className="action";b.textContent="POKRAČOVAT";b.addEventListener("click",()=>{const st=s.state;if(!st||!Array.isArray(st.board))return;board=st.board;found=new Set(st.found||[]);mistakes=st.mistakes||0;lines=st.lines||[];currentLevelId=st.levelId||s.level_id;currentSessionId=crypto.randomUUID();save();document.getElementById("sessionsDialog").classList.add("hidden");showGame()});row.append(label,b);box.append(row)})
+ }catch(e){box.textContent=e.message||"Relace se nepodařilo načíst."}
+});
+document.getElementById("closeSessions").addEventListener("click",()=>document.getElementById("sessionsDialog").classList.add("hidden"));
+document.getElementById("showLeaderboard").addEventListener("click",async()=>{
+ const box=document.getElementById("leaderboardList");box.textContent="Načítám žebříček…";document.getElementById("leaderboardDialog").classList.remove("hidden");
+ try{const sb=await getSupabase();const {data,error}=await sb.rpc("get_public_leaderboard");if(error)throw error;box.innerHTML="";if(!data?.length){box.textContent="Žebříček zatím nemá žádné výsledky.";return}data.forEach((p,i)=>{const row=document.createElement("div");row.className="leader-row";const rank=document.createElement("b");rank.textContent=String(i+1)+".";const name=document.createElement("span");name.textContent=p.nickname;const score=document.createElement("span");score.className="leader-score";score.textContent=(p.points||0)+" ★";row.append(rank,name,score);box.append(row)})}catch(e){box.textContent=e.message||"Žebříček zatím není dostupný."}
+});
+document.getElementById("closeLeaderboard").addEventListener("click",()=>document.getElementById("leaderboardDialog").classList.add("hidden"));
+document.getElementById("showAccountSettings").addEventListener("click",()=>{document.getElementById("settingsNickname").value=currentProfile?.nickname||"";document.getElementById("settingsLeaderboard").checked=!!currentProfile?.leaderboard_opt_in;document.getElementById("settingsMessage").textContent="E-mail je používán pouze pro přihlášení a není veřejný.";document.getElementById("settingsDialog").classList.remove("hidden")});
+document.getElementById("closeSettings").addEventListener("click",()=>document.getElementById("settingsDialog").classList.add("hidden"));
+document.getElementById("saveSettings").addEventListener("click",async()=>{const nickname=document.getElementById("settingsNickname").value.trim(),opt=document.getElementById("settingsLeaderboard").checked;const msg=document.getElementById("settingsMessage");if(!/^[A-Za-z0-9_]{3,20}$/.test(nickname)){msg.textContent="Přezdívka musí mít 3–20 povolených znaků.";return}try{const sb=await getSupabase();const {data,error}=await sb.rpc("update_profile_settings",{p_nickname:nickname,p_leaderboard_opt_in:opt});if(error)throw error;currentProfile=data;renderHome();msg.textContent="Nastavení bylo uloženo."}catch(e){msg.textContent=e.message||"Nastavení nelze uložit."}});
+document.getElementById("logoutButton").addEventListener("click",async()=>{if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSessionId=null;document.getElementById("settingsDialog").classList.add("hidden");renderHome()});
+document.getElementById("deleteAccountButton").addEventListener("click",async()=>{if(!confirm("Opravdu chceš trvale smazat svůj účet, profil a cloudově uložená data? Tuto akci nelze vrátit."))return;const msg=document.getElementById("settingsMessage");try{const sb=await getSupabase();const {error}=await sb.functions.invoke("delete-account");if(error)throw error;await sb.auth.signOut();currentUser=null;currentProfile=null;currentSessionId=null;document.getElementById("settingsDialog").classList.add("hidden");renderHome()}catch(e){msg.textContent="Účet se nepodařilo smazat: "+(e.message||"neznámá chyba")+". Dočasně požádej správce o výmaz."}});
+document.getElementById("reset").addEventListener("click",()=>{generate();document.getElementById("overlay").classList.remove("show")});
+function init(){if(!loadLocal())generate();renderHome();restoreSession()}
+init();
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
