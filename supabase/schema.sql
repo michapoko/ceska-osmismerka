@@ -226,11 +226,55 @@ as $$
   limit 100;
 $$;
 
+-- Server-only recent-auth-session check used by the delete-account Edge Function.
+-- The public wrapper is granted only to service_role; it is not an end-user RPC.
+create or replace function private.is_auth_session_recent(
+  p_user_id uuid,
+  p_session_id uuid,
+  p_max_age_seconds integer default 600
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from auth.sessions s
+    where s.id = p_session_id
+      and s.user_id = p_user_id
+      and s.created_at >= now() - make_interval(secs => greatest(60, least(p_max_age_seconds, 1800)))
+      and s.created_at <= now() + interval '1 minute'
+      and (s.not_after is null or s.not_after > now())
+  );
+$;
+
+create or replace function public.is_auth_session_recent(
+  p_user_id uuid,
+  p_session_id uuid,
+  p_max_age_seconds integer default 600
+)
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $
+  select private.is_auth_session_recent(p_user_id,p_session_id,p_max_age_seconds);
+$;
+
+revoke all on function private.is_auth_session_recent(uuid,uuid,integer) from public, anon, authenticated, service_role;
+revoke all on function public.is_auth_session_recent(uuid,uuid,integer) from public, anon, authenticated, service_role;
+grant usage on schema private to service_role;
+grant execute on function private.is_auth_session_recent(uuid,uuid,integer) to service_role;
+grant execute on function public.is_auth_session_recent(uuid,uuid,integer) to service_role;
+
 -- Helper functions are intentionally kept in the non-exposed schema private.
 -- SECURITY INVOKER wrappers below require USAGE on this schema and narrowly scoped
 -- EXECUTE grants for their callers. Keep private OUT of Data API > Exposed schemas.
 revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to anon, authenticated;
+grant usage on schema private to anon, authenticated, service_role;
 
 revoke all on function private.register_profile(text,boolean,boolean) from public, anon, authenticated, service_role;
 revoke all on function private.update_profile_settings(text,boolean) from public, anon, authenticated, service_role;
