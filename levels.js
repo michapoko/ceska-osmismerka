@@ -24,7 +24,7 @@ window.GAME_MAP = {
           name: "Zvířata v lese", mapLabel: "Zvířata",
           description: "Prozkoumej lesní pěšiny a najdi obyvatele, kteří se schovávají mezi stromy.",
           hint: "Stopy v mechu, šustění v kapradí a oči mezi větvemi.",
-          x: 310, y: 95, labelSide: "above",
+          x: 260, y: 390, labelSide: "above",
           words: ["LIŠKA", "SRNA", "JEŽEK", "ZAJÍC", "DATEL", "SOVA", "VYDRA", "VČELA"]
         },
         {
@@ -32,7 +32,7 @@ window.GAME_MAP = {
           name: "Stromy a květiny", mapLabel: "Rostliny",
           description: "Poznej stromy, mech i květiny, které lemují lesní cestu.",
           hint: "Zelené koruny, měkký mech a květy na slunné mýtině.",
-          x: 495, y: 210, labelSide: "below",
+          x: 420, y: 230, labelSide: "below",
           words: ["JAVOR", "BŘÍZA", "SMRK", "DUB", "MECH", "KAPRADÍ", "KOPRETINA", "FIALKA"]
         },
         {
@@ -40,7 +40,7 @@ window.GAME_MAP = {
           name: "Tajemství potoka", mapLabel: "Potok",
           description: "Sleduj vodu mezi kameny a hledej, co žije na břehu i pod hladinou.",
           hint: "Žbluňkání vody, vážky a tiché tůňky.",
-          x: 680, y: 100, labelSide: "above",
+          x: 110, y: 640, labelSide: "above",
           words: ["POTOK", "ŽÁBA", "VÁŽKA", "LEKNÍN", "RÁKOS", "PSTRUH", "KÁMEN", "TŮŇ"]
         },
         {
@@ -48,7 +48,7 @@ window.GAME_MAP = {
           name: "Plody a houby", mapLabel: "Plody a houby",
           description: "Vydej se do hlubšího lesa, kde pod listím rostou houby a mezi kapradím dozrávají plody.",
           hint: "Košík se bude hodit. Pozor, ne všechno se sbírá!",
-          x: 870, y: 215, labelSide: "below",
+          x: 270, y: 780, labelSide: "above",
           words: ["BORŮVKA", "MALINA", "HOUBA", "HŘIB", "ŽALUD", "ŠIŠKA", "OSTRUŽINA", "JAHODA"]
         },
         {
@@ -56,7 +56,7 @@ window.GAME_MAP = {
           name: "Křídla nad mýtinou", mapLabel: "Ptáci a hmyz",
           description: "Zvedni hlavu do korun stromů a pozoruj malé i velké letce.",
           hint: "Zpěv z větví, bzukot u květů a křídla nad mýtinou.",
-          x: 1050, y: 110, labelSide: "above",
+          x: 420, y: 640, labelSide: "above",
           words: ["SÝKORA", "SOJKA", "KOS", "DATEL", "VLAŠTOVKA", "ČMELÁK", "MOTÝL", "MRAVENEC"]
         }
       ]
@@ -73,7 +73,7 @@ window.GAME_MAP = {
           name: "Srdce města", mapLabel: "Náměstí",
           description: "Projdi se po hlavním náměstí a prohlédni si budovy, kašnu i tržiště.",
           hint: "Uprostřed města se potkávají lidé, příběhy i staré hodiny.",
-          x: 130, y: 545, labelSide: "below",
+          x: 600, y: 220, labelSide: "below",
           words: ["NÁMĚSTÍ", "RADNICE", "KAŠNA", "LAVIČKA", "HODINY", "SOCHA", "DLAŽBA", "TRH"]
         },
         {
@@ -81,7 +81,7 @@ window.GAME_MAP = {
           name: "Výlohy a obchůdky", mapLabel: "Obchody",
           description: "Nakoukni do výloh a zjisti, co všechno najdeš v městských obchodech.",
           hint: "Vůně čerstvého pečiva, knihy, pošta a světla výloh.",
-          x: 315, y: 460, labelSide: "above",
+          x: 760, y: 405, labelSide: "above",
           words: ["PEKÁRNA", "LÉKÁRNA", "OBCHOD", "KINO", "KAVÁRNA", "POŠTA", "VÝLOHA", "KNIHA"]
         },
         {
@@ -89,7 +89,7 @@ window.GAME_MAP = {
           name: "Městský ruch", mapLabel: "Doprava",
           description: "Sleduj město v pohybu. Najdi dopravní prostředky i místa, kde se zastavují.",
           hint: "Cinknutí tramvaje, zelená na semaforu a autobus na zastávce.",
-          x: 500, y: 625, labelSide: "below",
+          x: 930, y: 220, labelSide: "below",
           words: ["TRAMVAJ", "AUTOBUS", "KOLO", "TAXI", "VLAK", "SILNICE", "SEMAFOR", "ZASTÁVKA"]
         },
         {
@@ -97,7 +97,7 @@ window.GAME_MAP = {
           name: "Zelená oáza", mapLabel: "Městský park",
           description: "Na chvíli uteč od ruchu ulic do parku s lavičkami, hřištěm a rybníkem.",
           hint: "Pod korunami stromů je i ve velkém městě klid.",
-          x: 690, y: 475, labelSide: "above",
+          x: 600, y: 650, labelSide: "above",
           words: ["FONTÁNA", "HŘIŠTĚ", "LAVIČKA", "TRÁVNÍK", "KVĚTINA", "RYBNÍK", "MOSTEK", "STROM"]
         },
         {
@@ -105,7 +105,7 @@ window.GAME_MAP = {
           name: "Město příběhů", mapLabel: "Kultura",
           description: "Navštiv místa, kde se hraje, vystavuje, čte a poslouchá hudba.",
           hint: "Zhasnou světla, zvedne se opona a začíná představení.",
-          x: 885, y: 625, labelSide: "below",
+          x: 760, y: 780, labelSide: "above",
           words: ["DIVADLO", "MUZEUM", "GALERIE", "KONCERT", "HUDBA", "KNIHA", "OBRAZ", "JEVIŠTĚ"]
         },
         {
@@ -113,7 +113,7 @@ window.GAME_MAP = {
           name: "Školní dvůr", mapLabel: "Škola",
           description: "Prozkoumej třídu, školní pomůcky i zvonek, který oznamuje konec hodiny.",
           hint: "Sešit na lavici, tužka v ruce a tabule před tebou.",
-          x: 1060, y: 485, labelSide: "above",
+          x: 930, y: 650, labelSide: "above",
           words: ["ŠKOLA", "TŘÍDA", "TABULE", "UČITEL", "ŽÁK", "SEŠIT", "TUŽKA", "ZVONEK"]
         }
       ]
@@ -130,7 +130,7 @@ window.GAME_MAP = {
           name: "Otevřená krajina", mapLabel: "Pole a louky",
           description: "Vydej se po polní cestě mezi loukami a poli, kde dozrává obilí a pracuje traktor.",
           hint: "Dlouhé řádky v půdě, zlaté klasy a seno na louce.",
-          x: 130, y: 955, labelSide: "below",
+          x: 1090, y: 220, labelSide: "below",
           words: ["POLE", "LOUKA", "MEZE", "PŠENICE", "JEČMEN", "SENO", "TRAKTOR", "BRÁZDA"]
         },
         {
@@ -138,7 +138,7 @@ window.GAME_MAP = {
           name: "Malá vesnice", mapLabel: "Vesnice",
           description: "Projdi náves, starý statek a místa, kde se potkávají sousedé.",
           hint: "Kostelní věž, studna a vrata do dvora.",
-          x: 315, y: 860, labelSide: "above",
+          x: 1260, y: 405, labelSide: "above",
           words: ["NÁVES", "STATEK", "STODOLA", "KOSTEL", "STUDNA", "PLOT", "DVŮR", "CHLÉV"]
         },
         {
@@ -146,7 +146,7 @@ window.GAME_MAP = {
           name: "Cesty do kopců", mapLabel: "Kopce",
           description: "Vystoupej po kamenité stezce a rozhlédni se po krajině z vyššího místa.",
           hint: "Hřeben, svah a pěkný výhled do údolí.",
-          x: 500, y: 1070, labelSide: "below",
+          x: 1430, y: 220, labelSide: "below",
           words: ["KOPEC", "VRCH", "HŘEBEN", "ÚBOČÍ", "STEZKA", "VÝHLED", "KAMENÍ", "SVAH"]
         },
         {
@@ -154,7 +154,7 @@ window.GAME_MAP = {
           name: "Ovocný sad", mapLabel: "Sad",
           description: "Projděte se mezi ovocnými stromy a objevte, co dozrává na větvích.",
           hint: "Na jaře květy, na podzim ovoce do košíku.",
-          x: 690, y: 875, labelSide: "above",
+          x: 1090, y: 650, labelSide: "above",
           words: ["SAD", "JABLOŇ", "HRUŠEŇ", "TŘEŠEŇ", "ŠVESTKA", "OŘECH", "VĚTEV", "KVĚT"]
         },
         {
@@ -162,7 +162,7 @@ window.GAME_MAP = {
           name: "Malé nádraží", mapLabel: "Nádraží",
           description: "Zastav se na venkovském nádraží a prohlédni si koleje, vagony i výhybky.",
           hint: "Za chvíli přijede vlak. Máš jízdenku?",
-          x: 885, y: 1070, labelSide: "below",
+          x: 1260, y: 780, labelSide: "above",
           words: ["NÁDRAŽÍ", "KOLEJE", "VAGON", "LOKOMOTIVA", "NÁSTUPIŠTĚ", "JÍZDENKA", "VÝHYBKA", "PŘEJEZD"]
         },
         {
@@ -170,7 +170,7 @@ window.GAME_MAP = {
           name: "Rozhled do kraje", mapLabel: "Vyhlídka",
           description: "Vystoupej na vyhlídku a podívej se, jak daleko dohlédneš přes krajinu.",
           hint: "Dalekohled, horizont a slunce, které pomalu zapadá.",
-          x: 1060, y: 900, labelSide: "above",
+          x: 1430, y: 650, labelSide: "above",
           words: ["ROZHLEDNA", "DALEKOHLED", "HORIZONT", "MRAK", "OBZOR", "SLUNCE", "VÍTR", "ZÁPAD"]
         }
       ]
