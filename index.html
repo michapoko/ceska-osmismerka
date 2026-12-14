@@ -116,7 +116,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
   <label class="form-label" for="settingsNickname">PŘEZDÍVKA</label><input class="form-input" id="settingsNickname" maxlength="20">
   <label class="check-row"><input type="checkbox" id="settingsLeaderboard"><span>Souhlasím se zveřejněním přezdívky a skóre ve veřejném žebříčku.</span></label>
   <div class="dialog-message" id="settingsMessage"></div>
-  <div class="dialog-actions"><button class="action" id="logoutButton">ODHLÁSIT</button><button class="action" id="deleteAccountButton">SMAZAT ÚČET</button><button class="action" id="saveSettings">ULOŽIT</button><button class="action" id="closeSettings">ZAVŘÍT</button></div>
+document.getElementById("deleteAccountButton").addEventListener("click",async()=>{if(!confirm("Opravdu chceš trvale smazat svůj účet, profil a cloudově uložená data? Tuto akci nelze vrátit."))return;const msg=document.getElementById("settingsMessage");try{const sb=await getSupabase();const {error}=await sb.functions.invoke("delete-account",{region:"eu-central-1"});if(error){let body=null;try{body=await error.context?.clone?.().json()}catch{}if(body?.code==="reauthentication_required")throw new Error("Z bezpečnostních důvodů se nejprve odhlaš a znovu přihlas. Potom smazání zopakuj.");throw error}await sb.auth.signOut({scope:"local"});currentUser=null;currentProfile=null;currentSessionId=null;document.getElementById("settingsDialog").classList.add("hidden");renderHome();document.getElementById("cloudNotice").textContent="Účet a cloudová data byly smazány. Nyní můžeš pokračovat jako host."}catch(e){msg.textContent=e.message||"Účet se nepodařilo smazat. Pokud chyba souvisí s opětovným přihlášením, odhlas se a přihlas znovu."}});
  </div>
 </div>
 
