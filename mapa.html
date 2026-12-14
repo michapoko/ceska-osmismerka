@@ -184,7 +184,7 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
      <!-- Křižovatka s kruhovým objezdem a přechody. -->
      <circle cx="650" cy="285" r="44" fill="#eee7d8" stroke="#817766" stroke-width="2"/>
      <circle cx="650" cy="285" r="25" fill="#dfe2d4" stroke="#817766" stroke-width="1.5"/>
-     <use href="#tree" x="650" y="280" transform="translate(650 285) scale(.45) translate(-650 -280)"/>
+     <circle cx="650" cy="285" r="9" fill="#dfe2d4" stroke="#625949" stroke-width="1.4"/><path d="M650 278l-6 13h12Z" fill="#8a9279" stroke="#625949" stroke-width="1"/>
      <g stroke="#776e5f" stroke-width="2" fill="none">
       <path d="M610 240l-8 -8m18 4l-7 -8m18 5l-6 -8M610 329l-8 8m18 -4l-7 8m18 -5l-6 8"/>
      </g>
@@ -265,11 +265,13 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
      <path d="M534 570Q575 540 619 560T675 590M535 640Q580 610 615 630T672 650" fill="none" stroke="#a79b84" stroke-width="4" stroke-linecap="round"/>
      <path d="M555 585Q578 560 612 575Q642 594 624 615Q594 635 566 616Q548 604 555 585Z" fill="#d7e2df" stroke="#6f8288" stroke-width="1.7"/>
      <path d="M585 568q8 -10 15 0m-6 -2v-9m-12 11h20" fill="none" stroke="#625949" stroke-width="1.2"/>
-     <g><use href="#tree" x="540" y="548" transform="translate(540 548) scale(.72) translate(-540 -548)"/>
-      <use href="#tree" x="654" y="548" transform="translate(654 548) scale(.72) translate(-654 -548)"/>
-      <use href="#tree" x="545" y="660" transform="translate(545 660) scale(.72) translate(-545 -660)"/>
-      <use href="#tree" x="653" y="665" transform="translate(653 665) scale(.72) translate(-653 -665)"/>
-      <use href="#tree" x="610" y="680" transform="translate(610 680) scale(.65) translate(-610 -680)"/></g>
+     <g>
+      <g transform="translate(540 548) scale(.72)"><use href="#tree"/></g>
+      <g transform="translate(654 548) scale(.72)"><use href="#tree"/></g>
+      <g transform="translate(545 660) scale(.72)"><use href="#tree"/></g>
+      <g transform="translate(653 665) scale(.72)"><use href="#tree"/></g>
+      <g transform="translate(610 680) scale(.65)"><use href="#tree"/></g>
+     </g>
      <g fill="none" stroke="#625949" stroke-width="1.6">
       <path d="M632 615v28m-11 -18h22m-18 -9l-8 -8m14 8l8 -8"/>
       <path d="M638 633h27v20h-27zM644 633v-8h14v8"/>
