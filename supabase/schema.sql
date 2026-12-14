@@ -254,7 +254,7 @@ create or replace function public.register_profile(
 language sql
 security definer
 set search_path = ''
-as $ select private.register_profile(p_nickname,p_age_confirmed,p_leaderboard_opt_in); $$;
+as $$ select private.register_profile(p_nickname,p_age_confirmed,p_leaderboard_opt_in); $$;
 
 create or replace function public.update_profile_settings(
   p_nickname text, p_leaderboard_opt_in boolean
@@ -262,7 +262,7 @@ create or replace function public.update_profile_settings(
 language sql
 security definer
 set search_path = ''
-as $ select private.update_profile_settings(p_nickname,p_leaderboard_opt_in); $$;
+as $$ select private.update_profile_settings(p_nickname,p_leaderboard_opt_in); $$;
 
 create or replace function public.save_game_session(
   p_session_id uuid, p_level_id text, p_state jsonb
@@ -270,7 +270,7 @@ create or replace function public.save_game_session(
 language sql
 security definer
 set search_path = ''
-as $ select private.save_game_session(p_session_id,p_level_id,p_state); $$;
+as $$ select private.save_game_session(p_session_id,p_level_id,p_state); $$;
 
 create or replace function public.submit_level_result(
   p_level_id text, p_mistakes integer
@@ -278,7 +278,7 @@ create or replace function public.submit_level_result(
 language sql
 security definer
 set search_path = ''
-as $ select private.submit_level_result(p_level_id,p_mistakes); $$;
+as $$ select private.submit_level_result(p_level_id,p_mistakes); $$;
 
 create or replace function public.get_public_leaderboard()
 returns table("position" bigint,nickname text,points bigint,levels_completed bigint)
@@ -286,7 +286,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $ select * from private.get_public_leaderboard(); $$;
+as $$ select * from private.get_public_leaderboard(); $$;
 
 revoke all on function public.register_profile(text,boolean,boolean) from public;
 revoke all on function public.update_profile_settings(text,boolean) from public;
