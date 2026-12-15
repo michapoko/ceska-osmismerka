@@ -34,14 +34,14 @@ Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">mic
 <li><strong>Potvrzení věku:</strong> časový záznam, kdy hráč při vytvoření profilu potvrdil, že dosáhl alespoň 15 let. Datum narození ani kopii dokladu o věku nezjišťujeme.</li>
 <li><strong>Herní postup a výsledky:</strong> identifikátor úrovně, uložený stav rozehrané hry (včetně nalezených slov a počtu chybných tahů), čas poslední aktualizace relace a u dokončených úrovní počet chyb, získané hvězdičky a čas dokončení či zlepšení výsledku.</li>
 <li><strong>Veřejný žebříček:</strong> přezdívku, bodové skóre a počet dokončených úrovní pouze u hráčů, kteří dobrovolně zapnuli zveřejnění v žebříčku. E-mailová adresa ani interní identifikátor účtu se ve veřejném žebříčku nezobrazují. Souhlas zaznamenáváme včetně času udělení a případného odvolání.</li>
-<li><strong>Technické a bezpečnostní údaje:</strong> při přihlášení se v místním úložišti prohlížeče uchovává přihlašovací relace a identifikátory potřebné pro uložení postupu na daném zařízení. Poskytovatelé hostingu, autentizace, e-mailového doručování a bezpečnostního ověření mohou při obsluze požadavků zpracovávat IP adresu, údaje o prohlížeči, zařízení a technické logy.</li>
+<li><strong>Technické a bezpečnostní údaje:</strong> při přihlášení se v místním úložišti prohlížeče uchovává přihlašovací relace a identifikátory potřebné pro uložení postupu na daném zařízení. GitHub Pages při návštěvě webu zaznamenává IP adresu návštěvníka pro bezpečnostní účely. Poskytovatelé autentizace, e-mailového doručování, CDN a bezpečnostního ověření mohou při obsluze požadavků zpracovávat IP adresu, údaje o prohlížeči, zařízení a technické logy.</li>
 </ul>
 
 <h2>3. Proč údaje zpracováváme a právní základy</h2>
 <ul>
 <li><strong>Provoz účtu, přihlášení a synchronizace postupu:</strong> abychom mohli poskytovat požadované funkce hry a plnit smlouvu s hráčem; právním základem je čl. 6 odst. 1 písm. b) GDPR.</li>
 <li><strong>Uložení a zobrazení výsledků ve veřejném žebříčku:</strong> pouze na základě dobrovolného souhlasu hráče podle čl. 6 odst. 1 písm. a) GDPR. Souhlas není podmínkou hraní ani používání soukromého účtu a lze jej kdykoli odvolat v nastavení účtu.</li>
-<li><strong>Zabezpečení přihlašování a ochrana proti automatizovanému zneužití:</strong> na základě oprávněného zájmu správce podle čl. 6 odst. 1 písm. f) GDPR. Tento účel zahrnuje bezpečnostní ověření Cloudflare Turnstile a technické záznamy nezbytné k ochraně služby.</li>
+<li><strong>Zabezpečení přihlašování a ochrana proti automatizovanému zneužití:</strong> na základě oprávněného zájmu správce podle čl. 6 odst. 1 písm. f) GDPR. Oprávněným zájmem je ochrana účtů, dostupnosti a integrity hry, prevence automatizovaných požadavků a vyšetřování bezpečnostních incidentů. Tento účel zahrnuje bezpečnostní ověření Cloudflare Turnstile a technické záznamy nezbytné k ochraně služby.</li>
 </ul>
 
 <h2>4. Komu mohou být údaje zpřístupněny</h2>
@@ -49,12 +49,12 @@ Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">mic
 <ul>
 <li><strong>GitHub Pages (GitHub):</strong> hosting a doručování statických souborů webové aplikace.</li>
 <li><strong>Supabase:</strong> autentizace hráčských účtů a cloudová databáze herních profilů, relací a výsledků. Primární databáze a autentizační služba projektu jsou podle konfigurace projektu umístěny v regionu Frankfurt, EU (eu-central-1).</li>
-<li><strong>Google – Gmail SMTP:</strong> doručování jednorázových přihlašovacích kódů na e-mailovou adresu hráče.</li>
-<li><strong>Cloudflare Turnstile:</strong> bezpečnostní ověření při žádosti o přihlašovací kód a ochrana před automatizovanými požadavky.</li>
+<li><strong>Google LLC – Gmail SMTP:</strong> přenos e-mailové adresy příjemce a obsahu přihlašovací zprávy včetně jednorázového kódu. Právní a smluvní režim závisí na typu použitého účtu. U spotřebitelského Gmailu Google uvádí, že se řídí vlastními Podmínkami služby a Zásadami ochrany soukromí a nevystupuje jako zpracovatel na základě DPA. U Google Workspace může být relevantní Cloud Data Processing Addendum, pokud se na daný účet a službu vztahuje a bylo přijato.</li>
+<li><strong>Cloudflare Turnstile:</strong> bezpečnostní ověření při žádosti o přihlašovací kód a ochrana před automatizovanými požadavky. Pro samotné zabezpečení webu Cloudflare vystupuje jako zpracovatel; pro vlastní zlepšování detekce botů zpracovává signály také jako samostatný správce.</li>
 <li><strong>esm.sh:</strong> distribuce knihovny Supabase JS, kterou aplikace načítá při otevření funkcí cloudového účtu.</li>
 </ul>
-<p>Uvedení regionu Frankfurt popisuje umístění primární databáze a autentizační služby Supabase; neznamená záruku, že veškeré provozní logy, zálohy, doručování e-mailů nebo zpracování ostatních uvedených dodavatelů probíhá výhradně v EU/EHP. Konkrétní subdodavatele, místa zpracování, smluvní ujednání a případné mechanismy předávání údajů mimo EU/EHP musí správce ověřit v aktuální dokumentaci a smluvních podmínkách jednotlivých poskytovatelů. Do jejich ověření nelze slíbit konkrétní zemi zpracování ani konkrétní právní mechanismus předání.</p>
-<p>Hra v aktuální podobě nepoužívá reklamní systémy, behaviorální analytiku, Google Analytics, platební bránu ani externí službu umělé inteligence. Údaje neprodáváme. Dalším osobám je zpřístupňujeme pouze v rozsahu nutném pro provoz uvedených služeb nebo pokud nám to ukládá právní předpis.</p>
+<p>Uvedení regionu Frankfurt popisuje umístění primární databáze a autentizační služby Supabase; neznamená záruku, že veškeré provozní logy, telemetrie, metadata podpory nebo zpracování ostatních uvedených dodavatelů probíhá výhradně v EU/EHP. Supabase uvádí, že pro vybrané mezinárodní přenosy do Singapuru a USA používá standardní smluvní doložky (SCC) začleněné do svého DPA. GitHub uvádí pro některá předání mimo EHP SCC a případně EU-U.S. Data Privacy Framework. U Cloudflare se uplatňují mechanismy uvedené v jeho DPA. Konkrétní smluvní ujednání a jejich použitelnost pro účty správce musí být ověřeny v administraci a smluvních podmínkách. U Google závisí režim na tom, zda je použit spotřebitelský Gmail, nebo Google Workspace.</p>
+<p>Hra v aktuální podobě nepoužívá reklamní systémy, behaviorální analytiku, Google Analytics ani platební bránu. Knihovna Supabase JS se při otevření cloudových funkcí načítá z externího CDN esm.sh; při tomto požadavku CDN a jeho infrastruktura obdrží běžné technické údaje síťového požadavku, zejména IP adresu a údaje o klientovi. Údaje neprodáváme. Dalším osobám je zpřístupňujeme pouze v rozsahu nutném pro provoz uvedených služeb nebo pokud nám to ukládá právní předpis.</p>
 
 <h2>5. Doba uchování a výmaz</h2>
 <ul>
@@ -67,7 +67,7 @@ Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">mic
 
 <h2>6. Cookies a místní úložiště</h2>
 <p>Hra nepoužívá analytické ani reklamní cookies. Pro uložení rozehrané hry, postupu, identifikátoru relace zařízení a přihlašovací relace používá místní úložiště prohlížeče (localStorage). Statické soubory aplikace mohou být ukládány do mezipaměti prohlížeče prostřednictvím Service Workeru, aby hra fungovala rychleji a po prvním načtení měla základní offline dostupnost.</p>
-<p>Při použití přihlašování se načítá Cloudflare Turnstile. Tato služba může zpracovávat technické údaje a používat vlastní technické identifikátory podle podmínek Cloudflare. Podrobnosti o případných cookies a jejich době uchování se řídí dokumentací tohoto poskytovatele.</p>
+<p>Při otevření přihlašovacího dialogu se načítá Cloudflare Turnstile. Podle svého dodatku o ochraně soukromí může zpracovávat zejména IP adresu, TLS fingerprint, User-Agent a Sitekey s původem požadavku. Tyto signály používá k rozpoznávání automatizovaného provozu a také ke zlepšování detekce botů. Podrobnosti o případných cookies a jejich době uchování se řídí dokumentací tohoto poskytovatele.</p>
 
 <h2>7. Vaše práva</h2>
 <p>Za podmínek GDPR máte právo požadovat přístup ke svým osobním údajům, jejich opravu nebo výmaz, omezení zpracování a přenositelnost. V případech založených na oprávněném zájmu můžete vznést námitku. Souhlas se zveřejněním v žebříčku můžete kdykoli odvolat v nastavení účtu; odvolání nemá vliv na zákonnost zpracování před jeho odvoláním.</p>
