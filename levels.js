@@ -737,7 +737,7 @@ window.GAME_MAP = {
             "DĚLNÍK"
           ],
           x: 630,
-          y: 1900,
+          y: 2035,
           labelSide: "below"
         },
         {
