@@ -13,9 +13,10 @@
 ## Uzavřený testovací režim – účty pouze na pozvání
 - Veřejné vytváření účtů v klientovi je odstraněno. Úvodní obrazovka nabízí pouze přihlášení; požadavek na e-mailový OTP kód vždy posílá `shouldCreateUser: false`, takže aplikace sama nikdy nezaloží nový Auth účet.
 - Nového testera přidá správce ručně v Supabase Dashboard → Authentication → Users → Add user → Create new user. Doporučené je potvrdit e-mail při vytvoření účtu. Po prvním přihlášení tester doplní herní přezdívku a vlastní potvrzení věku 15+; tím se založí pouze jeho aplikační profil, nikoli Auth účet.
-- Před zapnutím přihlašování je nutné v Supabase Auth → General configuration vypnout **Allow new users to sign up** (Management API ekvivalent `disable_signup: true`). Supabase uvádí, že při vypnutí této volby se mohou přihlašovat pouze existující uživatelé.
-- Po ověření serverového nastavení lze změnit `accountsEnabled` v `supabase-config.js` na `true`. Do té doby zůstává `false`, aby aplikace neotevřela přihlášení dříve, než je server v režimu pouze pro existující účty.
-- Supabase Management API endpoint pro tuto změnu je `PATCH /v1/projects/{ref}/config/auth`, tělo `{"disable_signup": true}`. Přístup vyžaduje token s oprávněním `auth_config_write` a `project_admin_write`; tento konektor jej v této relaci neposkytuje, proto musí přepínač v Dashboardu potvrdit vlastník projektu.
+- Správce potvrdil v Supabase Authentication → Sign In / Providers → User Signups, že **Allow new users to sign up = OFF**, a kliknutím na Save changes nastavení uložil.
+- `supabase-config.js` nyní má `accountsEnabled: true`; aplikace nabízí přihlášení pouze existujících uživatelů. Požadavek na OTP kód volá `signInWithOtp` výslovně s `shouldCreateUser: false`.
+- Supabase Auth ponechává **Confirm email = ON**. Ručně založené tester účty musí mít potvrzenou e-mailovou adresu, aby se mohly přihlásit.
+- Dashboard změna proběhla ručně ve správě Supabase; Management API přístup k Auth konfiguraci nebyl v této relaci dostupný.
 
 ## Co už existuje
 - `index.html`: úvodní menu, host režim a UI pro OTP účet, přihlášení, žebříček a relace z jiných zařízení.
