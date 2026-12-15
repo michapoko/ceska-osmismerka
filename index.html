@@ -388,7 +388,10 @@ function showGame(){
  document.getElementById("homeScreen").classList.add("hidden");
  document.getElementById("gameScreen").classList.remove("hidden");
  if(!board.length&&!loadLocal())generate();
- requestAnimationFrame(drawLines);
+ // The board may have been rendered while #gameScreen was hidden (width = 0).
+ // Recalculate cell typography immediately after revealing the board so the
+ // first player move does not cause a visible font-size/weight jump.
+ requestAnimationFrame(()=>{updateGridLayout();drawLines()});
 }
 function showHome(){
  document.getElementById("gameScreen").classList.add("hidden");
