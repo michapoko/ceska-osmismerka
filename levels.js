@@ -187,7 +187,7 @@ window.GAME_MAP = {
           description: "Zastav se u rybníka, pozoruj život pod hladinou i kolem rákosového břehu.",
           hint: "Kapr pod vodou, kachna na hladině a vážka nad leknínem.",
           x: 1170, y: 590, labelSide: "below",
-          words: ["HRÁZ", "KAPR", "PUŠKVOREC", "STULÍK", "HLADINA", "KACHNA", "POTÁPNÍK", "PONTON"]
+          words: ["HRÁZ", "KAPR", "PUŠKVOREC", "OKŘEHEK", "HLADINA", "KACHNA", "POTÁPNÍK", "PONTON"]
         },
         {
           id: "beyond-09", chapter: 3, sublevel: 9, title: "TÁBOŘIŠTĚ",
@@ -211,7 +211,7 @@ window.GAME_MAP = {
           description: "Vydej se do mokřadní krajiny, kde mezi tůněmi rostou vysoké trávy a hnízdí vodní ptáci.",
           hint: "Čáp, volavka, rákos a měkká půda pod nohama.",
           x: 1045, y: 430, labelSide: "above",
-          words: ["MOKŘAD", "ČÁP", "VOLAVKA", "BLÁTO", "TŘTINA", "ČOLEK", "ŠÍDLO", "OSTŘICE"]
+          words: ["MOKŘAD", "ČÁP", "VOLAVKA", "BLÁTO", "TŘTINA", "ČOLEK", "KOMÁR", "OSTŘICE"]
         },
         {
           id: "beyond-12", chapter: 3, sublevel: 12, title: "LESNÍ CHATA",
@@ -417,7 +417,7 @@ window.GAME_MAP = {
             "VÝVĚR",
             "KASKÁDA",
             "PĚNA",
-            "MLHA"
+            "OPAR"
           ],
           x: 390,
           y: 1450,
