@@ -229,6 +229,10 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
       <path d="M-27 16V-15Q-27 -24 0 -24Q27 -24 27 -15V16Z"/><path d="M-18 -14H18V1H-18Z"/>
       <circle cx="-15" cy="20" r="5"/><circle cx="15" cy="20" r="5"/><path d="M-31 29H31"/>
      </g>
+     <g id="lm-ruins" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-29 25V-9L-17 -21L-5 -9V25M5 25V-1L18 -16L30 -2V25Z"/>
+      <path d="M-21 -10V-27H-13V-14M13 -7V-25H22V-13M-18 25V7Q-12 -1 -6 7V25M12 25V8Q18 0 24 8V25" fill="none"/>
+     </g>
      <g id="lm-tent" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
       <path d="M-31 23L0 -25L31 23Z"/><path d="M0 -25V23M-9 23L0 5L10 23" fill="none"/>
      </g>
@@ -637,7 +641,7 @@ const landmarkByLevel={
  "forest-01":"lm-forest","animals-01":"lm-forest","plants-01":"lm-forest","water-01":"lm-river","berries-01":"lm-wheat","birds-01":"lm-forest",
  "town-01":"lm-city","town-02":"lm-shop","town-03":"lm-tram","town-04":"lm-park","town-05":"lm-city","town-06":"lm-school",
  "beyond-01":"lm-wheat","beyond-02":"lm-rural","beyond-03":"lm-mountain","beyond-04":"lm-forest","beyond-05":"lm-train","beyond-06":"lm-lookout",
- "beyond-07":"ruinsLandmark","beyond-08":"pondLandmark","beyond-09":"lm-tent","beyond-10":"lm-rural","beyond-11":"lm-lake","beyond-12":"lm-rural",
+ "beyond-07":"lm-ruins","beyond-08":"lm-lake","beyond-09":"lm-tent","beyond-10":"lm-rural","beyond-11":"lm-lake","beyond-12":"lm-rural",
  "mountain-01":"lm-mountain","mountain-02":"lm-rural","mountain-03":"lm-lookout","mountain-04":"lm-mountain","mountain-05":"lm-lake","mountain-06":"lm-mountain",
  "shore-01":"lm-river","shore-02":"lm-waterfall","shore-03":"lm-lake","shore-04":"lm-harbor","shore-05":"lm-beach","shore-06":"lm-underwater",
  "cave-01":"lm-cave","cave-02":"lm-stalactite","cave-03":"lm-river","cave-04":"lm-mine","cave-05":"lm-tunnel","cave-06":"lm-crypt",
@@ -657,7 +661,8 @@ function buildMapNodes(){
   group.setAttribute("transform","translate("+level.x+" "+level.y+")");
   const landmark=landmarkByLevel[level.id];
   if(landmark){
-   const icon=svgElement("use",{class:"landmark-icon",href:"#"+landmark,transform:"translate(43 -19) scale(.62)"});
+   const iconX=level.x>1380?-43:43;
+   const icon=svgElement("use",{class:"landmark-icon",href:"#"+landmark,transform:"translate("+iconX+" -19) scale(.62)"});
    group.append(icon);
   }
   group.append(
