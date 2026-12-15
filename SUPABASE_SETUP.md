@@ -44,7 +44,7 @@
 - Skóre z klienta je zatím základně validováno, nikoli odolné proti sofistikovanému podvádění. Pro soutěžní veřejnou verzi bude vhodné serverové ověřování puzzle seedů a řešení.
 - Tlačítko pro smazání účtu volá nasazenou funkci `delete-account` v2. Funkce ověřuje konkrétní JWT session proti `auth.sessions` a požaduje její vznik v posledních 10 minutách; potom odvolá obnovovací relace a odstraní uživatele. FK k profilu, relacím a výsledkům mají `ON DELETE CASCADE`. Dne 14. 12. 2026 proběhl úspěšný end-to-end výmaz účtu: následná kontrola vrátila nulu pro `auth.users`, `auth.identities`, `auth.sessions`, `profiles`, `game_sessions` i `level_results`.
 - Retenční pravidlo pro cloudové účty: automatické smazání po 3 měsících bez přihlášení nebo skutečného použití cloudových funkcí (uložení/načtení hry, odeslání výsledku, změna nastavení). Automatický plánovač zatím není aktivní; při kontrole databáze dne 14. 12. 2026 nebylo nainstalováno rozšíření `pg_cron` a nebyla nalezena žádná cron úloha. Před zapnutím účtů je nutné doplnit a otestovat bezpečný automatický výmaz Auth uživatele a navázaných dat.
-- Při poslední kontrole Supabase linter hlásí jeden warning: vypnutou ochranu proti uniklým/kompromitovaným heslům (`Leaked Password Protection Disabled`); nejde o problém související s přidáním úrovní. Zůstávají také informační nálezy: `RLS Enabled No Policy` u `level_results` (záměrně bez přímého klientského přístupu; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx` v dosud prázdné databázi.
+- Aktuální živý audit z 15. 12. 2026: Supabase Free hlásí warning `Leaked Password Protection Disabled`. Funkce ochrany proti uniklým heslům je podle aktuální dokumentace dostupná až od plánu Pro; na Free ji nelze zapnout. Aplikace používá e-mailové OTP, nikoli hesla, takže tento warning není přímým slabým místem používané metody přihlášení. Zůstává informační nález `RLS Enabled No Policy` u `level_results`, což je záměrné: `authenticated` nemá k tabulce přímé SELECT oprávnění a výsledky se čtou přes RPC.
 - Právní text je návrh, nikoli právní stanovisko.
 
 ## Region a dodavatelé
@@ -69,10 +69,10 @@
 - Poslední audit ověřil: anonymní role nemůže spustit registrační RPC; role `authenticated` může volat registrační, profilové a herní RPC; anonymní i přihlášená role mohou volat pouze úzce omezený veřejný žebříček z veřejných RPC.
 - Pro `SECURITY INVOKER` wrappery mají klientské role `USAGE` na schématu `private` a cílené `EXECUTE` granty na nezbytných helper funkcích. Proto je zásadní, aby `private` nebylo v Data API → Exposed schemas.
 - Test `public.get_public_leaderboard()` proběhl a v prázdné databázi vrátil prázdný seznam.
-- Supabase linter nehlásí warning ani critical bezpečnostní nález. Zůstávají dva informační nálezy: `level_results` bez přímé RLS politiky (záměrně; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx`.
+- Supabase linter je živý a může se měnit; viz nejnovější sekce „Živý technický audit – 15. 12. 2026“. Starší stav bez warningů není aktuální.
 
 ## Stav po testu
-`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v35`.
+`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v38`.
 
 ## Veřejné spuštění
 Současný režim je určen pouze pro ručně vytvořené testery. Veřejné registrace ponech vypnuté. Před otevřením aplikace veřejnosti dokonči end-to-end testy, ověř vystavená schémata, retenční lhůty, identifikaci správce a právní kontrolu informace o soukromí.
@@ -92,18 +92,18 @@ Současný režim je určen pouze pro ručně vytvořené testery. Veřejné reg
 - `mapa.html` zůstává jediným souvislým plánem; čtyři nové krajiny jsou dokreslené pod původní částí mapy. Všech 48 bodů se vykresluje dynamicky z katalogu.
 - Výběr místa spouští `index.html?level=<id>`; lokální stav, cloudové relace, hvězdičky a žebříček používají ID úrovní.
 - Databázové RPC `save_game_session` a `submit_level_result` povolují všech 48 aktuálních ID a ponechávají čtyři starší kompatibilní ID (`city-01`, `kitchen-01`, `sea-01`, `mountains-01`).
-- Service worker používá cache `ceska-osmismerka-v35`.
+- Service worker používá cache `ceska-osmismerka-v38`.
 
 ## Audit ochrany osobních údajů – 15. 12. 2026
 ### Ověřeno ve zdrojovém kódu
 - privacy.html je zveřejněný statický dokument a je zahrnutý v seznamu souborů Service Worker cache.
 - Hra bez účtu ukládá postup do localStorage; cloudový Auth klient ukládá přihlašovací relaci do localStorage pod klíčem sb-ntibfmvdvimrrkwtazmx-auth-token.
-- Supabase JS se při otevření cloudových funkcí dynamicky načítá z https://esm.sh/@supabase/supabase-js@2. Verze je uvedena pouze hlavní řadou @2, nikoli přesně připnutým vydáním; CDN je externí příjemce technického síťového požadavku. Doporučení: připnout konkrétní verzi a knihovnu lokálně zabalit do aplikace.
+- Supabase JS se při otevření cloudových funkcí dynamicky načítá z https://esm.sh/@supabase/supabase-js@2.120.0. Verze je nyní přesně připnutá; esm.sh zůstává externím CDN a příjemcem technického síťového požadavku. Dlouhodobé doporučení: knihovnu lokálně zabalit do aplikace.
 - Přihlašovací formulář načítá Cloudflare Turnstile. Kód aplikace předává CAPTCHA token do Supabase Auth při žádosti o OTP.
 - Přihlašování používá shouldCreateUser: false; klient tedy nezakládá nové Auth účty. Profil vyžaduje přezdívku a vlastní potvrzení věku alespoň 15 let. Souhlas s veřejným žebříčkem je samostatný a nepovinný.
 - GitHub Pages je hostitel statické aplikace. GitHub uvádí, že při návštěvě Pages zaznamenává IP adresu návštěvníka pro bezpečnostní účely.
 - Veřejný žebříček zobrazuje pouze přezdívku a skóre hráčů, kteří zapnuli opt-in; e-mail se do žebříčku neposílá.
-- Service Worker ukládá do cache i privacy.html; při změně dokumentu je proto důležité zvýšit verzi cache. Aktuální verze v sw.js je ceska-osmismerka-v35.
+- Service Worker ukládá do cache i privacy.html; při změně dokumentu je proto důležité zvýšit verzi cache. Aktuální verze v sw.js je ceska-osmismerka-v38.
 
 ### Ověřeno ve veřejné dokumentaci dodavatelů
 - Supabase potvrzuje, že vybraný region pokrývá primární databázi, Auth a databázové zálohy, ale provozní metadata, logy, telemetrie a podpora mohou být zpracovávány i mimo tento region. Pro relevantní mezinárodní přenosy uvádí SCC v DPA.
@@ -126,3 +126,39 @@ Současný režim je určen pouze pro ručně vytvořené testery. Veřejné reg
 
 ### Poznámka k rozsahu ověření
 Veřejné webové dokumenty dodavatelů byly ověřeny, ale nebyl potvrzen obsah soukromých smluv, administrátorských nastavení ani přijetí DPA na konkrétních účtech projektu. Tyto body zůstávají otevřené, dokud je majitel nepotvrdí v příslušných Dashboardech nebo smluvních dokumentech.
+
+## Živý technický audit – 15. 12. 2026
+
+### Ověřeno přímo v Supabase
+- Projekt `ceska-osmismerka` (`ntibfmvdvimrrkwtazmx`) je `ACTIVE_HEALTHY`, region `eu-central-1` (Frankfurt), organizace `michapoko` má plán **Free**. Databáze běží na PostgreSQL `17.12.0.002`.
+- Aktuální historie databázových migrací obsahuje 14 položek. Dne 15. 12. 2026 byla živě aplikována migrace `20261215062502_restore_profile_select_own_policy`; SQL soubor je uložen v `supabase/migrations/`.
+- Při auditu se zjistilo, že živá databáze neměla RLS politiku `profile_select_own`, přestože ji očekával zdrojový snapshot `supabase/schema.sql` a klient ji potřebuje pro načtení profilu. Ověřovací dotaz pod rolí `authenticated` před opravou vrátil nula vlastních profilů. Po doplnění politiky tentýž test vrátil právě jeden vlastní profil a nula cizích profilů. Politika dovoluje SELECT pouze tam, kde `auth.uid() = profiles.id`.
+- Aktuální Supabase Issues/Advisors po opravě hlásí:
+  - warning `Leaked Password Protection Disabled`;
+  - info `RLS Enabled No Policy` pouze u `public.level_results`.
+- `public.level_results` má RLS zapnuté, ale bez policy; role `authenticated` nemá ani přímé SELECT oprávnění. Přístup k vlastním výsledkům je navržen přes RPC `get_my_level_results`; veřejný žebříček přes `get_public_leaderboard` vrací pouze přezdívky a souhrnné skóre účtů s opt-in.
+- `public.profiles` má SELECT grant pro `authenticated` a politiku `profile_select_own`; anonymní role nemá SELECT grant. `public.game_sessions` má SELECT grant pro `authenticated` a politiku `sessions_select_own`.
+- Implementace interních funkcí ve schématu `private` používá `SECURITY DEFINER` s prázdným `search_path`; funkce, které pracují s účtem, ověřují `auth.uid()`. Veřejné RPC wrappery jsou `SECURITY INVOKER`. Schéma `private` má USAGE pro `anon` a `authenticated`, protože wrappery volají úzce povolené helpery. Je zásadní ověřit v Dashboardu, že `private` není v Data API → Exposed schemas; SQL audit toto nastavení zcela nepotvrdil.
+- Edge Function `delete-account` je aktivní, verze 2, `verify_jwt=true`. Zdroj kontroluje přihlášeného uživatele, konkrétní session a její stáří do 600 sekund, poté globálně odvolává refresh relace a maže Auth uživatele. Historický end-to-end test výmazu je zaznamenán výše.
+- Rozšíření `pg_cron` je v nabídce dostupných rozšíření, ale není nainstalováno (`pg_extension` neobsahuje `pg_cron`); neexistuje tedy aktivní databázový plánovač pro automatické mazání účtů.
+- Security Advisor má po opravě profilu jeden warning a jeden info nález. Stav se může měnit; před veřejným spuštěním jej znovu načíst.
+
+### Omezení plánu Free a warning ochrany hesel
+- Aktuální dokumentace Supabase uvádí, že Leaked Password Protection je dostupná až na plánu Pro a vyšším. Na současném Free plánu tedy tento warning nelze odstranit nastavením v Dashboardu.
+- Aplikace používá OTP přes e-mail a nepoužívá heslové přihlášení. Warning proto není přímou slabinou aktuálního OTP toku; není důvod upgradovat plán pouze kvůli této funkci. Pokud se někdy přidá heslové přihlašování, je nutné znovu posoudit upgrade a ochranu hesel.
+
+### Výsledky a žebříček – známé omezení
+- RPC `submit_level_result(p_level_id, p_mistakes)` aktuálně kontroluje povolené ID úrovně a rozsah chyb, ale nedokazuje, že hráč skutečně vyřešil mřížku, a nedokáže nezávisle ověřit klientem odeslaný počet chybných tahů.
+- Přihlášený uživatel může RPC zavolat přímo mimo UI a pokusit se zapsat falešný výsledek. Veřejný žebříček proto není odolný proti podvržení a nesmí být prezentován jako soutěžní systém s ověřeným skóre.
+- Před veřejným soutěžním provozem je nutné doplnit serverem řízené herní relace a ověřování tahů/skóre, nebo do té doby veřejný žebříček vypnout. Samotné ověření, že slova leží v klientem zaslané mřížce, by nebylo dostatečnou ochranou, protože klient může mřížku zfalšovat.
+
+### Otevřené administrátorské kontroly
+1. V Supabase Dashboard potvrdit, že Data API → Exposed schemas obsahuje pouze zamýšlená schémata a **neobsahuje `private`**.
+2. V Authentication → Sign In / Providers ověřit `Allow new users to sign up = OFF`, `Confirm email = ON`, OTP expiraci nejvýše 3600 sekund a nastavení rate limits. Veřejná dokumentace doporučuje OTP/link expiraci do jedné hodiny.
+3. V Database → Settings ověřit SSL Enforcement a zvážit Network Restrictions; ověřit MFA pro účet správce a GitHub účet s administrátorským přístupem.
+4. Rozhodnout, zda se ponechá osobní Gmail pouze pro uzavřené testování, nebo se před veřejným spuštěním nahradí transakčním e-mailovým poskytovatelem s DPA.
+5. Rozhodnout, zda se implementuje tříměsíční automatické mazání účtů. Bez potvrzené retenční politiky se plánovač nesmí aktivovat.
+6. Rozhodnout, zda veřejný žebříček zůstane do doplnění serverového ověřování vypnutý, nebo bude dočasně označen jako neověřený rekreační žebříček.
+7. Připravit pravidelný šifrovaný export databáze mimo Supabase; plán Free nemá automatické denní zálohy zahrnuté stejně jako placené plány.
+8. Ověřit bezpečnostní nastavení Google účtu používaného pro SMTP a nikdy neukládat aplikační heslo do repozitáře.
+
