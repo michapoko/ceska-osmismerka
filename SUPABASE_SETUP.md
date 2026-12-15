@@ -143,6 +143,11 @@ Veřejné webové dokumenty dodavatelů byly ověřeny, ale nebyl potvrzen obsah
 - Rozšíření `pg_cron` je v nabídce dostupných rozšíření, ale není nainstalováno (`pg_extension` neobsahuje `pg_cron`); neexistuje tedy aktivní databázový plánovač pro automatické mazání účtů.
 - Security Advisor má po opravě profilu jeden warning a jeden info nález. Stav se může měnit; před veřejným spuštěním jej znovu načíst.
 
+### Dostupnost a zálohování na plánu Free
+- Supabase Free neposkytuje automatické denní databázové zálohy. Oficiální dokumentace doporučuje pravidelný export pomocí Supabase CLI a uložení kopie mimo Supabase. Před veřejným spuštěním musí být stanoven a otestován konkrétní postup zálohy a obnovy; samotný SQL snapshot v repozitáři neobsahuje aktuální hráčská data ani Auth účty.
+- Free projekty mohou být automaticky pozastaveny při nízké aktivitě během sedmidenního období. Projekt je nyní aktivní, ale pro dlouhodobý provoz je nutné počítat s možným pozastavením a kontrolovat e-mailová upozornění správce.
+- Databázový export sám o sobě nezálohuje veškerou konfiguraci projektu, Auth nastavení, Edge Functions ani případné soubory v Supabase Storage. Tyto části je nutné evidovat a zálohovat samostatně podle aktuální dokumentace.
+
 ### Omezení plánu Free a warning ochrany hesel
 - Aktuální dokumentace Supabase uvádí, že Leaked Password Protection je dostupná až na plánu Pro a vyšším. Na současném Free plánu tedy tento warning nelze odstranit nastavením v Dashboardu.
 - Aplikace používá OTP přes e-mail a nepoužívá heslové přihlášení. Warning proto není přímou slabinou aktuálního OTP toku; není důvod upgradovat plán pouze kvůli této funkci. Pokud se někdy přidá heslové přihlašování, je nutné znovu posoudit upgrade a ochranu hesel.
