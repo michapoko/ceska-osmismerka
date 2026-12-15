@@ -30,9 +30,6 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
 .map-svg{display:block;width:100%;height:auto;margin-top:8px;background:#f7f0e2;border:1px solid rgba(75,63,48,.24)}
 .map-caption{font-size:10px;line-height:1.5;color:var(--muted);padding:8px 4px 1px}
 .map-svg text{font-family:Georgia,"Times New Roman",serif;fill:#514a3e;pointer-events:none}
-.map-node .landmark-icon{opacity:.9;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(247,240,226,.8))}
-.map-node .landmark-icon use{overflow:visible}
-.map-node:hover .landmark-icon,.map-node.selected .landmark-icon{opacity:1}
 .map-node{cursor:pointer;outline:none}
 .map-node .node-disc{fill:#f8f1e3;stroke:#39342d;stroke-width:2.8}
 .map-node .node-ring{fill:none;stroke:#817766;stroke-width:1;stroke-dasharray:3 3}
@@ -114,132 +111,6 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
       <path d="M0 0L0 -38M0 0L34 16M0 0L-34 16M0 0L0 38"/>
      </g>
 
-     <!-- Drobné perokresby míst: ilustrace navázané na konkrétní úrovně. -->
-     <g id="lm-forest" fill="none" stroke="#625949" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-23 23L-20 -1L-34 4L-21 -15L-29 -14L-15 -32L-2 -14L-10 -15L2 4L-11 -1L-8 23Z" fill="#e9dfc9"/>
-      <path d="M12 24V-3M12 -3Q-1 -13 8 -22Q20 -29 25 -15Q35 -8 23 0Q18 4 12 -3Z" fill="#e9dfc9"/>
-     </g>
-     <g id="lm-city" fill="#eee5d3" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-30 24V-8L-12 -22L6 -8V24Z"/><path d="M6 24V-15L20 -25L32 -15V24Z"/>
-      <path d="M-20 1h8v9h-8zm18 0h8v9h-8zm12 -4h7v8h-7zM-5 24V11H4V24"/>
-     </g>
-     <g id="lm-rural" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-30 1L0 -23L30 1V25H-30Z"/><path d="M-11 25V5H8V25M-23 7h8v8h-8m29 -8h8v8H6"/>
-      <path d="M-4 -14v-15h9v15"/>
-     </g>
-     <g id="lm-mountain" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-34 24L-12 -18L-1 1L13 -29L35 24Z"/><path d="M-20 -3L-12 -18L-5 -5L-12 -8ZM5 -9L13 -29L22 -11L13 -17Z" fill="#f8f1e3"/>
-     </g>
-     <g id="lm-river" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round">
-      <path d="M-32 -16Q-17 -27 -2 -16T28 -16M-32 0Q-17 -11 -2 0T28 0M-32 16Q-17 5 -2 16T28 16" stroke="#7f9292"/>
-      <path d="M-12 -7L17 -7L10 5H-5Z" fill="#e9dfc9"/><path d="M2 -7V-23M2 -22L14 -10H2Z" fill="#eee5d3"/>
-     </g>
-     <g id="lm-waterfall" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-31 -25L-20 -25L-16 -5L-5 -5L-1 13L12 13L18 25H-29Z" fill="#e9dfc9"/>
-      <path d="M-9 -24V-4M1 -22V5M11 -19V13" stroke="#718a91" stroke-width="3"/>
-      <path d="M-27 27Q-12 18 2 27T30 27M-18 17l-5 5m37 -6l5 5" stroke="#718a91"/>
-     </g>
-     <g id="lm-lake" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round">
-      <path d="M-29 7Q-15 -2 0 7T29 7Q15 25 -4 23T-29 7Z" fill="#dce6e3"/>
-      <path d="M-17 12q13 -7 25 0t17 0M-9 -4V-23m-6 10l6 -10 6 10M20 -2V-20m-6 9l6 -9 6 9"/>
-     </g>
-     <g id="lm-harbor" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-32 16H31M-25 23H25" stroke="#7f9292"/>
-      <path d="M-20 1H24L14 17H-10Z" fill="#e9dfc9"/><path d="M-5 1V-17H8V1M1 -17V-27M-1 -11H15"/>
-      <path d="M-27 -6V-25m-6 8l6 -8 6 8" />
-     </g>
-     <g id="lm-beach" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-32 22Q-8 8 8 22T33 22" stroke="#7f9292"/>
-      <path d="M12 16V-16L22 -27L31 -16V16Z" fill="#eee5d3"/><path d="M12 -16H31M17 -5h10M20 -27v-6"/>
-      <path d="M-28 -18q8 -8 16 0M-20 -26v16"/>
-     </g>
-     <g id="lm-underwater" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-30 5Q-10 -12 12 5Q-10 22 -30 5Z" fill="#dce6e3"/><path d="M12 5L29 -8V18Z" fill="#e9dfc9"/>
-      <circle cx="-16" cy="2" r="2" fill="#625949"/><path d="M-29 25q-8 -10 0 -19q8 10 0 19m42 3q-8 -10 0 -19q8 10 0 19"/>
-      <circle cx="23" cy="-23" r="4"/><circle cx="10" cy="-29" r="2"/>
-     </g>
-     <g id="lm-cave" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-32 25Q-31 -14 -10 -27Q4 -36 18 -22Q32 -8 32 25Z"/><path d="M-17 25Q-18 -2 0 -10Q18 -2 17 25Z" fill="#817766"/>
-      <path d="M-22 -13l7 10m35 -11L13 -3" fill="none"/>
-     </g>
-     <g id="lm-stalactite" fill="#e9dfc9" stroke="#625949" stroke-width="2.1" stroke-linejoin="round">
-      <path d="M-31 -23H31M-24 -23L-18 6L-11 -23M-3 -23L3 18L10 -23M17 -23L23 3L29 -23"/>
-      <path d="M-24 25H28" stroke="#817766"/>
-     </g>
-     <g id="lm-mine" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-28 -19H28V17H-28Z" fill="none"/><path d="M-22 5H22L15 20H-15Z"/>
-      <circle cx="-12" cy="23" r="4" fill="#eee5d3"/><circle cx="12" cy="23" r="4" fill="#eee5d3"/>
-      <path d="M-13 5L-5 -9H8L15 5M-4 -9V-20"/>
-     </g>
-     <g id="lm-tunnel" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-31 25V-1Q-31 -29 0 -29Q31 -29 31 -1V25Z" fill="#e9dfc9"/>
-      <path d="M-17 25V0Q-17 -14 0 -14Q17 -14 17 0V25Z" fill="#817766"/>
-      <path d="M-30 25H31M-22 18H22" />
-     </g>
-     <g id="lm-crypt" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-29 25V-2Q-29 -26 0 -26Q29 -26 29 -2V25Z"/><path d="M-15 25V0Q-15 -13 0 -13Q15 -13 15 0V25Z" fill="#817766"/>
-      <circle cx="8" cy="7" r="2" fill="#eee5d3"/><path d="M-34 27H34"/>
-     </g>
-     <g id="lm-tools" fill="none" stroke="#625949" stroke-width="3" stroke-linecap="round">
-      <path d="M-21 -25L20 23M-28 -18L-14 -30L-6 -22L-18 -8Z"/>
-      <path d="M21 -25L30 -16L13 1L4 -8Z M8 -4L-20 26"/>
-     </g>
-     <g id="lm-crane" fill="none" stroke="#625949" stroke-width="2.3" stroke-linejoin="round">
-      <path d="M-23 27L-12 -24H-4L7 27M-17 2H1M-9 -24H29M-9 -17H29M22 -17V9M17 9H27L22 16Z"/>
-      <path d="M-25 -24H-9M-12 -18L-22 -24"/>
-     </g>
-     <g id="lm-factory" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-31 25V-4L-10 7V-5L10 7V-10L31 1V25Z"/><path d="M-21 -4V-25H-11V2M13 -10V-29H23V-5"/>
-      <path d="M-19 13h8v8h-8m18 -8h8v8H-1" fill="none"/>
-     </g>
-     <g id="lm-power" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M0 0L-8 29H8Z"/><circle r="4" fill="#e9dfc9"/>
-      <path d="M0 0L0 -29M0 0L27 12M0 0L-27 12"/>
-      <path d="M18 -23q10 -8 18 0M20 -13q8 -6 15 0" stroke="#8c9a91"/>
-     </g>
-     <g id="lm-plane" fill="#e9dfc9" stroke="#625949" stroke-width="2.1" stroke-linejoin="round">
-      <path d="M-30 1L-3 -5L4 -27L12 -28L13 -5L30 1L30 7L13 5L10 22L4 24L0 7L-30 7Z"/>
-     </g>
-     <g id="lm-lab" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-12 -27H7M-7 -27V-9L-22 18Q-25 25 -15 25H20Q28 25 23 17L7 -9V-27"/>
-      <path d="M-18 12H20M-7 -3H9"/>
-      <circle cx="19" cy="-19" r="8"/><path d="M25 -13L32 -6"/>
-     </g>
-     <g id="lm-shop" fill="#eee5d3" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-27 -6H27V25H-27Z"/><path d="M-31 -6L-23 -25H23L31 -6Z" fill="#e9dfc9"/>
-      <path d="M-19 -6V2H-7V-6H5V2H17V-6M-7 25V9H8V25"/>
-     </g>
-     <g id="lm-tram" fill="#eee5d3" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-23 22V-15Q-23 -24 0 -24Q23 -24 23 -15V22Z"/><path d="M-15 -14H15V1H-15Z"/>
-      <circle cx="-13" cy="24" r="4"/><circle cx="13" cy="24" r="4"/><path d="M0 -24V-32"/>
-     </g>
-     <g id="lm-park" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-21 25V-1M-21 -1Q-36 -14 -24 -24Q-10 -31 -7 -16Q7 -26 12 -13Q19 0 -1 4Z" fill="#e9dfc9"/>
-      <path d="M-1 13H29M3 13V25M25 13V25M1 7L28 7"/>
-     </g>
-     <g id="lm-school" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-29 25V-9L0 -27L29 -9V25Z"/><path d="M-9 25V6H9V25M-20 -4H-9V6H-20ZM9 -4H20V6H9Z"/>
-      <path d="M-4 -19H4V-8H-4Z"/>
-     </g>
-     <g id="lm-wheat" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round">
-      <path d="M0 28V-25M0 -16L-13 -23M0 -8L13 -16M0 0L-13 -7M0 9L13 2M0 18L-10 12"/>
-      <path d="M-13 -23q-6 -7 -2 -10q8 2 2 10M13 -16q6 -7 2 -10q-8 2 -2 10"/>
-     </g>
-     <g id="lm-train" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-27 16V-15Q-27 -24 0 -24Q27 -24 27 -15V16Z"/><path d="M-18 -14H18V1H-18Z"/>
-      <circle cx="-15" cy="20" r="5"/><circle cx="15" cy="20" r="5"/><path d="M-31 29H31"/>
-     </g>
-     <g id="lm-ruins" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-29 25V-9L-17 -21L-5 -9V25M5 25V-1L18 -16L30 -2V25Z"/>
-      <path d="M-21 -10V-27H-13V-14M13 -7V-25H22V-13M-18 25V7Q-12 -1 -6 7V25M12 25V8Q18 0 24 8V25" fill="none"/>
-     </g>
-     <g id="lm-tent" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-31 23L0 -25L31 23Z"/><path d="M0 -25V23M-9 23L0 5L10 23" fill="none"/>
-     </g>
-     <g id="lm-lookout" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M-27 -14H27L20 0H-20Z" fill="#e9dfc9"/><path d="M-17 0L-22 28M17 0L22 28M0 0V28M-25 28H25"/>
-      <path d="M-17 -18L-10 -30L-3 -18M3 -18L10 -30L17 -18"/>
-     </g>
     </defs>
 
     <!-- Jediný list mapy: stejný papír, jedna krajina, jeden souvislý obrys. -->
@@ -549,6 +420,138 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
     <g id="undergroundRegion"><path d="M0 1550Q150 1515 300 1550T600 1540T900 1555T1200 1540T1500 1550V1845H0Z" fill="#e9e1d2" stroke="#9c907b" stroke-width="2"/><path d="M0 1600Q170 1575 330 1605T650 1590T980 1605T1280 1585T1500 1600" fill="none" stroke="#b1a58f" stroke-width="1.5" stroke-dasharray="6 6"/><path d="M80 1770Q160 1620 300 1690T520 1740Q650 1800 760 1700T980 1690Q1120 1585 1250 1670T1450 1740" fill="none" stroke="#817766" stroke-width="3"/><path d="M120 1795Q190 1680 300 1725T520 1770Q650 1820 760 1735T980 1725Q1120 1630 1250 1705T1420 1770" fill="none" stroke="#c6b99f" stroke-width="2"/><path d="M0 1810Q180 1780 360 1810T720 1805T1080 1815T1500 1800" fill="none" stroke="#89999a" stroke-width="5" opacity=".7"/><text x="750" y="1570" text-anchor="middle" font-size="18" font-weight="bold" letter-spacing="3">PODZEMNÍ SVĚT</text><text x="750" y="1590" text-anchor="middle" font-size="11" letter-spacing="2">JESKYNĚ · KRÁPNÍKY · DOLY · TUNELY</text></g>
     <g id="technologyRegion"><path d="M0 1855Q180 1825 360 1855T720 1845T1080 1860T1500 1845V2180H0Z" fill="#e8e1d2" stroke="#9c907b" stroke-width="1.8"/><g fill="#e3dac8" stroke="#625949" stroke-width="1.6"><path d="M80 1920v-52h50v52Zm58 0v-73h65v73Zm70 0v-60h55v60Z"/><path d="M650 1910v-58h110v58m-100 -30h92m-92 14h92"/><path d="M790 1908v-80h22v80m-12 -80v-18h12v18"/></g><path d="M70 1940h250m300 -4h250m-800 220h1320" fill="none" stroke="#8d826f" stroke-width="2" stroke-dasharray="8 8"/><path d="M1080 1925h350v105h-350Z" fill="#eee7d8" stroke="#625949" stroke-width="2"/><path d="M1110 1975h290" stroke="#625949" stroke-width="2" stroke-dasharray="18 13"/><path d="M250 2130l26 -80 26 80m-52 -35h52M445 2130l26 -80 26 80m-52 -35h52M640 2130l26 -80 26 80m-52 -35h52" fill="none" stroke="#625949" stroke-width="1.7"/><text x="750" y="1875" text-anchor="middle" font-size="18" font-weight="bold" letter-spacing="3">TECHNICKÝ SVĚT</text><text x="750" y="1895" text-anchor="middle" font-size="11" letter-spacing="2">DÍLNY · STAVBY · VÝROBA · ENERGIE · VĚDA</text></g>
 
+    <!-- Ručně kreslená krajina: detaily míst jsou součástí terénu, ne ikonami u čísel. -->
+    <g id="illustratedLandscapes" stroke="#625949" stroke-linecap="round" stroke-linejoin="round">
+     <!-- HORSKÁ VES: chalupy, kostelík, studna a seno -->
+     <g id="sceneMountainVillage">
+      <path d="M265 1150l40 -27 42 27v39h-82Z" fill="#e8dfce" stroke-width="2"/><path d="M258 1150l47 -34 49 34" fill="none" stroke-width="2"/>
+      <path d="M284 1189v-22h17v22m-26 -30h12v10h-12m37 -10h12v10h-12" fill="none" stroke-width="1.3"/>
+      <path d="M365 1154l27 -20 29 20v35h-56Z" fill="#e8dfce" stroke-width="2"/><path d="M359 1154l33 -26 34 26m-39 35v-19h16v19" fill="none" stroke-width="2"/>
+      <path d="M450 1189v-50l17 -14 17 14v50Z" fill="#eee5d3" stroke-width="2"/><path d="M460 1125v-20h13v20m-7 -20v-12m-5 0h11" fill="none" stroke-width="1.6"/>
+      <circle cx="520" cy="1174" r="13" fill="#e4ddcd" stroke-width="1.5"/><path d="M507 1174h26m-13 -13v26" fill="none" stroke-width="1.2"/>
+      <path d="M545 1188l23 -18 23 18m-41 0v-19h36v19" fill="#e8dfce" stroke-width="1.7"/>
+      <path d="M250 1200q70 -12 140 0t140 0" fill="none" stroke="#9e927c" stroke-width="1.3"/>
+     </g>
+     <!-- HORSKÁ STEZKA A SKÁLY -->
+     <g id="sceneMountainTrail">
+      <path d="M560 1198Q620 1160 685 1178T820 1138T950 1165" fill="none" stroke="#a28e70" stroke-width="4"/>
+      <path d="M560 1198Q620 1160 685 1178T820 1138T950 1165" fill="none" stroke="#f7f0e2" stroke-width="1.5" stroke-dasharray="7 8"/>
+      <path d="M750 1177l38 -70 30 20 26 -51 34 35 32 -17 35 85Z" fill="#d9d2c3" stroke-width="1.8"/>
+      <path d="M788 1110l12 20 18 -17m26 -47l12 25 16 -8m39 -2l-4 23 18 14" fill="none" stroke="#9b907d" stroke-width="1.3"/>
+      <path d="M670 1185v-49m0 4h31l-7 11h-24" fill="#e8dfce" stroke-width="1.6"/><path d="M676 1146h18" stroke="#9d715d" stroke-width="3"/>
+     </g>
+     <!-- JEZERO V HORÁCH A LANOVKA -->
+     <g id="sceneAlpineLake">
+      <path d="M1035 1125Q1090 1090 1170 1118Q1245 1130 1230 1175Q1200 1215 1110 1202Q1045 1190 1030 1155Q1025 1138 1035 1125Z" fill="#d5e1df" stroke="#71878a" stroke-width="2"/>
+      <path d="M1045 1143q38 -12 76 0t78 0m-170 24q42 -11 82 0t83 0" fill="none" stroke="#91a5a2" stroke-width="1.4"/>
+      <path d="M1130 1128q18 -17 37 0q-18 12 -37 0Z" fill="#c6c5b2" stroke-width="1.2"/>
+      <path d="M1080 1163h43l-8 9h-28Z" fill="#eee5d3" stroke-width="1.4"/><path d="M1100 1163v-19m0 1l14 18" fill="none" stroke-width="1.2"/>
+      <path d="M1260 1035L1435 1180M1274 1032L1449 1177" fill="none" stroke-width="1.4"/>
+      <path d="M1320 1085v-25q12 -10 24 0v25m31 35v-24q12 -10 24 0v24" fill="#e8dfce" stroke-width="1.5"/>
+      <path d="M1272 1045l-10 18m179 126l-10 18" fill="none" stroke-width="3"/>
+     </g>
+     <!-- ŘEKA A VODOPÁD -->
+     <g id="sceneWaterfall">
+      <path d="M40 1370Q105 1325 180 1360T320 1375T430 1345" fill="none" stroke="#789097" stroke-width="20" opacity=".28"/>
+      <path d="M40 1370Q105 1325 180 1360T320 1375T430 1345" fill="none" stroke="#6f8288" stroke-width="2.2" stroke-dasharray="9 7"/>
+      <path d="M290 1340l28 -44 30 21 28 -55 32 34 31 -15 30 63-25 43H300Z" fill="#d6d0c2" stroke-width="1.8"/>
+      <path d="M340 1315v65m25 -72v78m25 -67v64" stroke="#789097" stroke-width="5" fill="none"/>
+      <path d="M310 1384q25 -12 50 0t50 0t50 0m-135 13q28 -10 55 0t55 0" fill="none" stroke="#789097" stroke-width="1.8"/>
+      <path d="M352 1390l-7 10m35 -11l-5 12m26 -12l-4 10" fill="none" stroke="#f7f0e2" stroke-width="2"/>
+     </g>
+     <!-- JEZERO, OSTRŮVEK A LOĎKA -->
+     <g id="sceneShoreLake">
+      <path d="M500 1340Q555 1305 625 1330Q690 1350 672 1395Q650 1428 570 1415Q505 1405 490 1370Q485 1355 500 1340Z" fill="#d4e0dd" stroke="#71878a" stroke-width="2"/>
+      <path d="M510 1360q35 -12 70 0t75 0m-130 24q35 -11 70 0t75 0" fill="none" stroke="#93a6a2" stroke-width="1.4"/>
+      <path d="M555 1342q18 -20 40 0q-18 14 -40 0Z" fill="#c9c4ad" stroke-width="1.3"/>
+      <path d="M610 1380q14 -14 25 0q-8 11 -18 4m15 -5l8 -8" fill="none" stroke-width="1.5"/>
+      <path d="M650 1395h24m-20 0v-13m16 13v-13" fill="none" stroke-width="1.5"/>
+     </g>
+     <!-- PŘÍSTAV S MOLY A LODĚMI -->
+     <g id="sceneHarbor">
+      <path d="M760 1380H960M790 1380v50m28 -50v50m28 -50v50m28 -50v50" fill="none" stroke="#8a806d" stroke-width="3"/>
+      <path d="M780 1430H945" fill="none" stroke-width="2"/>
+      <path d="M815 1350H900L882 1378H835Z" fill="#e9dfc9" stroke-width="1.8"/><path d="M850 1350v-34h18v34m-9 -34v-15" fill="none" stroke-width="1.5"/>
+      <path d="M900 1350v-48l15 -17 15 17v48Z" fill="#eee5d3" stroke-width="1.8"/><path d="M900 1302h30m-25 16h20m-14 -33v-10" fill="none" stroke-width="1.3"/>
+      <path d="M800 1353q-8 -15 0 -25m88 22q10 -16 0 -27" fill="none" stroke="#8a806d" stroke-width="1.3"/>
+     </g>
+     <!-- PLÁŽ, DUNY, SLUNEČNÍK A MAJÁK -->
+     <g id="sceneBeach">
+      <path d="M1035 1340Q1100 1305 1170 1350T1310 1380Q1380 1400 1500 1360V1540H1030Q1085 1480 1035 1340Z" fill="#eee5d3" stroke="#817766" stroke-width="1.5"/>
+      <path d="M1060 1450q55 -28 110 0t110 0t110 0t110 0" fill="none" stroke="#b7a88f" stroke-width="1.5"/>
+      <path d="M1170 1400l22 -45 22 45Z" fill="#e8dfce" stroke-width="1.6"/><path d="M1192 1355v48" fill="none"/>
+      <path d="M1250 1460q-12 -14 0 -23q12 9 0 23Zm-20 -2q-8 -10 0 -16q8 6 0 16Z" fill="#e9dfc9" stroke-width="1.2"/>
+      <path d="M1370 1375v-48l15 -18 15 18v48Z" fill="#eee5d3" stroke-width="1.8"/><path d="M1370 1327h30m-22 16h14" fill="none" stroke-width="1.3"/>
+     </g>
+     <!-- PODMOŘSKÝ ÚTES, RYBY A ŘASY -->
+     <g id="sceneSeabed" fill="none">
+      <path d="M1285 1510q-15 -25 0 -42q15 17 0 42m0 -18l-12 -12m12 4l12 -13m-12 0v-12M1350 1515q-12 -23 0 -39q12 16 0 39m0 -17l-12 -11m12 4l12 -12" stroke="#625949" stroke-width="1.6"/>
+      <path d="M1310 1460q18 -15 36 0q-18 16 -36 0Zm36 0l12 -8v16Z" fill="#e9dfc9" stroke="#625949" stroke-width="1.5"/>
+      <path d="M1430 1460q-10 -18 0 -26q10 8 0 26m-9 -22q9 -8 18 0" stroke="#625949" stroke-width="1.5"/>
+      <path d="M1260 1520q20 -14 40 0t40 0t40 0t40 0" stroke="#8c9a91" stroke-width="2"/>
+     </g>
+     <!-- JESKYNĚ A KRÁPNÍKOVÝ SÁL -->
+     <g id="sceneCaves">
+      <path d="M40 1740Q50 1640 115 1625Q180 1605 225 1665Q255 1700 250 1770H40Z" fill="#d5cdbd" stroke-width="2"/>
+      <path d="M75 1760Q75 1680 140 1660Q205 1680 205 1760Z" fill="#817766" stroke-width="1.8"/>
+      <path d="M90 1640l8 25 8 -20 10 34 12 -27 12 33 10 -23 10 30 9 -20" fill="none" stroke="#a89b84" stroke-width="2"/>
+      <path d="M290 1630Q365 1595 455 1630L465 1750H280Z" fill="#ded6c7" stroke-width="1.8"/>
+      <path d="M305 1630l10 45 10 -35 12 60 12 -45 12 48 13 -58 12 40 13 -55 14 48 13 -35 15 50" fill="none" stroke-width="1.8"/>
+      <path d="M315 1750l10 -42 10 42m32 0l10 -30 10 30m36 0l10 -50 10 50" fill="#b9ad98" stroke-width="1.4"/>
+     </g>
+     <!-- PODZEMNÍ ŘEKA A PRAMICE -->
+     <g id="sceneUndergroundRiver">
+      <path d="M470 1750Q520 1715 575 1745T680 1745T780 1735L800 1800Q730 1815 670 1790T550 1800T465 1790Z" fill="#d5e1df" stroke="#71878a" stroke-width="1.8"/>
+      <path d="M480 1765q38 -14 75 0t75 0t75 0t75 0m-285 17q38 -13 75 0t75 0t75 0t75 0" fill="none" stroke="#91a5a2" stroke-width="1.4"/>
+      <path d="M565 1735h58l-9 12h-40Z" fill="#eee5d3" stroke-width="1.5"/><path d="M594 1735v-22" stroke-width="1.4"/>
+     </g>
+     <!-- DŮLNÍ ŠACHTA A VOZÍK -->
+     <g id="sceneMine">
+      <path d="M820 1750V1650L870 1618L920 1650V1750Z" fill="#d9d1c2" stroke-width="2"/>
+      <path d="M835 1750V1658L870 1635L905 1658V1750M820 1650h100" fill="none" stroke-width="1.8"/>
+      <path d="M850 1750v-80m20 80v-92m20 92v-80" fill="none" stroke="#a18f77" stroke-width="2"/>
+      <path d="M830 1780h100m-90 -8v16m70 -16v16" fill="none" stroke="#817766" stroke-width="2.5"/>
+      <path d="M850 1755h55l-8 22h-40Z" fill="#e8dfce" stroke-width="1.6"/><circle cx="860" cy="1780" r="5" fill="#eee5d3" stroke-width="1.4"/><circle cx="893" cy="1780" r="5" fill="#eee5d3" stroke-width="1.4"/>
+     </g>
+     <!-- TUNELOVÝ PORTÁL A KRYPTA -->
+     <g id="sceneTunnel">
+      <path d="M1000 1770V1680Q1000 1615 1080 1615Q1160 1615 1160 1680V1770Z" fill="#d9d1c2" stroke-width="2"/>
+      <path d="M1025 1770V1685Q1025 1640 1080 1640Q1135 1640 1135 1685V1770Z" fill="#817766" stroke-width="1.8"/>
+      <path d="M1040 1760h80m-72 -12h64" fill="none" stroke="#c6b99f" stroke-width="2"/>
+     </g>
+     <g id="sceneCrypt">
+      <path d="M1240 1770V1680Q1240 1605 1330 1605Q1420 1605 1420 1680V1770Z" fill="#d8d0c1" stroke-width="2"/>
+      <path d="M1270 1770V1680Q1270 1635 1330 1635Q1390 1635 1390 1680V1770Z" fill="#817766" stroke-width="1.8"/>
+      <path d="M1295 1770V1700Q1295 1665 1330 1665Q1365 1665 1365 1700V1770Z" fill="#c6b99f" stroke-width="1.5"/>
+      <path d="M1280 1685h100m-90 -20h80" fill="none" stroke="#a99b83" stroke-width="1.6"/>
+     </g>
+     <!-- DÍLNA A STAVENIŠTĚ -->
+     <g id="sceneWorkshop">
+      <path d="M55 1945V1885H270V1945Z" fill="#e3dac8" stroke-width="1.8"/><path d="M45 1885H280M70 1945v35m185 -35v35" fill="none" stroke-width="1.8"/>
+      <path d="M80 1885v-18h30v18m-15 -18v-14m-7 0h14M145 1885l12 -28 12 28m-24 -10h24M200 1885v-30h12v30" fill="none" stroke-width="1.6"/>
+      <path d="M320 1980V1915L390 1868L460 1915V1980Z" fill="#e8dfce" stroke-width="1.8"/><path d="M310 1915l80 -55 80 55m-130 65v-40h25v40m35 -55h25v22h-25" fill="none" stroke-width="1.8"/>
+      <path d="M470 1980v-115h18v115m-24 -115h110m-100 10l-70 30m75 -30l75 30" fill="none" stroke-width="2.2"/>
+     </g>
+     <!-- TOVÁRNA A ELEKTRÁRNA -->
+     <g id="sceneFactory">
+      <path d="M600 1980V1910L660 1875V1910L710 1880V1980Z" fill="#e3dac8" stroke-width="1.8"/>
+      <path d="M620 1930h18v18h-18zm34 0h18v18h-18zm34 0h12v18h-12zM615 1910v-45h14v45m70 -10v-45h15v45" fill="#d5e0dc" stroke-width="1.4"/>
+      <path d="M835 1970V1915L870 1888L905 1915V1970Z" fill="#e8dfce" stroke-width="1.8"/><path d="M830 1915l40 -34 40 34m-50 55v-30h18v30m18 -30h12v30" fill="none" stroke-width="1.8"/>
+      <path d="M930 1970v-80m-15 0h30m-15 0l-20 -18m20 18l20 -18m-20 18v-30" fill="none" stroke-width="1.8"/>
+     </g>
+     <!-- LETIŠTĚ A LABORATOŘ -->
+     <g id="sceneAirport">
+      <path d="M1000 1965V1915L1050 1888L1100 1915V1965Z" fill="#e8dfce" stroke-width="1.8"/><path d="M995 1915l55 -35 55 35m-90 15h70v20h-70Z" fill="none" stroke-width="1.6"/>
+      <path d="M1120 1965v-78h15v78m-20 -78h25l-5 -14h-15Z" fill="#e3dac8" stroke-width="1.6"/>
+      <path d="M1160 1990h300m-290 8h280" fill="none" stroke="#8b806d" stroke-width="2" stroke-dasharray="14 10"/>
+      <path d="M1200 1910l35 -8 10 -25 8 1 1 25 35 8v6l-37 -4 -6 18 -7 1 -4 -19 -35 3Z" fill="#eee5d3" stroke-width="1.6"/>
+     </g>
+     <g id="sceneLaboratory">
+      <path d="M1260 1970V1895L1320 1865L1380 1895V1970Z" fill="#e8dfce" stroke-width="1.8"/><path d="M1255 1895l65 -38 65 38m-105 15h25v35h-25zm45 0h25v35h-25z" fill="#d5e0dc" stroke-width="1.5"/>
+      <path d="M1400 1970v-45m-10 0h20m-17 -8l17 8-8 12m-2 -12l-12 22h25" fill="none" stroke-width="1.8"/>
+     </g>
+    </g>
+
     <!-- Jediná severka a společná legenda v rámci jednoho plánu. -->
     <g transform="translate(55 65)" opacity=".8">
      <circle r="23" fill="none" stroke="#625949" stroke-width="1.5"/>
@@ -637,16 +640,6 @@ function svgElement(tag,attrs={},textValue=null){
  if(textValue!==null)el.textContent=textValue;
  return el;
 }
-const landmarkByLevel={
- "forest-01":"lm-forest","animals-01":"lm-forest","plants-01":"lm-forest","water-01":"lm-river","berries-01":"lm-wheat","birds-01":"lm-forest",
- "town-01":"lm-city","town-02":"lm-shop","town-03":"lm-tram","town-04":"lm-park","town-05":"lm-city","town-06":"lm-school",
- "beyond-01":"lm-wheat","beyond-02":"lm-rural","beyond-03":"lm-mountain","beyond-04":"lm-forest","beyond-05":"lm-train","beyond-06":"lm-lookout",
- "beyond-07":"lm-ruins","beyond-08":"lm-lake","beyond-09":"lm-tent","beyond-10":"lm-rural","beyond-11":"lm-lake","beyond-12":"lm-rural",
- "mountain-01":"lm-mountain","mountain-02":"lm-rural","mountain-03":"lm-lookout","mountain-04":"lm-mountain","mountain-05":"lm-lake","mountain-06":"lm-mountain",
- "shore-01":"lm-river","shore-02":"lm-waterfall","shore-03":"lm-lake","shore-04":"lm-harbor","shore-05":"lm-beach","shore-06":"lm-underwater",
- "cave-01":"lm-cave","cave-02":"lm-stalactite","cave-03":"lm-river","cave-04":"lm-mine","cave-05":"lm-tunnel","cave-06":"lm-crypt",
- "tech-01":"lm-tools","tech-02":"lm-crane","tech-03":"lm-factory","tech-04":"lm-power","tech-05":"lm-plane","tech-06":"lm-lab"
-};
 function buildMapNodes(){
  const layer=document.getElementById("mapNodes");
  layer.innerHTML="";
@@ -659,12 +652,6 @@ function buildMapNodes(){
    "aria-label":"Místo "+level.mapNumber+": "+level.name
   });
   group.setAttribute("transform","translate("+level.x+" "+level.y+")");
-  const landmark=landmarkByLevel[level.id];
-  if(landmark){
-   const iconX=level.x>1380?-43:43;
-   const icon=svgElement("use",{class:"landmark-icon",href:"#"+landmark,transform:"translate("+iconX+" -19) scale(.62)"});
-   group.append(icon);
-  }
   group.append(
    svgElement("circle",{class:"current-halo",cx:0,cy:0,r:36}),
    svgElement("circle",{class:"node-ring",cx:0,cy:0,r:29}),
