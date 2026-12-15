@@ -78,14 +78,18 @@
 Současný režim je určen pouze pro ručně vytvořené testery. Veřejné registrace ponech vypnuté. Před otevřením aplikace veřejnosti dokonči end-to-end testy, ověř vystavená schémata, retenční lhůty, identifikaci správce a právní kontrolu informace o soukromí.
 
 
-## Mapa hry – tři oblasti a 24 úrovní
-- Herní katalog všech oblastí a úrovní je sdílený v `levels.js`; používají jej herní obrazovka i samostatná stránka `mapa.html`.
-- Mapa má tři oblasti a celkem 24 osmisměrek (192 slov). Příroda a Město mají po šesti úrovních; Za městem nově obsahuje dvanáct úrovní:
-  - **Příroda – Les na okraji města:** Lesní stezka (`forest-01`, zachovává původní slova i uložený postup), Zvířata (`animals-01`), Rostliny (`plants-01`), Potok (`water-01`), Lesní plody (`berries-01`), Ptáci a hmyz (`birds-01`).
-  - **Město – Ulice, náměstí a parky:** Náměstí (`town-01`), Obchody (`town-02`), Doprava (`town-03`), Městský park (`town-04`), Kultura (`town-05`), Škola (`town-06`).
-  - **Za městem – Vesnice, pole a kopce:** Pole a louky (`beyond-01`), Vesnice (`beyond-02`), Kopce (`beyond-03`), Sad (`beyond-04`), Nádraží (`beyond-05`), Vyhlídka (`beyond-06`), Zřícenina (`beyond-07`), Rybník (`beyond-08`), Tábořiště (`beyond-09`), Farma (`beyond-10`), Mokřady (`beyond-11`), Lesní chata (`beyond-12`).
-- Každá úroveň má vlastní 10×10 mřížku, osm hledaných slov a vlastní lokální i cloudový postup. Generátor nejprve umisťuje delší slova a před vyplněním mřížky zkontroluje dostupná umístění; zkouška 1 800 náhodných mřížek proběhla bez selhání.
-- Stránka `mapa.html` obsahuje tužkou kreslený plán všech tří oblastí. Všech 24 bodů se vykresluje z katalogu a dostává jedinečné globální číslo 1–24; dokončené místo si číslo ponechá a stav dokončení se zobrazuje zvlášť. Kliknutí otevře detail místa, počet nalezených a zbývajících slov a hodnocení. Výběr spouští `index.html?level=<id>`.
-- Postup hosta i účtu se ukládá odděleně podle ID úrovně v `localStorage`. Při dokončení se ukládají hvězdičky pro mapu. Cloudové relace a výsledky používají samostatná ID úrovní; databázové RPC `save_game_session` a `submit_level_result` povolují všech 24 aktuálních ID a zachovávají několik starších ID pro kompatibilitu.
-- Přihlášená mapa (až budou cloudové účty znovu povoleny) načítá vlastní rozehrané relace z `game_sessions` přes existující RLS politiku `sessions_select_own` a pouze vlastní dokončené výsledky přes RPC `get_my_level_results`. Přímý klientský přístup k `level_results` zůstává zakázán.
-- Service worker používá cache `ceska-osmismerka-v33`, která zahrnuje `mapa.html` a `levels.js`; navigace s `?level=` používá cachovanou stránku hry i při offline otevření.
+## Mapa hry – sedm oblastí a 48 úrovní
+- Katalog všech oblastí a úrovní je sdílený v `levels.js`; používá jej herní obrazovka i samostatná stránka `mapa.html`.
+- Mapa má **7 oblastí a 48 osmisměrek (384 slov)**. Původní tři oblasti i všech 24 původních ID zůstávají beze změny:
+  - **Příroda – Les na okraji města (6):** Lesní stezka (`forest-01`), Zvířata (`animals-01`), Rostliny (`plants-01`), Potok (`water-01`), Lesní plody (`berries-01`), Ptáci a hmyz (`birds-01`).
+  - **Město – Ulice, náměstí a parky (6):** Náměstí (`town-01`), Obchody (`town-02`), Doprava (`town-03`), Městský park (`town-04`), Kultura (`town-05`), Škola (`town-06`).
+  - **Za městem – Vesnice, pole a kopce (12):** Pole a louky (`beyond-01`), Vesnice (`beyond-02`), Kopce (`beyond-03`), Sad (`beyond-04`), Nádraží (`beyond-05`), Vyhlídka (`beyond-06`), Zřícenina (`beyond-07`), Rybník (`beyond-08`), Tábořiště (`beyond-09`), Farma (`beyond-10`), Mokřady (`beyond-11`), Lesní chata (`beyond-12`).
+  - **Hory (6):** Horské údolí, Horská ves, Horská stezka, Skály a soutěsky, Horské jezero, Zimní vrchol (`mountain-01`–`mountain-06`).
+  - **Voda a pobřeží (6):** Řeka, Vodopád, Jezero, Přístav, Mořské pobřeží, Pod hladinou (`shore-01`–`shore-06`).
+  - **Podzemí (6):** Jeskyně, Krápníky, Podzemní řeka, Starý důl, Tunely, Podzemní tajemství (`cave-01`–`cave-06`).
+  - **Technika (6):** Dílna, Staveniště, Továrna, Elektrárna, Letiště, Laboratoř (`tech-01`–`tech-06`).
+- Každá úroveň má vlastní 10×10 mřížku, osm hledaných slov a vlastní lokální i cloudový postup. Nové kapitoly používají čísla 4–7 a jejich zastavení dostávají globální mapová čísla 25–48.
+- `mapa.html` zůstává jediným souvislým plánem; čtyři nové krajiny jsou dokreslené pod původní částí mapy. Všech 48 bodů se vykresluje dynamicky z katalogu.
+- Výběr místa spouští `index.html?level=<id>`; lokální stav, cloudové relace, hvězdičky a žebříček používají ID úrovní.
+- Databázové RPC `save_game_session` a `submit_level_result` povolují všech 48 aktuálních ID a ponechávají čtyři starší kompatibilní ID (`city-01`, `kitchen-01`, `sea-01`, `mountains-01`).
+- Service worker používá cache `ceska-osmismerka-v35`.
