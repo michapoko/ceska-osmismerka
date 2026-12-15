@@ -782,7 +782,7 @@ window.GAME_MAP = {
             "ODLET",
             "PŘÍLET"
           ],
-          x: 1110,
+          x: 1030,
           y: 1900,
           labelSide: "below"
         },
