@@ -30,6 +30,9 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
 .map-svg{display:block;width:100%;height:auto;margin-top:8px;background:#f7f0e2;border:1px solid rgba(75,63,48,.24)}
 .map-caption{font-size:10px;line-height:1.5;color:var(--muted);padding:8px 4px 1px}
 .map-svg text{font-family:Georgia,"Times New Roman",serif;fill:#514a3e;pointer-events:none}
+.map-node .landmark-icon{opacity:.9;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(247,240,226,.8))}
+.map-node .landmark-icon use{overflow:visible}
+.map-node:hover .landmark-icon,.map-node.selected .landmark-icon{opacity:1}
 .map-node{cursor:pointer;outline:none}
 .map-node .node-disc{fill:#f8f1e3;stroke:#39342d;stroke-width:2.8}
 .map-node .node-ring{fill:none;stroke:#817766;stroke-width:1;stroke-dasharray:3 3}
@@ -109,6 +112,129 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
      <g id="windmill" fill="none" stroke="#625949" stroke-width="2">
       <path d="M0 0L-8 38H8Z"/><circle r="4" fill="#e8dfce"/>
       <path d="M0 0L0 -38M0 0L34 16M0 0L-34 16M0 0L0 38"/>
+     </g>
+
+     <!-- Drobné perokresby míst: ilustrace navázané na konkrétní úrovně. -->
+     <g id="lm-forest" fill="none" stroke="#625949" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-23 23L-20 -1L-34 4L-21 -15L-29 -14L-15 -32L-2 -14L-10 -15L2 4L-11 -1L-8 23Z" fill="#e9dfc9"/>
+      <path d="M12 24V-3M12 -3Q-1 -13 8 -22Q20 -29 25 -15Q35 -8 23 0Q18 4 12 -3Z" fill="#e9dfc9"/>
+     </g>
+     <g id="lm-city" fill="#eee5d3" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-30 24V-8L-12 -22L6 -8V24Z"/><path d="M6 24V-15L20 -25L32 -15V24Z"/>
+      <path d="M-20 1h8v9h-8zm18 0h8v9h-8zm12 -4h7v8h-7zM-5 24V11H4V24"/>
+     </g>
+     <g id="lm-rural" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-30 1L0 -23L30 1V25H-30Z"/><path d="M-11 25V5H8V25M-23 7h8v8h-8m29 -8h8v8H6"/>
+      <path d="M-4 -14v-15h9v15"/>
+     </g>
+     <g id="lm-mountain" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-34 24L-12 -18L-1 1L13 -29L35 24Z"/><path d="M-20 -3L-12 -18L-5 -5L-12 -8ZM5 -9L13 -29L22 -11L13 -17Z" fill="#f8f1e3"/>
+     </g>
+     <g id="lm-river" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round">
+      <path d="M-32 -16Q-17 -27 -2 -16T28 -16M-32 0Q-17 -11 -2 0T28 0M-32 16Q-17 5 -2 16T28 16" stroke="#7f9292"/>
+      <path d="M-12 -7L17 -7L10 5H-5Z" fill="#e9dfc9"/><path d="M2 -7V-23M2 -22L14 -10H2Z" fill="#eee5d3"/>
+     </g>
+     <g id="lm-waterfall" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-31 -25L-20 -25L-16 -5L-5 -5L-1 13L12 13L18 25H-29Z" fill="#e9dfc9"/>
+      <path d="M-9 -24V-4M1 -22V5M11 -19V13" stroke="#718a91" stroke-width="3"/>
+      <path d="M-27 27Q-12 18 2 27T30 27M-18 17l-5 5m37 -6l5 5" stroke="#718a91"/>
+     </g>
+     <g id="lm-lake" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round">
+      <path d="M-29 7Q-15 -2 0 7T29 7Q15 25 -4 23T-29 7Z" fill="#dce6e3"/>
+      <path d="M-17 12q13 -7 25 0t17 0M-9 -4V-23m-6 10l6 -10 6 10M20 -2V-20m-6 9l6 -9 6 9"/>
+     </g>
+     <g id="lm-harbor" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-32 16H31M-25 23H25" stroke="#7f9292"/>
+      <path d="M-20 1H24L14 17H-10Z" fill="#e9dfc9"/><path d="M-5 1V-17H8V1M1 -17V-27M-1 -11H15"/>
+      <path d="M-27 -6V-25m-6 8l6 -8 6 8" />
+     </g>
+     <g id="lm-beach" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-32 22Q-8 8 8 22T33 22" stroke="#7f9292"/>
+      <path d="M12 16V-16L22 -27L31 -16V16Z" fill="#eee5d3"/><path d="M12 -16H31M17 -5h10M20 -27v-6"/>
+      <path d="M-28 -18q8 -8 16 0M-20 -26v16"/>
+     </g>
+     <g id="lm-underwater" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-30 5Q-10 -12 12 5Q-10 22 -30 5Z" fill="#dce6e3"/><path d="M12 5L29 -8V18Z" fill="#e9dfc9"/>
+      <circle cx="-16" cy="2" r="2" fill="#625949"/><path d="M-29 25q-8 -10 0 -19q8 10 0 19m42 3q-8 -10 0 -19q8 10 0 19"/>
+      <circle cx="23" cy="-23" r="4"/><circle cx="10" cy="-29" r="2"/>
+     </g>
+     <g id="lm-cave" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-32 25Q-31 -14 -10 -27Q4 -36 18 -22Q32 -8 32 25Z"/><path d="M-17 25Q-18 -2 0 -10Q18 -2 17 25Z" fill="#817766"/>
+      <path d="M-22 -13l7 10m35 -11L13 -3" fill="none"/>
+     </g>
+     <g id="lm-stalactite" fill="#e9dfc9" stroke="#625949" stroke-width="2.1" stroke-linejoin="round">
+      <path d="M-31 -23H31M-24 -23L-18 6L-11 -23M-3 -23L3 18L10 -23M17 -23L23 3L29 -23"/>
+      <path d="M-24 25H28" stroke="#817766"/>
+     </g>
+     <g id="lm-mine" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-28 -19H28V17H-28Z" fill="none"/><path d="M-22 5H22L15 20H-15Z"/>
+      <circle cx="-12" cy="23" r="4" fill="#eee5d3"/><circle cx="12" cy="23" r="4" fill="#eee5d3"/>
+      <path d="M-13 5L-5 -9H8L15 5M-4 -9V-20"/>
+     </g>
+     <g id="lm-tunnel" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-31 25V-1Q-31 -29 0 -29Q31 -29 31 -1V25Z" fill="#e9dfc9"/>
+      <path d="M-17 25V0Q-17 -14 0 -14Q17 -14 17 0V25Z" fill="#817766"/>
+      <path d="M-30 25H31M-22 18H22" />
+     </g>
+     <g id="lm-crypt" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-29 25V-2Q-29 -26 0 -26Q29 -26 29 -2V25Z"/><path d="M-15 25V0Q-15 -13 0 -13Q15 -13 15 0V25Z" fill="#817766"/>
+      <circle cx="8" cy="7" r="2" fill="#eee5d3"/><path d="M-34 27H34"/>
+     </g>
+     <g id="lm-tools" fill="none" stroke="#625949" stroke-width="3" stroke-linecap="round">
+      <path d="M-21 -25L20 23M-28 -18L-14 -30L-6 -22L-18 -8Z"/>
+      <path d="M21 -25L30 -16L13 1L4 -8Z M8 -4L-20 26"/>
+     </g>
+     <g id="lm-crane" fill="none" stroke="#625949" stroke-width="2.3" stroke-linejoin="round">
+      <path d="M-23 27L-12 -24H-4L7 27M-17 2H1M-9 -24H29M-9 -17H29M22 -17V9M17 9H27L22 16Z"/>
+      <path d="M-25 -24H-9M-12 -18L-22 -24"/>
+     </g>
+     <g id="lm-factory" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-31 25V-4L-10 7V-5L10 7V-10L31 1V25Z"/><path d="M-21 -4V-25H-11V2M13 -10V-29H23V-5"/>
+      <path d="M-19 13h8v8h-8m18 -8h8v8H-1" fill="none"/>
+     </g>
+     <g id="lm-power" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M0 0L-8 29H8Z"/><circle r="4" fill="#e9dfc9"/>
+      <path d="M0 0L0 -29M0 0L27 12M0 0L-27 12"/>
+      <path d="M18 -23q10 -8 18 0M20 -13q8 -6 15 0" stroke="#8c9a91"/>
+     </g>
+     <g id="lm-plane" fill="#e9dfc9" stroke="#625949" stroke-width="2.1" stroke-linejoin="round">
+      <path d="M-30 1L-3 -5L4 -27L12 -28L13 -5L30 1L30 7L13 5L10 22L4 24L0 7L-30 7Z"/>
+     </g>
+     <g id="lm-lab" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-12 -27H7M-7 -27V-9L-22 18Q-25 25 -15 25H20Q28 25 23 17L7 -9V-27"/>
+      <path d="M-18 12H20M-7 -3H9"/>
+      <circle cx="19" cy="-19" r="8"/><path d="M25 -13L32 -6"/>
+     </g>
+     <g id="lm-shop" fill="#eee5d3" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-27 -6H27V25H-27Z"/><path d="M-31 -6L-23 -25H23L31 -6Z" fill="#e9dfc9"/>
+      <path d="M-19 -6V2H-7V-6H5V2H17V-6M-7 25V9H8V25"/>
+     </g>
+     <g id="lm-tram" fill="#eee5d3" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-23 22V-15Q-23 -24 0 -24Q23 -24 23 -15V22Z"/><path d="M-15 -14H15V1H-15Z"/>
+      <circle cx="-13" cy="24" r="4"/><circle cx="13" cy="24" r="4"/><path d="M0 -24V-32"/>
+     </g>
+     <g id="lm-park" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-21 25V-1M-21 -1Q-36 -14 -24 -24Q-10 -31 -7 -16Q7 -26 12 -13Q19 0 -1 4Z" fill="#e9dfc9"/>
+      <path d="M-1 13H29M3 13V25M25 13V25M1 7L28 7"/>
+     </g>
+     <g id="lm-school" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-29 25V-9L0 -27L29 -9V25Z"/><path d="M-9 25V6H9V25M-20 -4H-9V6H-20ZM9 -4H20V6H9Z"/>
+      <path d="M-4 -19H4V-8H-4Z"/>
+     </g>
+     <g id="lm-wheat" fill="none" stroke="#625949" stroke-width="2.2" stroke-linecap="round">
+      <path d="M0 28V-25M0 -16L-13 -23M0 -8L13 -16M0 0L-13 -7M0 9L13 2M0 18L-10 12"/>
+      <path d="M-13 -23q-6 -7 -2 -10q8 2 2 10M13 -16q6 -7 2 -10q-8 2 -2 10"/>
+     </g>
+     <g id="lm-train" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-27 16V-15Q-27 -24 0 -24Q27 -24 27 -15V16Z"/><path d="M-18 -14H18V1H-18Z"/>
+      <circle cx="-15" cy="20" r="5"/><circle cx="15" cy="20" r="5"/><path d="M-31 29H31"/>
+     </g>
+     <g id="lm-tent" fill="#e9dfc9" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-31 23L0 -25L31 23Z"/><path d="M0 -25V23M-9 23L0 5L10 23" fill="none"/>
+     </g>
+     <g id="lm-lookout" fill="none" stroke="#625949" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-27 -14H27L20 0H-20Z" fill="#e9dfc9"/><path d="M-17 0L-22 28M17 0L22 28M0 0V28M-25 28H25"/>
+      <path d="M-17 -18L-10 -30L-3 -18M3 -18L10 -30L17 -18"/>
      </g>
     </defs>
 
@@ -507,6 +633,16 @@ function svgElement(tag,attrs={},textValue=null){
  if(textValue!==null)el.textContent=textValue;
  return el;
 }
+const landmarkByLevel={
+ "forest-01":"lm-forest","animals-01":"lm-forest","plants-01":"lm-forest","water-01":"lm-river","berries-01":"lm-wheat","birds-01":"lm-forest",
+ "town-01":"lm-city","town-02":"lm-shop","town-03":"lm-tram","town-04":"lm-park","town-05":"lm-city","town-06":"lm-school",
+ "beyond-01":"lm-wheat","beyond-02":"lm-rural","beyond-03":"lm-mountain","beyond-04":"lm-forest","beyond-05":"lm-train","beyond-06":"lm-lookout",
+ "beyond-07":"ruinsLandmark","beyond-08":"pondLandmark","beyond-09":"lm-tent","beyond-10":"lm-rural","beyond-11":"lm-lake","beyond-12":"lm-rural",
+ "mountain-01":"lm-mountain","mountain-02":"lm-rural","mountain-03":"lm-lookout","mountain-04":"lm-mountain","mountain-05":"lm-lake","mountain-06":"lm-mountain",
+ "shore-01":"lm-river","shore-02":"lm-waterfall","shore-03":"lm-lake","shore-04":"lm-harbor","shore-05":"lm-beach","shore-06":"lm-underwater",
+ "cave-01":"lm-cave","cave-02":"lm-stalactite","cave-03":"lm-river","cave-04":"lm-mine","cave-05":"lm-tunnel","cave-06":"lm-crypt",
+ "tech-01":"lm-tools","tech-02":"lm-crane","tech-03":"lm-factory","tech-04":"lm-power","tech-05":"lm-plane","tech-06":"lm-lab"
+};
 function buildMapNodes(){
  const layer=document.getElementById("mapNodes");
  layer.innerHTML="";
@@ -519,6 +655,11 @@ function buildMapNodes(){
    "aria-label":"Místo "+level.mapNumber+": "+level.name
   });
   group.setAttribute("transform","translate("+level.x+" "+level.y+")");
+  const landmark=landmarkByLevel[level.id];
+  if(landmark){
+   const icon=svgElement("use",{class:"landmark-icon",href:"#"+landmark,transform:"translate(43 -19) scale(.62)"});
+   group.append(icon);
+  }
   group.append(
    svgElement("circle",{class:"current-halo",cx:0,cy:0,r:36}),
    svgElement("circle",{class:"node-ring",cx:0,cy:0,r:29}),
