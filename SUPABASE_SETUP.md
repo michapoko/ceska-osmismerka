@@ -72,7 +72,7 @@
 - Supabase linter je živý a může se měnit; viz nejnovější sekce „Živý technický audit – 15. 12. 2026“. Starší stav bez warningů není aktuální.
 
 ## Stav po testu
-`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v39`.
+`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v40`.
 
 ## Veřejné spuštění
 Současný režim je určen pouze pro ručně vytvořené testery. Veřejné registrace ponech vypnuté. Před otevřením aplikace veřejnosti dokonči end-to-end testy, ověř vystavená schémata, retenční lhůty, identifikaci správce a právní kontrolu informace o soukromí.
@@ -92,7 +92,7 @@ Současný režim je určen pouze pro ručně vytvořené testery. Veřejné reg
 - `mapa.html` zůstává jediným souvislým plánem; čtyři nové krajiny jsou dokreslené pod původní částí mapy. Všech 48 bodů se vykresluje dynamicky z katalogu.
 - Výběr místa spouští `index.html?level=<id>`; lokální stav, cloudové relace, hvězdičky a žebříček používají ID úrovní.
 - Databázové RPC `save_game_session` a `submit_level_result` povolují všech 48 aktuálních ID a ponechávají čtyři starší kompatibilní ID (`city-01`, `kitchen-01`, `sea-01`, `mountains-01`).
-- Service worker používá cache `ceska-osmismerka-v39`.
+- Service worker používá cache `ceska-osmismerka-v40`.
 
 ## Audit ochrany osobních údajů – 15. 12. 2026
 ### Ověřeno ve zdrojovém kódu
@@ -103,7 +103,7 @@ Současný režim je určen pouze pro ručně vytvořené testery. Veřejné reg
 - Přihlašování používá shouldCreateUser: false; klient tedy nezakládá nové Auth účty. Profil vyžaduje přezdívku a vlastní potvrzení věku alespoň 15 let. Souhlas s veřejným žebříčkem je samostatný a nepovinný.
 - GitHub Pages je hostitel statické aplikace. GitHub uvádí, že při návštěvě Pages zaznamenává IP adresu návštěvníka pro bezpečnostní účely.
 - Veřejný žebříček zobrazuje pouze přezdívku a skóre hráčů, kteří zapnuli opt-in; e-mail se do žebříčku neposílá.
-- Service Worker ukládá do cache i privacy.html; při změně dokumentu je proto důležité zvýšit verzi cache. Aktuální verze v sw.js je ceska-osmismerka-v39.
+- Service Worker ukládá do cache i privacy.html; při změně dokumentu je proto důležité zvýšit verzi cache. Aktuální verze v sw.js je ceska-osmismerka-v40.
 
 ### Ověřeno ve veřejné dokumentaci dodavatelů
 - Supabase potvrzuje, že vybraný region pokrývá primární databázi, Auth a databázové zálohy, ale provozní metadata, logy, telemetrie a podpora mohou být zpracovávány i mimo tento region. Pro relevantní mezinárodní přenosy uvádí SCC v DPA.
@@ -163,8 +163,15 @@ Veřejné webové dokumenty dodavatelů byly ověřeny, ale nebyl potvrzen obsah
 3. V Database → Settings ověřit SSL Enforcement a zvážit Network Restrictions; ověřit MFA pro účet správce a GitHub účet s administrátorským přístupem.
 4. Rozhodnout, zda se ponechá osobní Gmail pouze pro uzavřené testování, nebo se před veřejným spuštěním nahradí transakčním e-mailovým poskytovatelem s DPA.
 5. Rozhodnout, zda se implementuje tříměsíční automatické mazání účtů. Bez potvrzené retenční politiky se plánovač nesmí aktivovat.
-6. Rozhodnout, zda veřejný žebříček zůstane do doplnění serverového ověřování vypnutý, nebo bude dočasně označen jako neověřený rekreační žebříček.
+6. Rozhodnutí majitele z 15. 12. 2026: žebříček zůstává prozatím aktivní jako neověřený rekreační žebříček. Serverové ověřování je evidováno v GitHub issue #2.
 7. Připravit pravidelný šifrovaný export databáze mimo Supabase; plán Free nemá automatické denní zálohy zahrnuté stejně jako placené plány.
 8. Ověřit bezpečnostní nastavení Google účtu používaného pro SMTP a nikdy neukládat aplikační heslo do repozitáře.
-9. Zdroj Edge Function `delete-account` používá import `npm:@supabase/server@^1` (rozsah verze, nikoli přesný pin). Před další úpravou/deployem připnout konkrétní ověřené vydání a funkci otestovat na vyhrazeném testovacím účtu.
+9. Zdroj Edge Function `delete-account` používá import `npm:@supabase/server@1.10.0` (přesně připnutá verze). Před další úpravou/deployem připnout konkrétní ověřené vydání a funkci otestovat na vyhrazeném testovacím účtu.
 
+
+
+## Rozhodnutí a změny – 15. 12. 2026
+- Majitel rozhodl, že účty zůstávají aktivní po dobu existence účtu a nebudou automaticky mazány po třech měsících neaktivity. Výmaz probíhá na žádost uživatele; automatický plánovač mazání se nezavádí.
+- Veřejný žebříček zůstává prozatím aktivní jako rekreační, neověřený žebříček. Zabezpečení serverovým ověřováním výsledků je evidováno v GitHub issue #2: https://github.com/michapoko/ceska-osmismerka/issues/2.
+- Edge Function `delete-account` byla připravena k přesnému pinování závislosti `npm:@supabase/server@1.10.0`; po nasazení ověřit stav a bezpečné odmítnutí neautentizovaného požadavku. Skutečné smazání účtu se při tomto ověření neprovádí.
+- Service Worker cache byla zvýšena na `ceska-osmismerka-v40`, aby se změněné zásady ochrany osobních údajů dostaly i do klientů s předchozí cache.
