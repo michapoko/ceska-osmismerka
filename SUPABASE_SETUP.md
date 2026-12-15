@@ -23,7 +23,7 @@
 - `supabase-config.js`: Project URL a publishable key; cloudové přihlášení je zapnuté pouze pro ručně založené tester účty.
 - `supabase/schema.sql`: aktuální zdrojový snapshot tabulek, RLS, privátních helperů a veřejných RPC wrapperů. Wrappery používají `SECURITY INVOKER`; klientské role mají úzce omezený přístup k helperům ve schématu `private`. Schéma `private` musí zůstat mimo Data API → Exposed schemas.
 - `supabase/functions/delete-account/index.ts`: serverový endpoint pro smazání účtu. Je nasazen v Supabase jako `delete-account`, stav `ACTIVE`, verze 2, `verify_jwt = true`. Používá `@supabase/server`, ověřuje vlastníka účtu a stáří konkrétní Auth session do 10 minut.
-- `privacy.html`: pracovní návrh informace o zpracování údajů; před zveřejněním musí být doplněn a právně zkontrolován.
+- `privacy.html`: aktuální pracovní informace o zpracování osobních údajů, aktualizované 15. 12. 2026; obsahuje konkrétní dodavatele a skutečné funkce aplikace. Před veřejným spuštěním vyžaduje doplnění identifikačních údajů správce, ověření smluv dodavatelů a právní kontrolu.
 
 ## Zbývající kroky před veřejným spuštěním
 1. Ověřit e-mailové OTP end-to-end. Pro nové/nepotvrzené adresy Supabase používá šablonu **Confirm signup**, pro již potvrzené adresy **Magic link**. V obou šablonách musí být použito `{{ .Token }}` a nesmí v nich zůstat odkaz `{{ .ConfirmationURL }}`. Aplikace výslovně předává `emailRedirectTo = https://michapoko.github.io/ceska-osmismerka/`. Supabase účet `michapoko@gmail.com` je už potvrzený, ale při prvním pokusu se nestihl vytvořit hráčský profil; nová verze umí profil dokončit po přihlášení.
@@ -72,7 +72,7 @@
 - Supabase linter nehlásí warning ani critical bezpečnostní nález. Zůstávají dva informační nálezy: `level_results` bez přímé RLS politiky (záměrně; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx`.
 
 ## Stav po testu
-`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v34`.
+`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v35`.
 
 ## Veřejné spuštění
 Současný režim je určen pouze pro ručně vytvořené testery. Veřejné registrace ponech vypnuté. Před otevřením aplikace veřejnosti dokonči end-to-end testy, ověř vystavená schémata, retenční lhůty, identifikaci správce a právní kontrolu informace o soukromí.
@@ -93,3 +93,36 @@ Současný režim je určen pouze pro ručně vytvořené testery. Veřejné reg
 - Výběr místa spouští `index.html?level=<id>`; lokální stav, cloudové relace, hvězdičky a žebříček používají ID úrovní.
 - Databázové RPC `save_game_session` a `submit_level_result` povolují všech 48 aktuálních ID a ponechávají čtyři starší kompatibilní ID (`city-01`, `kitchen-01`, `sea-01`, `mountains-01`).
 - Service worker používá cache `ceska-osmismerka-v35`.
+
+## Audit ochrany osobních údajů – 15. 12. 2026
+### Ověřeno ve zdrojovém kódu
+- privacy.html je zveřejněný statický dokument a je zahrnutý v seznamu souborů Service Worker cache.
+- Hra bez účtu ukládá postup do localStorage; cloudový Auth klient ukládá přihlašovací relaci do localStorage pod klíčem sb-ntibfmvdvimrrkwtazmx-auth-token.
+- Supabase JS se při otevření cloudových funkcí dynamicky načítá z https://esm.sh/@supabase/supabase-js@2. Verze je uvedena pouze hlavní řadou @2, nikoli přesně připnutým vydáním; CDN je externí příjemce technického síťového požadavku. Doporučení: připnout konkrétní verzi a knihovnu lokálně zabalit do aplikace.
+- Přihlašovací formulář načítá Cloudflare Turnstile. Kód aplikace předává CAPTCHA token do Supabase Auth při žádosti o OTP.
+- Přihlašování používá shouldCreateUser: false; klient tedy nezakládá nové Auth účty. Profil vyžaduje přezdívku a vlastní potvrzení věku alespoň 15 let. Souhlas s veřejným žebříčkem je samostatný a nepovinný.
+- GitHub Pages je hostitel statické aplikace. GitHub uvádí, že při návštěvě Pages zaznamenává IP adresu návštěvníka pro bezpečnostní účely.
+- Veřejný žebříček zobrazuje pouze přezdívku a skóre hráčů, kteří zapnuli opt-in; e-mail se do žebříčku neposílá.
+- Service Worker ukládá do cache i privacy.html; při změně dokumentu je proto důležité zvýšit verzi cache. Aktuální verze v sw.js je ceska-osmismerka-v35.
+
+### Ověřeno ve veřejné dokumentaci dodavatelů
+- Supabase potvrzuje, že vybraný region pokrývá primární databázi, Auth a databázové zálohy, ale provozní metadata, logy, telemetrie a podpora mohou být zpracovávány i mimo tento region. Pro relevantní mezinárodní přenosy uvádí SCC v DPA.
+- Supabase DPA uvádí pro systémové logy po události smazání projektu nebo zákaznického účtu možnost uchování nejvýše 365 dní. Toto ustanovení se nesmí zaměňovat za retenční dobu jednotlivého hráčského účtu.
+- Projekt je podle dřívějšího záznamu na plánu Supabase Free. Aktuální dokumentace Supabase uvádí automatické denní zálohy pro Pro, Team a Enterprise; pro Free doporučuje vlastní pravidelné exporty. Je třeba ověřit aktuální plán v Dashboardu a rozhodnout o pravidelném exportu.
+- GitHub Pages při návštěvě zaznamenává IP adresu pro bezpečnostní účely.
+- Cloudflare Turnstile zpracovává signály jako IP adresa, TLS fingerprint, User-Agent a Sitekey/origin. Cloudflare uvádí dvojí roli: zpracovatel při zabezpečení webu a samostatný správce při zlepšování detekce botů.
+- Google výslovně uvádí, že pro spotřebitelský Gmail neposkytuje DPA a nevystupuje jako zpracovatel; u Google Workspace může být relevantní Cloud Data Processing Addendum, pokud se vztahuje na konkrétní účet a službu a bylo přijato.
+
+### Otevřené body – vyžadují přístup správce nebo rozhodnutí majitele
+1. Potvrdit, zda SMTP používá spotřebitelský účet Gmail, nebo Google Workspace; ověřit přesný účet odesílatele a smluvní režim.
+2. V Supabase Dashboard ověřit plán, DPA, aktuální seznam subprocesorů, nastavení regionu a skutečnou konfiguraci záloh/logů. U Free nastavit pravidelný export databáze mimo Supabase, pokud je požadována obnova po chybě.
+3. V Cloudflare ověřit přijetí DPA, účet/typ plánu, nastavení Turnstile a aktuální subprocesory. Samotná veřejná dokumentace neprokazuje, že správce konkrétní DPA přijal.
+4. U GitHub ověřit, jaké smluvní podmínky a případné DPA se vztahují na osobní účet a GitHub Pages; veřejná dokumentace potvrzuje bezpečnostní logování IP, nikoli konkrétní retenční dobu těchto logů pro tento web.
+5. U esm.sh není z projektových podkladů doloženo smluvní DPA ani přesná retenční doba technických požadavků. Preferované řešení je přestat načítat knihovnu z externího CDN a přibalit ji lokálně.
+6. Doplnit kontaktní údaje správce tak, aby hráč mohl správce jednoznačně identifikovat a kontaktovat. V repozitáři je doloženo jméno Michal Pokorský a e-mail michapoko@gmail.com; adresa a případné IČO doloženy nejsou a nesmějí se domýšlet.
+7. Automatické mazání cloudových účtů po 3 měsících neaktivity není implementováno. V privacy notice se proto nesmí prezentovat jako aktivní pravidlo. Rozhodnout, zda se tato funkce implementuje, nebo zda se ponechá mazání na žádost hráče.
+8. Před veřejným spuštěním právně posoudit právní základ účtu, bezpečnostní zpracování, žebříčkový souhlas, věkovou hranici a informační povinnosti.
+9. Zvážit serverové ověřování herních výsledků před otevřením soutěžního veřejného žebříčku; současné skóre vychází z hodnot zaslaných klientem a není odolné proti podvržení.
+
+### Poznámka k rozsahu ověření
+Veřejné webové dokumenty dodavatelů byly ověřeny, ale nebyl potvrzen obsah soukromých smluv, administrátorských nastavení ani přijetí DPA na konkrétních účtech projektu. Tyto body zůstávají otevřené, dokud je majitel nepotvrdí v příslušných Dashboardech nebo smluvních dokumentech.
