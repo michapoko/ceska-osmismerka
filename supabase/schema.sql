@@ -151,7 +151,7 @@ as $$
 declare v_user_id uuid := auth.uid();
 begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
-  if p_session_id is null or p_level_id is null or p_level_id not in ('forest-01','animals-01','plants-01','water-01','berries-01','birds-01','town-01','town-02','town-03','town-04','town-05','town-06','beyond-01','beyond-02','beyond-03','beyond-04','beyond-05','beyond-06','city-01','kitchen-01','sea-01','mountains-01','beyond-07','beyond-08','beyond-09','beyond-10','beyond-11','beyond-12') then
+  if p_session_id is null or p_level_id is null or p_level_id not in ('forest-01','animals-01','plants-01','water-01','berries-01','birds-01','town-01','town-02','town-03','town-04','town-05','town-06','beyond-01','beyond-02','beyond-03','beyond-04','beyond-05','beyond-06','city-01','kitchen-01','sea-01','mountains-01','beyond-07','beyond-08','beyond-09','beyond-10','mountain-01','mountain-02','mountain-03','mountain-04','mountain-05','mountain-06','shore-01','shore-02','shore-03','shore-04','shore-05','shore-06','cave-01','cave-02','cave-03','cave-04','cave-05','cave-06','tech-01','tech-02','tech-03','tech-04','tech-05','tech-06','beyond-11','beyond-12') then
     raise exception 'Neplatná relace nebo neznámá úroveň.';
   end if;
   if p_state is null or jsonb_typeof(p_state) <> 'object'
@@ -183,7 +183,7 @@ declare
   v_stars integer;
 begin
   if v_user_id is null then raise exception 'Přihlášení je povinné.'; end if;
-  if p_level_id is null or p_level_id not in ('forest-01','animals-01','plants-01','water-01','berries-01','birds-01','town-01','town-02','town-03','town-04','town-05','town-06','beyond-01','beyond-02','beyond-03','beyond-04','beyond-05','beyond-06','city-01','kitchen-01','sea-01','mountains-01','beyond-07','beyond-08','beyond-09','beyond-10','beyond-11','beyond-12') or p_mistakes < 0 or p_mistakes > 999 then
+  if p_level_id is null or p_level_id not in ('forest-01','animals-01','plants-01','water-01','berries-01','birds-01','town-01','town-02','town-03','town-04','town-05','town-06','beyond-01','beyond-02','beyond-03','beyond-04','beyond-05','beyond-06','city-01','kitchen-01','sea-01','mountains-01','beyond-07','beyond-08','beyond-09','beyond-10','mountain-01','mountain-02','mountain-03','mountain-04','mountain-05','mountain-06','shore-01','shore-02','shore-03','shore-04','shore-05','shore-06','cave-01','cave-02','cave-03','cave-04','cave-05','cave-06','tech-01','tech-02','tech-03','tech-04','tech-05','tech-06','beyond-11','beyond-12') or p_mistakes < 0 or p_mistakes > 999 then
     raise exception 'Neplatný výsledek.';
   end if;
 
