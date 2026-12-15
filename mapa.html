@@ -72,7 +72,7 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
   <div>
    <div class="kicker">ČESKÁ OSMISMĚRKA · TVÁ DOBRODRUŽNÁ CESTA</div>
    <h1>MAPA HRY</h1>
-   <div class="subtitle">Prozkoumej les, projdi městem a pokračuj do otevřené krajiny. Celkem 18 zastavení.</div>
+   <div class="subtitle">Prozkoumej les, projdi městem a pokračuj do otevřené krajiny. Celkem 24 zastavení.</div>
   </div>
   <div class="header-actions">
    <a class="action" href="./">ZPĚT DO MENU</a>
@@ -81,11 +81,11 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
  </header>
  <div class="map-summary">
   <span id="mapAreaTitle">CELÁ VÝPRAVA · 3 OBLASTI</span>
-  <span class="summary-progress" id="overallProgress">0 / 144 SLOV · 0 / 18 MÍST PROZKOUMÁNO</span>
+  <span class="summary-progress" id="overallProgress">0 / 192 SLOV · 0 / 24 MÍST PROZKOUMÁNO</span>
  </div>
  <div class="map-layout">
   <section class="map-frame" aria-label="Interaktivní mapa hry">
-   <div class="map-ribbon"><span>JEDNA SOUVISLÁ KRAJINA</span><span>RUČNĚ KRESLENÝ PLÁN · 18 ZASTAVENÍ</span></div>
+   <div class="map-ribbon"><span>JEDNA SOUVISLÁ KRAJINA</span><span>RUČNĚ KRESLENÝ PLÁN · 24 ZASTAVENÍ</span></div>
    <svg class="map-svg" id="gameMap" viewBox="0 0 1500 920" role="group" aria-label="Jedna souvislá interaktivní mapa od lesa přes město až do otevřené krajiny">
     <defs>
      <pattern id="paperGrain" width="38" height="38" patternUnits="userSpaceOnUse">
@@ -362,6 +362,50 @@ h1{font-size:clamp(29px,4.6vw,43px);letter-spacing:.045em;line-height:1;margin:7
      <path d="M1395 500l22 -35 22 35Z"/><path d="M1407 500v-14h20v14"/>
     </g>
     <use href="#windmill" transform="translate(1390 760) scale(.72)"/>
+
+    <!-- Další venkovská místa jsou zakreslena přímo do stejné souvislé krajiny. -->
+    <g id="ruinsLandmark" fill="#e8dfce" stroke="#625949" stroke-width="2">
+     <path d="M1328 340V285L1344 270L1360 285V340M1370 340V300L1390 282L1410 300V340" fill="none"/>
+     <path d="M1320 340h102m-90 -55v-28h18v28m48 15v-25h20v25" fill="none"/>
+     <path d="M1338 340v-25q8 -15 16 0v25m48 0v-22q8 -14 16 0v22" fill="none" stroke-width="1.5"/>
+     <path d="M1320 346l18 -5 16 6 18 -5 17 5 18 -4 17 4" fill="none" stroke="#8d826f" stroke-width="1.3"/>
+    </g>
+    <g id="pondLandmark">
+     <path d="M1120 550Q1150 525 1190 540Q1235 550 1225 590Q1210 625 1165 620Q1125 618 1112 590Q1105 570 1120 550Z" fill="#d7e2df" stroke="#6f8288" stroke-width="2"/>
+     <path d="M1130 565q25 -12 48 0t36 0M1127 585q24 -10 46 0t38 0" fill="none" stroke="#8b9b9b" stroke-width="1.3"/>
+     <g fill="none" stroke="#625949" stroke-width="1.4">
+      <path d="M1117 548v-24m-6 10l6 -10 6 10m-3 -1h14M1215 555v-26m-7 12l7 -12 7 12"/>
+      <path d="M1148 603q10 -8 20 0m-10 -1v-12m-5 3l5 -3 5 3"/>
+     </g>
+     <path d="M1180 552q10 -8 18 0t18 0" fill="none" stroke="#625949" stroke-width="1.2"/>
+    </g>
+    <g id="campLandmark" stroke="#625949" stroke-width="1.8" fill="#eee5d3">
+     <path d="M1092 822l34 -42 35 42Z"/><path d="M1126 780v42m-34 0l34 -22 35 22" fill="none"/>
+     <path d="M1160 832q-16 -23 0 -39q16 17 0 39Z" fill="#e2c99e"/>
+     <path d="M1150 833q10 -12 20 0" fill="none"/>
+     <path d="M1065 850h120m-104 8h90" fill="none" stroke="#8d826f" stroke-width="1.2"/>
+     <path d="M1190 810v-30m-7 9h14m-14 8h14" fill="none"/>
+    </g>
+    <g id="farmLandmark" stroke="#625949" stroke-width="1.8" fill="#e8dfce">
+     <path d="M1362 760l39 -27 39 27v63h-78Z"/>
+     <path d="M1355 760l46 -33 46 33M1388 823v-36h25v36M1371 775h17v18h-17m43 -18h17v18h-17" fill="none"/>
+     <path d="M1398 754v-23h13v23" fill="none"/>
+     <path d="M1445 820q12 -23 24 0v18h-24Z" fill="#eee5d3"/>
+    </g>
+    <g id="wetlandLandmark" stroke="#625949" stroke-width="1.5" fill="none">
+     <path d="M1015 425q22 -18 44 0t44 0t44 0" stroke="#8c9a91" stroke-width="2"/>
+     <path d="M1020 448v-54m-8 13l8 -13 8 13m-8 15h15m-15 12h11"/>
+     <path d="M1060 452v-69m-9 17l9 -17 9 17m-9 12h15m-15 14h12"/>
+     <path d="M1100 452v-50m-8 13l8 -13 8 13m-8 8h14"/>
+     <path d="M1030 462q22 -10 44 0t44 0" stroke="#8c9a91"/>
+     <path d="M1080 415q14 -9 27 0m-14 0v-15" />
+    </g>
+    <g id="cabinLandmark" stroke="#625949" stroke-width="1.8" fill="#e8dfce">
+     <path d="M1400 505l38 -29 38 29v48h-76Z"/>
+     <path d="M1394 505l44 -35 44 35M1429 553v-25h19v25m-41 -34h15v14h-15m35 -14h15v14h-15" fill="none"/>
+     <path d="M1460 490v-22h-11v30" fill="none"/>
+     <path d="M1390 560h98m-82 7h66" fill="none" stroke="#8d826f" stroke-width="1.2"/>
+    </g>
     <g fill="none" stroke="#625949" stroke-width="1.6">
      <path d="M1040 300q50 -24 100 0m-95 12q45 -20 90 0M1240 565q50 -18 100 0m-45 -12v25"/>
     </g>
