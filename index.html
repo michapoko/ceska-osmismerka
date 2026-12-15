@@ -261,8 +261,8 @@ function submit(start,end){const dr=end.r-start.r,dc=end.c-start.c;if(!dr&&!dc)r
 function finish(){
  const n=mistakes<=2?3:mistakes<=5?2:1;
  if(!customMode)recordLevelResult(currentLevelId,n);
- document.getElementById("stars").textContent="★".repeat(n)+"☆".repeat(3-n);
- document.getElementById("resultText").textContent="Chybné tahy: "+mistakes+". Získáváš "+n+" "+(n===1?"hvězdičku":"hvězdičky")+".";
+ document.getElementById("stars").textContent=customMode?"":"★".repeat(n)+"☆".repeat(3-n);
+ document.getElementById("resultText").textContent=customMode?"Vlastní výzva dokončena. Chybné tahy: "+mistakes+".":"Chybné tahy: "+mistakes+". Získáváš "+n+" "+(n===1?"hvězdičku":"hvězdičky")+".";
  document.getElementById("nextLevelButton").classList.toggle("hidden",customMode||LEVELS.findIndex(level=>level.id===currentLevelId)>=LEVELS.length-1);
  document.getElementById("overlay").classList.add("show");
  if(currentUser&&!customMode)submitLevelResult(n,mistakes);
