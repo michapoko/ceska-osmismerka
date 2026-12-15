@@ -123,7 +123,7 @@ window.GAME_MAP = {
       chapter: 3,
       title: "ZA MĚSTEM",
       name: "Vesnice, pole a kopce",
-      description: "Šest zastavení za posledními domy: na loukách, ve vesnici, v sadech i na cestách.",
+      description: "Dvanáct zastavení za posledními domy: na loukách, ve vesnici, v sadech, u vody i na dalších cestách.",
       levels: [
         {
           id: "beyond-01", chapter: 3, sublevel: 1, title: "POLE A LOUKY",
@@ -172,6 +172,54 @@ window.GAME_MAP = {
           hint: "Dalekohled, horizont a slunce, které pomalu zapadá.",
           x: 1430, y: 650, labelSide: "above",
           words: ["ROZHLEDNA", "DALEKOHLED", "HORIZONT", "MRAK", "OBZOR", "SLUNCE", "VÍTR", "ZÁPAD"]
+        },
+        {
+          id: "beyond-07", chapter: 3, sublevel: 7, title: "ZŘÍCENINA",
+          name: "Staré hradby", mapLabel: "Zřícenina",
+          description: "Prozkoumej zbytky starého hradu, projdi kamennou branou a představ si, jak se tu kdysi žilo.",
+          hint: "Zřícené zdi, věž, nádvoří a příkop ukrývají dávné příběhy.",
+          x: 1370, y: 360, labelSide: "below",
+          words: ["ZŘÍCENINA", "HRADBA", "VĚŽ", "BRÁNA", "PŘÍKOP", "KÁMEN", "VAL", "NÁDVOŘÍ"]
+        },
+        {
+          id: "beyond-08", chapter: 3, sublevel: 8, title: "RYBNÍK",
+          name: "U hladiny", mapLabel: "Rybník",
+          description: "Zastav se u rybníka, pozoruj život pod hladinou i kolem rákosového břehu.",
+          hint: "Kapr pod vodou, kachna na hladině a vážka nad leknínem.",
+          x: 1170, y: 590, labelSide: "below",
+          words: ["RYBNÍK", "KAPR", "RÁKOS", "LEKNÍN", "HLADINA", "KACHNA", "VÁŽKA", "PONTON"]
+        },
+        {
+          id: "beyond-09", chapter: 3, sublevel: 9, title: "TÁBOŘIŠTĚ",
+          name: "Noc pod stanem", mapLabel: "Tábořiště",
+          description: "Rozbij stan na klidném místě, připrav ohniště a užij si večer pod hvězdami.",
+          hint: "Stan, spacák, lucerna a dřevo na večerní oheň.",
+          x: 1160, y: 870, labelSide: "above",
+          words: ["STAN", "OHEŇ", "KOTLÍK", "SPACÁK", "BATERKA", "TÁBOR", "LUCERNA", "BATOH"]
+        },
+        {
+          id: "beyond-10", chapter: 3, sublevel: 10, title: "FARMA",
+          name: "Život na farmě", mapLabel: "Farma",
+          description: "Navštiv statek, kde se starají o zvířata, krmí je a ráno vyrážejí za prací.",
+          hint: "Ve stáji řehtá kůň, na louce se pase kráva a ovce.",
+          x: 1400, y: 840, labelSide: "above",
+          words: ["FARMA", "KONĚ", "KRÁVA", "OVCE", "SENO", "STÁJE", "KRMIVO", "FARMÁŘ"]
+        },
+        {
+          id: "beyond-11", chapter: 3, sublevel: 11, title: "MOKŘADY",
+          name: "Tůně a rákosí", mapLabel: "Mokřady",
+          description: "Vydej se do mokřadní krajiny, kde mezi tůněmi rostou vysoké trávy a hnízdí vodní ptáci.",
+          hint: "Čáp, volavka, rákos a měkká půda pod nohama.",
+          x: 1045, y: 430, labelSide: "above",
+          words: ["MOKŘAD", "ČÁP", "VOLAVKA", "BLÁTO", "RÁKOS", "TŮŇ", "VÁŽKA", "OSTŘICE"]
+        },
+        {
+          id: "beyond-12", chapter: 3, sublevel: 12, title: "LESNÍ CHATA",
+          name: "Chata na samotě", mapLabel: "Lesní chata",
+          description: "Najdi útulnou chatu na okraji lesa a prohlédni si její okolí i vybavení.",
+          hint: "Dřevěná veranda, komín, lavička a teplo z krbu.",
+          x: 1440, y: 470, labelSide: "below",
+          words: ["CHATA", "KOMÍN", "PRÁH", "DŘEVO", "LAVICE", "VERANDA", "STŘECHA", "KRBEK"]
         }
       ]
     }
@@ -179,12 +227,11 @@ window.GAME_MAP = {
 };
 
 // Všechna zastavení mají jedinečné pořadové číslo napříč celou mapou.
-window.GAME_LEVELS = window.GAME_MAP.areas.flatMap(area =>
-  area.levels.map((level, index) => ({
+window.GAME_LEVELS = window.GAME_MAP.areas
+  .flatMap(area => area.levels.map(level => ({
     ...level,
     areaId: area.id,
     areaTitle: area.title,
-    areaName: area.name,
-    mapNumber: area.chapter * 6 - 6 + index + 1
-  }))
-);
+    areaName: area.name
+  })))
+  .map((level, index) => ({ ...level, mapNumber: index + 1 }));
