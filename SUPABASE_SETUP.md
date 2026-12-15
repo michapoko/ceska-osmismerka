@@ -162,7 +162,7 @@ Veřejné webové dokumenty dodavatelů byly ověřeny, ale nebyl potvrzen obsah
 2. V Authentication → Sign In / Providers ověřit `Allow new users to sign up = OFF`, `Confirm email = ON`, OTP expiraci nejvýše 3600 sekund a nastavení rate limits. Veřejná dokumentace doporučuje OTP/link expiraci do jedné hodiny.
 3. V Database → Settings ověřit SSL Enforcement a zvážit Network Restrictions; ověřit MFA pro účet správce a GitHub účet s administrátorským přístupem.
 4. Rozhodnout, zda se ponechá osobní Gmail pouze pro uzavřené testování, nebo se před veřejným spuštěním nahradí transakčním e-mailovým poskytovatelem s DPA.
-5. Rozhodnout, zda se implementuje tříměsíční automatické mazání účtů. Bez potvrzené retenční politiky se plánovač nesmí aktivovat.
+5. Rozhodnutí majitele z 15. 12. 2026: automatické mazání účtů podle neaktivity se nezavádí. Účty zůstávají aktivní, dokud uživatel nepožádá o výmaz (s výjimkou případů, kdy výmaz vyžaduje právní předpis).
 6. Rozhodnutí majitele z 15. 12. 2026: žebříček zůstává prozatím aktivní jako neověřený rekreační žebříček. Serverové ověřování je evidováno v GitHub issue #2.
 7. Připravit pravidelný šifrovaný export databáze mimo Supabase; plán Free nemá automatické denní zálohy zahrnuté stejně jako placené plány.
 8. Ověřit bezpečnostní nastavení Google účtu používaného pro SMTP a nikdy neukládat aplikační heslo do repozitáře.
