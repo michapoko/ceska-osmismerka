@@ -587,7 +587,7 @@ async function hydrateCloudProgress(){
  if(!userId||!window.SUPABASE_CONFIG?.accountsEnabled)return;
  try{
   const config=window.SUPABASE_CONFIG;
-  const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
+  const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2.120.0");
   const sb=createClient(config.url,config.anonKey,{
    auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,storage:window.localStorage,storageKey:authStorageKey}
   });
