@@ -4,62 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Informace o soukromí – Česká osmisměrka</title>
+<title>Ochrana osobních údajů – Česká osmisměrka</title>
 <style>
+:root{color-scheme:light}
 body{margin:0;padding:24px;background:#e9dfc9;color:#25231f;font:16px/1.65 Georgia,serif}
 .paper{max-width:760px;margin:0 auto;padding:30px;background:#f8f1e3;border:1px solid #625949}
 h1,h2{line-height:1.2}
-.draft{color:#766e60}
+h2{margin-top:1.7em}
 li{margin:7px 0}
+.note{padding:12px 14px;border-left:3px solid #9a671f;background:#f0e5cf}
+small{color:#625949}
 </style>
 </head>
 <body>
 <main class="paper">
-<p class="draft"><strong>PRACOVNÍ NÁVRH – NENÍ URČENO K VEŘEJNÉMU SPUŠTĚNÍ</strong></p>
 <h1>Informace o zpracování osobních údajů</h1>
-<p>Tyto informace se týkají hráčských účtů a cloudových funkcí hry Česká osmisměrka. Hraní jako host je možné bez registrace; hostovský postup se ukládá pouze v prohlížeči daného zařízení.</p>
+<p><strong>Česká osmisměrka</strong><br>Účinnost a poslední aktualizace: <strong>15. 12. 2026</strong></p>
+
+<p>Tyto informace popisují zpracování osobních údajů při používání webové hry Česká osmisměrka na adrese <a href="https://michapoko.github.io/ceska-osmismerka/">michapoko.github.io/ceska-osmismerka</a>, včetně dobrovolného hráčského účtu, synchronizace postupu a veřejného žebříčku.</p>
 
 <h2>1. Správce osobních údajů</h2>
-<p><strong>Michal Pokorský</strong><br>
-Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">michapoko@gmail.com</a></p>
+<p>Správcem osobních údajů je <strong>Michal Pokorský</strong>, správce projektu Česká osmisměrka.<br>
+Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">michapoko@gmail.com</a>.</p>
 
 <h2>2. Jaké údaje zpracováváme</h2>
 <ul>
-<li><strong>Hraní jako host:</strong> rozehranou hru a nastavení uložené pouze v místním úložišti prohlížeče v daném zařízení.</li>
-<li><strong>Hráčský účet:</strong> e-mailovou adresu, interní identifikátor účtu, hráčskou přezdívku a datum vytvoření či změny profilu.</li>
-<li><strong>Věk a nastavení soukromí:</strong> datum, kdy hráč při registraci potvrdil, že dosáhl alespoň 15 let, a záznamy o zapnutí či odvolání dobrovolného souhlasu se zveřejněním v žebříčku. Nezjišťujeme ani neukládáme datum narození.</li>
-<li><strong>Herní data:</strong> uložený stav rozehrané hry, nalezená slova a počet chybných tahů v rámci uložené relace. U dokončené úrovně uchováváme nejlepší dosažený výsledek pro danou úroveň – počet chyb, získané hvězdičky a čas posledního zlepšení. Samostatný chronologický seznam každého jednotlivého pokusu se v současné verzi nevede.</li>
-<li><strong>Veřejný žebříček:</strong> pouze přezdívku, bodové skóre a počet dokončených úrovní, a to jen u hráčů, kteří se zveřejněním výslovně souhlasili. E-mailová adresa se ve žebříčku nezobrazuje.</li>
-<li><strong>Technické údaje:</strong> prohlížeč ukládá přihlašovací relaci a obnovovací token do místního úložiště webu. Poskytovatelé hostingu, autentizace, ochrany formulářů a doručování e-mailů mohou v nezbytném rozsahu zpracovávat také technické údaje o požadavku, například IP adresu a údaje o zařízení či prohlížeči.</li>
+<li><strong>Hraní bez účtu:</strong> rozehraný stav, postup a nastavení hry se ukládají do místního úložiště prohlížeče na zařízení. Tento postup se bez přihlášení nesynchronizuje do cloudové databáze.</li>
+<li><strong>Hráčský účet a přihlášení:</strong> e-mailovou adresu, interní identifikátor účtu (UUID), hráčskou přezdívku a čas vytvoření či poslední změny profilu. Přihlašování probíhá jednorázovým kódem zaslaným na e-mail; aplikace nepoužívá vlastní heslo hráče.</li>
+<li><strong>Potvrzení věku:</strong> časový záznam, kdy hráč při vytvoření profilu potvrdil, že dosáhl alespoň 15 let. Datum narození ani kopii dokladu o věku nezjišťujeme.</li>
+<li><strong>Herní postup a výsledky:</strong> identifikátor úrovně, uložený stav rozehrané hry (včetně nalezených slov a počtu chybných tahů), čas poslední aktualizace relace a u dokončených úrovní počet chyb, získané hvězdičky a čas dokončení či zlepšení výsledku.</li>
+<li><strong>Veřejný žebříček:</strong> přezdívku, bodové skóre a počet dokončených úrovní pouze u hráčů, kteří dobrovolně zapnuli zveřejnění v žebříčku. E-mailová adresa ani interní identifikátor účtu se ve veřejném žebříčku nezobrazují. Souhlas zaznamenáváme včetně času udělení a případného odvolání.</li>
+<li><strong>Technické a bezpečnostní údaje:</strong> při přihlášení se v místním úložišti prohlížeče uchovává přihlašovací relace a identifikátory potřebné pro uložení postupu na daném zařízení. Poskytovatelé hostingu, autentizace, e-mailového doručování a bezpečnostního ověření mohou při obsluze požadavků zpracovávat IP adresu, údaje o prohlížeči, zařízení a technické logy.</li>
 </ul>
 
-<h2>3. Účely a právní základy</h2>
+<h2>3. Proč údaje zpracováváme a právní základy</h2>
 <ul>
-<li><strong>Vytvoření a vedení účtu, přihlášení a synchronizace herního postupu:</strong> plnění smlouvy podle čl. 6 odst. 1 písm. b) GDPR; vhodnost tohoto právního základu pro konkrétní podobu služby musí být před spuštěním ještě ověřena.</li>
-<li><strong>Bezpečnost služby a prevence automatizovaného či podvodného zneužití:</strong> oprávněný zájem podle čl. 6 odst. 1 písm. f) GDPR, po zdokumentování balančního testu.</li>
-<li><strong>Zobrazení přezdívky a skóre ve veřejném žebříčku:</strong> dobrovolný souhlas podle čl. 6 odst. 1 písm. a) GDPR. Souhlas není podmínkou hraní ani vytvoření účtu a lze jej kdykoli odvolat v nastavení účtu.</li>
+<li><strong>Provoz účtu, přihlášení a synchronizace postupu:</strong> abychom mohli poskytovat požadované funkce hry a plnit smlouvu s hráčem; právním základem je čl. 6 odst. 1 písm. b) GDPR.</li>
+<li><strong>Uložení a zobrazení výsledků ve veřejném žebříčku:</strong> pouze na základě dobrovolného souhlasu hráče podle čl. 6 odst. 1 písm. a) GDPR. Souhlas není podmínkou hraní ani používání soukromého účtu a lze jej kdykoli odvolat v nastavení účtu.</li>
+<li><strong>Zabezpečení přihlašování a ochrana proti automatizovanému zneužití:</strong> na základě oprávněného zájmu správce podle čl. 6 odst. 1 písm. f) GDPR. Tento účel zahrnuje bezpečnostní ověření Cloudflare Turnstile a technické záznamy nezbytné k ochraně služby.</li>
 </ul>
 
-<h2>4. Příjemci a dodavatelé</h2>
-<p>V současné konfiguraci aplikace využívá tyto dodavatele: <strong>GitHub Pages</strong> pro hosting statické aplikace, <strong>Supabase</strong> pro autentizaci a cloudovou databázi, <strong>Google LLC prostřednictvím Gmail SMTP</strong> pro doručování jednorázových přihlašovacích kódů a <strong>Cloudflare Turnstile</strong> pro ochranu registračních a přihlašovacích formulářů. Knihovna Supabase JS se v současném prototypu načítá z externí služby <strong>esm.sh</strong>.</p>
-<p>Primární databáze Supabase je umístěna ve Frankfurtu. Toto umístění se vztahuje k primární databázi projektu a samo o sobě nezaručuje, že všechny provozní údaje, zálohy a záznamy jednotlivých dodavatelů zůstávají v EU/EHP. Dodavatelé mohou využívat vlastní subdodavatele a infrastrukturu v dalších zemích.</p>
-<p>Současná verze nepoužívá reklamní systémy, behaviorální analytiku, sledování polohy ani fingerprinting zařízení.</p>
+<h2>4. Komu mohou být údaje zpřístupněny</h2>
+<p>Provoz hry využívá následující služby a dodavatele:</p>
+<ul>
+<li><strong>GitHub Pages (GitHub):</strong> hosting a doručování statických souborů webové aplikace.</li>
+<li><strong>Supabase:</strong> autentizace hráčských účtů a cloudová databáze herních profilů, relací a výsledků. Primární databáze a autentizační služba projektu jsou podle konfigurace projektu umístěny v regionu Frankfurt, EU (eu-central-1).</li>
+<li><strong>Google – Gmail SMTP:</strong> doručování jednorázových přihlašovacích kódů na e-mailovou adresu hráče.</li>
+<li><strong>Cloudflare Turnstile:</strong> bezpečnostní ověření při žádosti o přihlašovací kód a ochrana před automatizovanými požadavky.</li>
+<li><strong>esm.sh:</strong> distribuce knihovny Supabase JS, kterou aplikace načítá při otevření funkcí cloudového účtu.</li>
+</ul>
+<p>Uvedení regionu Frankfurt popisuje umístění primární databáze a autentizační služby Supabase; neznamená záruku, že veškeré provozní logy, zálohy, doručování e-mailů nebo zpracování ostatních uvedených dodavatelů probíhá výhradně v EU/EHP. Konkrétní subdodavatele, místa zpracování, smluvní ujednání a případné mechanismy předávání údajů mimo EU/EHP musí správce ověřit v aktuální dokumentaci a smluvních podmínkách jednotlivých poskytovatelů. Do jejich ověření nelze slíbit konkrétní zemi zpracování ani konkrétní právní mechanismus předání.</p>
+<p>Hra v aktuální podobě nepoužívá reklamní systémy, behaviorální analytiku, Google Analytics, platební bránu ani externí službu umělé inteligence. Údaje neprodáváme. Dalším osobám je zpřístupňujeme pouze v rozsahu nutném pro provoz uvedených služeb nebo pokud nám to ukládá právní předpis.</p>
 
 <h2>5. Doba uchování a výmaz</h2>
-<p>Údaje hráčského účtu a související herní data uchováváme po dobu existence účtu, pokud jsou potřebné pro poskytování účtu, synchronizaci herního postupu a vedení žebříčku. Hráč může účet kdykoli smazat v nastavení účtu. Po smazání účtu odstraníme účet v autentizační službě a navázaná herní data z aktivní databáze; tím se hráč odstraní také z veřejného žebříčku.</p>
-<p>Hráč může účet kdykoli smazat také ručně v nastavení účtu. Po ověření čerstvého přihlášení se odstraní účet v autentizační službě a navázaná herní data v aktivní databázi; obnovovací přihlašovací relace se odvolají. Odvoláním souhlasu se žebříčkem se přezdívka a skóre přestanou veřejně zobrazovat, soukromé herní výsledky zůstávají uloženy, dokud trvá účet a jsou potřebné pro poskytování herních funkcí.</p>
-<p>Výmaz z aktivní databáze neznamená okamžité fyzické odstranění každé technické kopie u všech dodavatelů. Záznamy v provozních logách a technických zálohách mohou být po omezenou dobu zachovány podle příslušných retenčních pravidel dodavatelů a následně odstraněny v rámci jejich mazacích či rotačních cyklů. Konkrétní lhůty těchto kopií musí správce před spuštěním ověřit ve smluvní dokumentaci dodavatelů.</p>
-<p>Hostovský herní postup zůstává v úložišti prohlížeče daného zařízení, dokud jej hráč nevymaže, neodstraní data webu nebo neodinstaluje aplikaci způsobem, který místní data odstraní.</p>
+<ul>
+<li><strong>Účet, profil a cloudový herní postup:</strong> uchováváme po dobu existence účtu, dokud jsou potřebné pro poskytování účtu a herních funkcí. V současné verzi není automatické mazání účtů po třech měsících neaktivity zavedeno; taková lhůta byla pouze zvažovaným návrhem a není aktivním retenčním pravidlem.</li>
+<li><strong>Veřejný žebříček:</strong> přezdívka a skóre se zveřejňují jen po dobu platného souhlasu. Po jeho odvolání přestanou být ve veřejném žebříčku zobrazovány; soukromé výsledky zůstávají uloženy po dobu existence účtu.</li>
+<li><strong>Hraní bez účtu:</strong> místní herní data zůstávají v úložišti prohlížeče na zařízení, dokud je hráč nevymaže nebo neodstraní data webu v nastavení prohlížeče.</li>
+<li><strong>Provozní logy a zálohy dodavatelů:</strong> přesné retenční lhůty jednotlivých poskytovatelů nejsou v projektové dokumentaci sjednoceně ověřeny. Po výmazu účtu proto mohou některé technické záznamy nebo záložní kopie po omezenou dobu zůstat u příslušného poskytovatele podle jeho pravidel a mazacích cyklů.</li>
+</ul>
+<p>Hráč může účet smazat v nastavení účtu přímo v aplikaci. Smazání vyžaduje čerstvé přihlášení; následně se odvolají obnovovací přihlašovací relace a smaže se autentizační účet. Navázané profily, uložené herní relace a výsledky se odstraňují kaskádově z aktivní databáze. Tento postup byl v projektu end-to-end otestován. Výmaz z aktivních systémů nemusí znamenat okamžité odstranění všech technických kopií u dodavatelů.</p>
 
-<h2>6. Práva hráčů</h2>
-<p>Hráč může požádat o přístup ke svým osobním údajům, jejich opravu nebo výmaz, omezení zpracování a přenositelnost, případně vznést námitku, pokud jsou pro daný právní základ použitelná. Souhlas se zveřejněním v žebříčku lze kdykoli odvolat bez dopadu na možnost hrát nebo používat soukromý účet.</p>
-<p>Žádosti a dotazy lze zaslat na <a href="mailto:michapoko@gmail.com">michapoko@gmail.com</a>. Stížnost lze podat u <a href="https://uoou.gov.cz/">Úřadu pro ochranu osobních údajů</a>.</p>
+<h2>6. Cookies a místní úložiště</h2>
+<p>Hra nepoužívá analytické ani reklamní cookies. Pro uložení rozehrané hry, postupu, identifikátoru relace zařízení a přihlašovací relace používá místní úložiště prohlížeče (localStorage). Statické soubory aplikace mohou být ukládány do mezipaměti prohlížeče prostřednictvím Service Workeru, aby hra fungovala rychleji a po prvním načtení měla základní offline dostupnost.</p>
+<p>Při použití přihlašování se načítá Cloudflare Turnstile. Tato služba může zpracovávat technické údaje a používat vlastní technické identifikátory podle podmínek Cloudflare. Podrobnosti o případných cookies a jejich době uchování se řídí dokumentací tohoto poskytovatele.</p>
 
-<h2>7. Děti a věk</h2>
-<p>Cloudový účet a veřejný žebříček jsou v této verzi určeny osobám, které při registraci samy potvrdí, že dosáhly věku alespoň 15 let. Mladší uživatelé mohou hrát jako host bez účtu. Jde o vlastní prohlášení hráče, nikoli o nezávislé ověření věku. Toto produktové omezení nenahrazuje posouzení všech právních povinností správce.</p>
+<h2>7. Vaše práva</h2>
+<p>Za podmínek GDPR máte právo požadovat přístup ke svým osobním údajům, jejich opravu nebo výmaz, omezení zpracování a přenositelnost. V případech založených na oprávněném zájmu můžete vznést námitku. Souhlas se zveřejněním v žebříčku můžete kdykoli odvolat v nastavení účtu; odvolání nemá vliv na zákonnost zpracování před jeho odvoláním.</p>
+<p>Žádosti a dotazy posílejte na <a href="mailto:michapoko@gmail.com">michapoko@gmail.com</a>. O žádosti odpovíme bez zbytečného odkladu, zpravidla nejpozději do jednoho měsíce. Máte také právo podat stížnost u <a href="https://uoou.gov.cz/">Úřadu pro ochranu osobních údajů</a>.</p>
 
-<h2>8. Změny těchto informací</h2>
-<p>Datum poslední aktualizace: <strong>15. 12. 2026</strong>.</p>
+<h2>8. Věk a přístup k účtu</h2>
+<p>Cloudový hráčský účet je určen osobám, které při vytvoření profilu samy potvrdí, že dosáhly alespoň 15 let. Jde o vlastní prohlášení hráče, nikoli o nezávislé ověření věku. Hraní jako host je dostupné bez vytvoření cloudového účtu. V současné konfiguraci jsou veřejné registrace vypnuté a přístup ke cloudovému účtu je umožněn pouze uživatelům, jejichž účty správce předem ručně vytvořil.</p>
+
+<h2>9. Změny těchto informací</h2>
+<p>Tyto informace můžeme aktualizovat zejména při změně funkcí hry, používaných dodavatelů nebo právních požadavků. Aktuální znění je vždy zveřejněno na této stránce.</p>
+<p><small>Dokument popisuje konfiguraci projektu známou k datu aktualizace. Před veřejným otevřením služby je nutné dokončit ověření smluvních podmínek a subdodavatelů poskytovatelů, mezinárodních předání a retenčních lhůt jejich logů a záloh a provést právní kontrolu textu.</small></p>
 <p><a href="./">Zpět do hry</a></p>
 </main>
 </body>
