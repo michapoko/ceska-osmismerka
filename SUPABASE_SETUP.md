@@ -166,4 +166,5 @@ Veřejné webové dokumenty dodavatelů byly ověřeny, ale nebyl potvrzen obsah
 6. Rozhodnout, zda veřejný žebříček zůstane do doplnění serverového ověřování vypnutý, nebo bude dočasně označen jako neověřený rekreační žebříček.
 7. Připravit pravidelný šifrovaný export databáze mimo Supabase; plán Free nemá automatické denní zálohy zahrnuté stejně jako placené plány.
 8. Ověřit bezpečnostní nastavení Google účtu používaného pro SMTP a nikdy neukládat aplikační heslo do repozitáře.
+9. Zdroj Edge Function `delete-account` používá import `npm:@supabase/server@^1` (rozsah verze, nikoli přesný pin). Před další úpravou/deployem připnout konkrétní ověřené vydání a funkci otestovat na vyhrazeném testovacím účtu.
 
