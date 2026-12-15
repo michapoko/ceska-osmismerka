@@ -1,4 +1,4 @@
-const CACHE = "ceska-osmismerka-v38";
+const CACHE = "ceska-osmismerka-v39";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./privacy.html", "./supabase-config.js", "./levels.js", "./mapa.html"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
