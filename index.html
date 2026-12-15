@@ -160,7 +160,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 const LEVELS=window.GAME_LEVELS||[];
 let WORDS=LEVELS[0].words;
 const ALPHABET=Array.from("AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVXYÝZŽ");
-const DIRS=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]],SIZE=10;
+const DIRS=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];let SIZE=10,customMode=false;
 const gridEl=document.getElementById("grid"),wordsEl=document.getElementById("words"),svg=document.getElementById("inkLayer");
 let board=[],found=new Set(),mistakes=0,lines=[],pointerStart=null,pointerId=null;
 let authMode="login",pendingEmail="",pendingNickname="",pendingLeaderboard=false,supabaseClient=null,authSubscription=null,currentUser=null,currentProfile=null,currentSessionId=null,cloudSaveTimer=null;
@@ -209,7 +209,7 @@ function rememberLastLevel(){try{localStorage.setItem(getLastLevelKey(currentUse
 function setLevelDefinition(levelId){
  const level=LEVELS.find(item=>item.id===levelId);
  if(!level)return false;
- currentLevelId=level.id;WORDS=level.words;rememberLastLevel();
+ customMode=false;SIZE=10;currentLevelId=level.id;WORDS=level.words;rememberLastLevel();
  const chapter=document.getElementById("chapterMeta"),number=document.getElementById("levelMeta");
  const area=(window.GAME_MAP?.areas||[]).find(item=>item.levels.some(entry=>entry.id===level.id));
  if(chapter)chapter.textContent="KAPITOLA "+level.chapter+" · "+(area?.title||"PŘÍRODA");
@@ -220,7 +220,7 @@ function setLevelDefinition(levelId){
 function generate(){
  let generatedBoard=null;
  const orderedWords=[...WORDS].sort((a,b)=>Array.from(b).length-Array.from(a).length);
- for(let restart=0;restart<60&&!generatedBoard;restart++){
+ for(let restart=0;restart<(customMode?240:60)&&!generatedBoard;restart++){
   const candidateBoard=Array.from({length:SIZE},()=>Array(SIZE).fill(""));
   let complete=true;
   for(const word of orderedWords){
@@ -247,11 +247,13 @@ function generate(){
  found=new Set();mistakes=0;lines=[];render();save();
 }
 function cellsFor(l){const dr=Math.sign(l.end.r-l.start.r),dc=Math.sign(l.end.c-l.start.c),n=Math.max(Math.abs(l.end.r-l.start.r),Math.abs(l.end.c-l.start.c));return Array.from({length:n+1},(_,i)=>({r:l.start.r+i*dr,c:l.start.c+i*dc}))}
-function render(){gridEl.innerHTML="";for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const e=document.createElement("div");e.className="cell";e.textContent=board[r][c];e.dataset.r=r;e.dataset.c=c;e.id="cell-"+r+"-"+c;if(lines.some(l=>cellsFor(l).some(p=>p.r===r&&p.c===c)))e.classList.add("found-letter");gridEl.append(e)}
+function updateGridLayout(){gridEl.style.gridTemplateColumns="repeat("+SIZE+",minmax(0,1fr))";gridEl.style.gridTemplateRows="repeat("+SIZE+",minmax(0,1fr))";const cw=gridEl.getBoundingClientRect().width/SIZE;if(cw>0)gridEl.querySelectorAll(".cell").forEach(cell=>cell.style.fontSize=Math.max(10,Math.min(28,cw*.56))+"px")}
+function render(){gridEl.innerHTML="";gridEl.style.gridTemplateColumns="repeat("+SIZE+",minmax(0,1fr))";gridEl.style.gridTemplateRows="repeat("+SIZE+",minmax(0,1fr))";for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const e=document.createElement("div");e.className="cell";e.textContent=board[r][c];e.dataset.r=r;e.dataset.c=c;e.id="cell-"+r+"-"+c;if(lines.some(l=>cellsFor(l).some(p=>p.r===r&&p.c===c)))e.classList.add("found-letter");gridEl.append(e)}
  wordsEl.innerHTML="";WORDS.forEach(w=>{const e=document.createElement("div");e.className="word"+(found.has(w)?" done":"");const mark=document.createElement("span");mark.className="mark";mark.textContent=found.has(w)?"✓":"";const label=document.createElement("span");label.textContent=w;e.append(mark,label);wordsEl.append(e)});
+ updateGridLayout();
  document.getElementById("foundCount").textContent="NALEZENO "+found.size+"/"+WORDS.length;document.getElementById("mistakes").textContent="CHYBNÉ TAHY "+mistakes;drawLines()}
 function drawLines(preview=null){svg.innerHTML="";const rect=gridEl.getBoundingClientRect(),wrap=svg.getBoundingClientRect(),cw=rect.width/SIZE,ch=rect.height/SIZE;const p=q=>({x:(q.c+.5)*cw+rect.left-wrap.left,y:(q.r+.5)*ch+rect.top-wrap.top});const all=preview?[...lines,preview]:lines;all.forEach((l,i)=>{const a=p(l.start),b=p(l.end),path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M "+a.x+" "+a.y+" L "+b.x+" "+b.y);path.setAttribute("fill","none");path.setAttribute("stroke","#183b68");path.setAttribute("stroke-width",String(Math.max(2.4,cw*.065)));path.setAttribute("stroke-linecap","round");path.setAttribute("opacity",preview&&i===all.length-1?".58":".88");svg.append(path)})}
-function pointCell(x,y){const r=gridEl.getBoundingClientRect();return{c:Math.max(0,Math.min(9,Math.floor((x-r.left)/r.width*10))),r:Math.max(0,Math.min(9,Math.floor((y-r.top)/r.height*10)))}}
+function pointCell(x,y){const r=gridEl.getBoundingClientRect();return{c:Math.max(0,Math.min(SIZE-1,Math.floor((x-r.left)/r.width*SIZE))),r:Math.max(0,Math.min(SIZE-1,Math.floor((y-r.top)/r.height*SIZE)))}}
 function submit(start,end){const dr=end.r-start.r,dc=end.c-start.c;if(!dr&&!dc)return;const n=Math.max(Math.abs(dr),Math.abs(dc));if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))){mistakes++;render();save();return}const cells=cellsFor({start,end}),candidate=cells.map(p=>board[p.r][p.c]).join(""),reverse=Array.from(candidate).reverse().join(""),match=WORDS.find(w=>w===candidate||w===reverse);if(match){if(found.has(match))return;found.add(match);lines.push({start,end});render();save();if(found.size===WORDS.length)finish()}else{mistakes++;render();save()}}
 function finish(){
  const n=mistakes<=2?3:mistakes<=5?2:1;
@@ -268,7 +270,8 @@ gridEl.addEventListener("pointerup",e=>{if(pointerId!==e.pointerId||!pointerStar
 gridEl.addEventListener("pointercancel",()=>{pointerStart=null;pointerId=null;drawLines()});
 document.getElementById("reset").addEventListener("click",()=>{generate();document.getElementById("overlay").classList.remove("show")});
 document.getElementById("closeResult").addEventListener("click",()=>document.getElementById("overlay").classList.remove("show"));
-window.addEventListener("resize",()=>drawLines());
+window.addEventListener("resize",()=>{updateGridLayout();drawLines()});
+window.addEventListener("orientationchange",()=>setTimeout(()=>{updateGridLayout();drawLines()},120));
 
 function localStateKey(levelId=currentLevelId){return currentUser?"ceska-game-state-user-"+currentUser.id+"-"+levelId:"ceska-game-state-guest-"+levelId}
 function legacyLocalStateKey(){return currentUser?"ceska-game-state-user-"+currentUser.id:"ceska-game-state-guest"}
