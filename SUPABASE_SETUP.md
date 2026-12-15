@@ -72,7 +72,7 @@
 - Supabase linter je živý a může se měnit; viz nejnovější sekce „Živý technický audit – 15. 12. 2026“. Starší stav bez warningů není aktuální.
 
 ## Stav po testu
-`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v38`.
+`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v39`.
 
 ## Veřejné spuštění
 Současný režim je určen pouze pro ručně vytvořené testery. Veřejné registrace ponech vypnuté. Před otevřením aplikace veřejnosti dokonči end-to-end testy, ověř vystavená schémata, retenční lhůty, identifikaci správce a právní kontrolu informace o soukromí.
@@ -92,7 +92,7 @@ Současný režim je určen pouze pro ručně vytvořené testery. Veřejné reg
 - `mapa.html` zůstává jediným souvislým plánem; čtyři nové krajiny jsou dokreslené pod původní částí mapy. Všech 48 bodů se vykresluje dynamicky z katalogu.
 - Výběr místa spouští `index.html?level=<id>`; lokální stav, cloudové relace, hvězdičky a žebříček používají ID úrovní.
 - Databázové RPC `save_game_session` a `submit_level_result` povolují všech 48 aktuálních ID a ponechávají čtyři starší kompatibilní ID (`city-01`, `kitchen-01`, `sea-01`, `mountains-01`).
-- Service worker používá cache `ceska-osmismerka-v38`.
+- Service worker používá cache `ceska-osmismerka-v39`.
 
 ## Audit ochrany osobních údajů – 15. 12. 2026
 ### Ověřeno ve zdrojovém kódu
@@ -103,7 +103,7 @@ Současný režim je určen pouze pro ručně vytvořené testery. Veřejné reg
 - Přihlašování používá shouldCreateUser: false; klient tedy nezakládá nové Auth účty. Profil vyžaduje přezdívku a vlastní potvrzení věku alespoň 15 let. Souhlas s veřejným žebříčkem je samostatný a nepovinný.
 - GitHub Pages je hostitel statické aplikace. GitHub uvádí, že při návštěvě Pages zaznamenává IP adresu návštěvníka pro bezpečnostní účely.
 - Veřejný žebříček zobrazuje pouze přezdívku a skóre hráčů, kteří zapnuli opt-in; e-mail se do žebříčku neposílá.
-- Service Worker ukládá do cache i privacy.html; při změně dokumentu je proto důležité zvýšit verzi cache. Aktuální verze v sw.js je ceska-osmismerka-v38.
+- Service Worker ukládá do cache i privacy.html; při změně dokumentu je proto důležité zvýšit verzi cache. Aktuální verze v sw.js je ceska-osmismerka-v39.
 
 ### Ověřeno ve veřejné dokumentaci dodavatelů
 - Supabase potvrzuje, že vybraný region pokrývá primární databázi, Auth a databázové zálohy, ale provozní metadata, logy, telemetrie a podpora mohou být zpracovávány i mimo tento region. Pro relevantní mezinárodní přenosy uvádí SCC v DPA.
