@@ -1,7 +1,7 @@
 // Account deletion endpoint for the authenticated account owner.
 // Uses Supabase's current server SDK: user JWT is verified by withSupabase,
 // while the privileged admin client stays inside the Edge Function runtime.
-import { withSupabase } from "npm:@supabase/server@^1";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://michapoko.github.io",
