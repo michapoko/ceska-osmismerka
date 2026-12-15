@@ -25,7 +25,7 @@ window.GAME_MAP = {
           description: "Prozkoumej lesní pěšiny a najdi obyvatele, kteří se schovávají mezi stromy.",
           hint: "Stopy v mechu, šustění v kapradí a oči mezi větvemi.",
           x: 260, y: 390, labelSide: "above",
-          words: ["LIŠKA", "SRNA", "JEŽEK", "ZAJÍC", "DATEL", "SOVA", "VYDRA", "VČELA"]
+          words: ["JEZEVEC", "LOS", "JEŽEK", "BOBR", "KUNA", "SOVA", "VYDRA", "VČELA"]
         },
         {
           id: "plants-01", chapter: 1, sublevel: 3, title: "ROSTLINY",
@@ -33,7 +33,7 @@ window.GAME_MAP = {
           description: "Poznej stromy, mech i květiny, které lemují lesní cestu.",
           hint: "Zelené koruny, měkký mech a květy na slunné mýtině.",
           x: 420, y: 230, labelSide: "below",
-          words: ["JAVOR", "BŘÍZA", "SMRK", "DUB", "MECH", "KAPRADÍ", "KOPRETINA", "FIALKA"]
+          words: ["LÍPA", "BŘÍZA", "SMRK", "DUB", "LIŠEJNÍK", "KAPRADÍ", "KOPRETINA", "FIALKA"]
         },
         {
           id: "water-01", chapter: 1, sublevel: 4, title: "U POTOKA",
@@ -41,7 +41,7 @@ window.GAME_MAP = {
           description: "Sleduj vodu mezi kameny a hledej, co žije na břehu i pod hladinou.",
           hint: "Žbluňkání vody, vážky a tiché tůňky.",
           x: 110, y: 640, labelSide: "above",
-          words: ["POTOK", "ŽÁBA", "VÁŽKA", "LEKNÍN", "RÁKOS", "PSTRUH", "KÁMEN", "TŮŇ"]
+          words: ["BROD", "ŽÁBA", "ŠÍDLO", "STULÍK", "KALAMUS", "OKOUN", "OBLÁZEK", "TŮŇ"]
         },
         {
           id: "berries-01", chapter: 1, sublevel: 5, title: "LESNÍ PLODY",
@@ -57,7 +57,7 @@ window.GAME_MAP = {
           description: "Zvedni hlavu do korun stromů a pozoruj malé i velké letce.",
           hint: "Zpěv z větví, bzukot u květů a křídla nad mýtinou.",
           x: 420, y: 640, labelSide: "above",
-          words: ["SÝKORA", "SOJKA", "KOS", "DATEL", "VLAŠTOVKA", "ČMELÁK", "MOTÝL", "MRAVENEC"]
+          words: ["SÝKORA", "SOJKA", "KOS", "STRÁKA", "VLAŠTOVKA", "ČMELÁK", "MOTÝL", "MRAVENEC"]
         }
       ]
     },
@@ -98,7 +98,7 @@ window.GAME_MAP = {
           description: "Na chvíli uteč od ruchu ulic do parku s lavičkami, hřištěm a rybníkem.",
           hint: "Pod korunami stromů je i ve velkém městě klid.",
           x: 585, y: 635, labelSide: "above",
-          words: ["FONTÁNA", "HŘIŠTĚ", "LAVIČKA", "TRÁVNÍK", "KVĚTINA", "RYBNÍK", "MOSTEK", "STROM"]
+          words: ["FONTÁNA", "HŘIŠTĚ", "ALTÁN", "TRÁVNÍK", "KVĚTINA", "RYBNÍK", "MOSTEK", "STROM"]
         },
         {
           id: "town-05", chapter: 2, sublevel: 5, title: "KULTURA",
@@ -106,7 +106,7 @@ window.GAME_MAP = {
           description: "Navštiv místa, kde se hraje, vystavuje, čte a poslouchá hudba.",
           hint: "Zhasnou světla, zvedne se opona a začíná představení.",
           x: 970, y: 625, labelSide: "below",
-          words: ["DIVADLO", "MUZEUM", "GALERIE", "KONCERT", "HUDBA", "KNIHA", "OBRAZ", "JEVIŠTĚ"]
+          words: ["DIVADLO", "MUZEUM", "GALERIE", "KONCERT", "HUDBA", "PLAKÁT", "OBRAZ", "JEVIŠTĚ"]
         },
         {
           id: "town-06", chapter: 2, sublevel: 6, title: "ŠKOLA",
@@ -131,7 +131,7 @@ window.GAME_MAP = {
           description: "Vydej se po polní cestě mezi loukami a poli, kde dozrává obilí a pracuje traktor.",
           hint: "Dlouhé řádky v půdě, zlaté klasy a seno na louce.",
           x: 1090, y: 220, labelSide: "below",
-          words: ["POLE", "LOUKA", "MEZE", "PŠENICE", "JEČMEN", "SENO", "TRAKTOR", "BRÁZDA"]
+          words: ["POLE", "LOUKA", "MEZE", "PŠENICE", "JEČMEN", "STRNIŠTĚ", "TRAKTOR", "BRÁZDA"]
         },
         {
           id: "beyond-02", chapter: 3, sublevel: 2, title: "VESNICE",
@@ -179,7 +179,7 @@ window.GAME_MAP = {
           description: "Prozkoumej zbytky starého hradu, projdi kamennou branou a představ si, jak se tu kdysi žilo.",
           hint: "Zřícené zdi, věž, nádvoří a příkop ukrývají dávné příběhy.",
           x: 1370, y: 360, labelSide: "below",
-          words: ["ZŘÍCENINA", "HRADBA", "VĚŽ", "BRÁNA", "PŘÍKOP", "KÁMEN", "VAL", "NÁDVOŘÍ"]
+          words: ["ZŘÍCENINA", "HRADBA", "VĚŽ", "BRÁNA", "PŘÍKOP", "CIMBUŘÍ", "VAL", "NÁDVOŘÍ"]
         },
         {
           id: "beyond-08", chapter: 3, sublevel: 8, title: "RYBNÍK",
@@ -187,7 +187,7 @@ window.GAME_MAP = {
           description: "Zastav se u rybníka, pozoruj život pod hladinou i kolem rákosového břehu.",
           hint: "Kapr pod vodou, kachna na hladině a vážka nad leknínem.",
           x: 1170, y: 590, labelSide: "below",
-          words: ["RYBNÍK", "KAPR", "RÁKOS", "LEKNÍN", "HLADINA", "KACHNA", "VÁŽKA", "PONTON"]
+          words: ["HRÁZ", "KAPR", "PUŠKVOREC", "STULÍK", "HLADINA", "KACHNA", "POTÁPNÍK", "PONTON"]
         },
         {
           id: "beyond-09", chapter: 3, sublevel: 9, title: "TÁBOŘIŠTĚ",
@@ -203,7 +203,7 @@ window.GAME_MAP = {
           description: "Navštiv statek, kde se starají o zvířata, krmí je a ráno vyrážejí za prací.",
           hint: "Ve stáji řehtá kůň, na louce se pase kráva a ovce.",
           x: 1400, y: 840, labelSide: "above",
-          words: ["FARMA", "KONĚ", "KRÁVA", "OVCE", "SENO", "STÁJE", "KRMIVO", "FARMÁŘ"]
+          words: ["FARMA", "KONĚ", "KRÁVA", "OVCE", "DOJÍRNA", "STÁJE", "KRMIVO", "FARMÁŘ"]
         },
         {
           id: "beyond-11", chapter: 3, sublevel: 11, title: "MOKŘADY",
@@ -211,7 +211,7 @@ window.GAME_MAP = {
           description: "Vydej se do mokřadní krajiny, kde mezi tůněmi rostou vysoké trávy a hnízdí vodní ptáci.",
           hint: "Čáp, volavka, rákos a měkká půda pod nohama.",
           x: 1045, y: 430, labelSide: "above",
-          words: ["MOKŘAD", "ČÁP", "VOLAVKA", "BLÁTO", "RÁKOS", "TŮŇ", "VÁŽKA", "OSTŘICE"]
+          words: ["MOKŘAD", "ČÁP", "VOLAVKA", "BLÁTO", "TŘTINA", "ČOLEK", "ŠÍDLO", "OSTŘICE"]
         },
         {
           id: "beyond-12", chapter: 3, sublevel: 12, title: "LESNÍ CHATA",
@@ -244,9 +244,9 @@ window.GAME_MAP = {
             "HORA",
             "PRAMEN",
             "PASTVINA",
-            "SMRK",
-            "MRAK",
-            "SVAH",
+            "MODŘÍN",
+            "MLHA",
+            "SUŤ",
             "KAMZÍK"
           ],
           x: 150,
@@ -264,12 +264,12 @@ window.GAME_MAP = {
           hint: "Dřevěné chalupy, stádo na louce a studna u návsi.",
           words: [
             "CHALUPA",
-            "KOSTEL",
+            "KAPLIČKA",
             "STÁDO",
-            "SENO",
-            "OVCE",
-            "STUDNA",
-            "MOSTEK",
+            "OTÝPKA",
+            "KOZA",
+            "PUMPA",
+            "LÁVKA",
             "SENÍK"
           ],
           x: 390,
@@ -286,9 +286,9 @@ window.GAME_MAP = {
           description: "Sleduj turistické značky a vystoupej přes horský průsmyk až na hřeben.",
           hint: "Pevné boty, batoh, mapa a správná značka tě dovedou dál.",
           words: [
-            "STEZKA",
+            "CESTA",
             "TURISTA",
-            "BATOH",
+            "KROSNA",
             "HŮL",
             "ZNAČKA",
             "ROZHLED",
@@ -333,11 +333,11 @@ window.GAME_MAP = {
           hint: "Studená voda, malá loďka a pstruzi pod hladinou.",
           words: [
             "JEZERO",
-            "HLADINA",
-            "PSTRUH",
+            "ZRCADLENÍ",
+            "LIPAN",
             "BŘEH",
             "LED",
-            "RÁKOS",
+            "SÍTINA",
             "LOĎKA",
             "PRAMICE"
           ],
@@ -362,7 +362,7 @@ window.GAME_MAP = {
             "LYŽE",
             "VLEK",
             "KABINA",
-            "KOMÍN"
+            "SNĚŽNICE"
           ],
           x: 1350,
           y: 1170,
@@ -389,10 +389,10 @@ window.GAME_MAP = {
           words: [
             "ŘEKA",
             "PROUD",
-            "BŘEH",
+            "NÁPLAVKA",
             "PEŘEJ",
             "MOST",
-            "VYDRA",
+            "ONDATRA",
             "KÁNOE",
             "JEZ"
           ],
@@ -412,9 +412,9 @@ window.GAME_MAP = {
           words: [
             "VODOPÁD",
             "TŘÍŠŤ",
-            "SKÁLA",
+            "SRÁZ",
             "DUHA",
-            "PRAMEN",
+            "VÝVĚR",
             "KASKÁDA",
             "PĚNA",
             "MLHA"
@@ -433,12 +433,12 @@ window.GAME_MAP = {
           description: "Obejdi jezero, pozoruj labutě a rybáře a podívej se, co se skrývá na malém ostrově.",
           hint: "Rákosí šumí, loďka míří k ostrovu a na hladině pluje labuť.",
           words: [
-            "JEZERO",
+            "LAGUNA",
             "OSTROV",
-            "HLADINA",
+            "PŘELIV",
             "LABUŤ",
-            "RÁKOS",
-            "LOĎKA",
+            "OROBINEC",
+            "ČLUN",
             "RYBÁŘ",
             "MŮSTEK"
           ],
@@ -460,7 +460,7 @@ window.GAME_MAP = {
             "LOĎ",
             "MOLO",
             "KOTVA",
-            "LANO",
+            "LANOVÍ",
             "KAPITÁN",
             "PALUBA",
             "MAJÁK"
@@ -481,10 +481,10 @@ window.GAME_MAP = {
           words: [
             "PLÁŽ",
             "PÍSEK",
-            "MUŠLE",
-            "MAJÁK",
+            "JEŽOVKA",
+            "DUNA",
             "RACEK",
-            "ÚTES",
+            "PŘÍBOJ",
             "PŘÍLIV",
             "ODLIV"
           ],
@@ -507,7 +507,7 @@ window.GAME_MAP = {
             "CHOBOTNICE",
             "ŽRALOK",
             "REJNOK",
-            "MUŠLE",
+            "SASANKA",
             "LASTURA",
             "ŘASA"
           ],
@@ -536,12 +536,12 @@ window.GAME_MAP = {
           words: [
             "JESKYNĚ",
             "VSTUP",
-            "SKÁLA",
+            "SUTĚ",
             "TMA",
             "NETOPÝR",
-            "KÁMEN",
-            "KAPKA",
-            "TŮŇ"
+            "KRYSTAL",
+            "PRŮSAK",
+            "KALUŽ"
           ],
           x: 150,
           y: 1620,
@@ -581,11 +581,11 @@ window.GAME_MAP = {
           hint: "Voda, proud, tůň a ozvěna v kamenné chodbě.",
           words: [
             "PODZEMNÍ",
-            "ŘEKA",
-            "PROUD",
-            "TŮŇ",
-            "KÁNOE",
-            "BŘEH",
+            "KORYTO",
+            "SOUTOK",
+            "ZÁVRT",
+            "RAFT",
+            "NÁPLAV",
             "VODA",
             "SIFON"
           ],
@@ -607,10 +607,10 @@ window.GAME_MAP = {
             "RUDA",
             "ŠACHTA",
             "VOZÍK",
-            "KOLEJE",
+            "TRAŤ",
             "HORNÍK",
             "KRUMPÁČ",
-            "LUCERNA"
+            "SVÍTILNA"
           ],
           x: 870,
           y: 1730,
@@ -627,12 +627,12 @@ window.GAME_MAP = {
           hint: "Portál, světlo na konci tunelu a vlak v podzemí.",
           words: [
             "TUNEL",
-            "CHODBA",
-            "KOLEJE",
+            "ŠTOLA",
+            "PRAŽCE",
             "PORTÁL",
-            "VLAK",
+            "SOUPRAVA",
             "SVĚTLO",
-            "STĚNA",
+            "OBLOŽENÍ",
             "PRŮDUCH"
           ],
           x: 1110,
@@ -652,7 +652,7 @@ window.GAME_MAP = {
             "KRYPTA",
             "KOSTRA",
             "TRUHLA",
-            "CHODBA",
+            "KOMORA",
             "ZÁMEK",
             "DVEŘE",
             "TAJEMSTVÍ",
@@ -754,7 +754,7 @@ window.GAME_MAP = {
             "TURBÍNA",
             "KABEL",
             "NAPĚTÍ",
-            "PROUD",
+            "VÝKON",
             "PANEL",
             "VĚTRNÍK",
             "ROZVODNA"
