@@ -57,7 +57,7 @@ window.GAME_MAP = {
           description: "Zvedni hlavu do korun stromů a pozoruj malé i velké letce.",
           hint: "Zpěv z větví, bzukot u květů a křídla nad mýtinou.",
           x: 420, y: 640, labelSide: "above",
-          words: ["SÝKORA", "SOJKA", "KOS", "STRÁKA", "VLAŠTOVKA", "ČMELÁK", "MOTÝL", "MRAVENEC"]
+          words: ["SÝKORA", "SOJKA", "KOS", "STRAKA", "VLAŠTOVKA", "ČMELÁK", "MOTÝL", "MRAVENEC"]
         }
       ]
     },
@@ -585,7 +585,7 @@ window.GAME_MAP = {
             "SOUTOK",
             "ZÁVRT",
             "RAFT",
-            "NÁPLAV",
+            "PŘÍTOK",
             "VODA",
             "SIFON"
           ],
