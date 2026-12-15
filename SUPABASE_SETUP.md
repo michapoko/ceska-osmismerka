@@ -7,7 +7,7 @@
 - Organizace je na plánu Free; cena za vytvoření projektu byla potvrzena jako **0 USD/měsíc**. Případné další účtované služby nebo limity je nutné sledovat v dashboardu.
 - Databázové schéma a následné migrace jsou nasazeny: `initial_game_schema`, `restrict_private_schema_access`, `grant_minimal_private_rpc_access`, `tighten_rpc_execute_privileges`, `restore_invoker_rpc_wrappers`, `add_recent_auth_session_check_for_deletion`, `allow_multiple_word_search_levels`, `add_own_level_results_rpc`, `add_animals_sublevel`, `add_town_and_outskirts_levels`.
 - RLS je zapnuté pro všechny tři datové tabulky.
-- Webová konfigurace obsahuje Project URL, veřejný publishable key a Turnstile Sitekey. `accountsEnabled` bylo během testování dočasně `true`, ale po úspěšném testu smazání bylo vráceno na **false**.
+- Webová konfigurace obsahuje Project URL, veřejný publishable key a Turnstile Sitekey. `accountsEnabled: true` je zapnuté pro přihlášení pouze ručně vytvořených testerů; veřejné registrace jsou v Supabase vypnuté.
 
 
 ## Uzavřený testovací režim – účty pouze na pozvání
@@ -20,12 +20,12 @@
 
 ## Co už existuje
 - `index.html`: úvodní menu, host režim a UI pro OTP účet, přihlášení, žebříček a relace z jiných zařízení.
-- `supabase-config.js`: Project URL a publishable key; cloudové účty jsou bezpečně vypnuté.
+- `supabase-config.js`: Project URL a publishable key; cloudové přihlášení je zapnuté pouze pro ručně založené tester účty.
 - `supabase/schema.sql`: aktuální zdrojový snapshot tabulek, RLS, privátních helperů a veřejných RPC wrapperů. Wrappery používají `SECURITY INVOKER`; klientské role mají úzce omezený přístup k helperům ve schématu `private`. Schéma `private` musí zůstat mimo Data API → Exposed schemas.
 - `supabase/functions/delete-account/index.ts`: serverový endpoint pro smazání účtu. Je nasazen v Supabase jako `delete-account`, stav `ACTIVE`, verze 2, `verify_jwt = true`. Používá `@supabase/server`, ověřuje vlastníka účtu a stáří konkrétní Auth session do 10 minut.
 - `privacy.html`: pracovní návrh informace o zpracování údajů; před zveřejněním musí být doplněn a právně zkontrolován.
 
-## Zbývající kroky před aktivací účtů
+## Zbývající kroky před veřejným spuštěním
 1. Ověřit e-mailové OTP end-to-end. Pro nové/nepotvrzené adresy Supabase používá šablonu **Confirm signup**, pro již potvrzené adresy **Magic link**. V obou šablonách musí být použito `{{ .Token }}` a nesmí v nich zůstat odkaz `{{ .ConfirmationURL }}`. Aplikace výslovně předává `emailRedirectTo = https://michapoko.github.io/ceska-osmismerka/`. Supabase účet `michapoko@gmail.com` je už potvrzený, ale při prvním pokusu se nestihl vytvořit hráčský profil; nová verze umí profil dokončit po přihlášení.
 2. V Supabase **Data API → Exposed schemas** ověřit, že schéma `private` není vystavené. Klientské role mají úzce omezený databázový přístup k helperům ve schématu `private` kvůli volání `SECURITY INVOKER` wrapperů; přímé REST vystavení interních helperů není zamýšlené.
 3. Identita správce Michal Pokorský, kontaktní e-mail a datum revize 14. 12. 2026 jsou doplněny do `privacy.html`. Byla stanovena navržená retenční doba 3 měsíců od poslední aktivity cloudového účtu. Automatický výmaz po této době ale zatím není implementován ani naplánován; před aktivací účtů je nutné jej dokončit a otestovat. Právní text zůstává pracovním návrhem.
@@ -33,7 +33,7 @@
 5. Na novém testovacím účtu ještě otestovat dokončení celé úrovně, zápis výsledku do `level_results`, dobrovolné zapnutí a vypnutí žebříčku a promítnutí změn do veřejného žebříčku.
 6. Před veřejným žebříčkem rozhodnout, zda je přijatelné základní ověřování skóre. Současná serverová funkce přijímá počet chyb od klienta; pro soutěžní žebříček je potřeba ověřovat dokončení hry/serverové řešení, jinak lze skóre podvrhnout.
 7. Zvážit lokální zabalení knihovny Supabase JS místo načítání z externího CDN `esm.sh`, aby se při otevření účtových funkcí omezilo předání technických údajů dalšímu poskytovateli.
-8. Po dokončení těchto bodů zapnout `accountsEnabled: true`, nasadit cache a provést finální smoke test registrace, přihlášení, synchronizace, žebříčku a výmazu.
+8. Před případným veřejným spuštěním znovu posoudit právní a provozní připravenost, ochranu proti podvržení skóre a kompletní testy; režim ručně pozvaných testerů ponechat s `accountsEnabled: true` a serverovým `Allow new users to sign up = OFF`.
 
 ## Bezpečnostní a provozní poznámky
 - Klientská integrace Cloudflare Turnstile je připravená: aplikace načte widget podle veřejného Sitekey a předá token do `signInWithOtp({ options: { captchaToken } })`. Majitel potvrdil zapnutí serverové CAPTCHA ochrany v Supabase a vložení Turnstile Secret key; samotnou tajnou hodnotu nelze nezávisle přečíst.
@@ -44,7 +44,7 @@
 - Skóre z klienta je zatím základně validováno, nikoli odolné proti sofistikovanému podvádění. Pro soutěžní veřejnou verzi bude vhodné serverové ověřování puzzle seedů a řešení.
 - Tlačítko pro smazání účtu volá nasazenou funkci `delete-account` v2. Funkce ověřuje konkrétní JWT session proti `auth.sessions` a požaduje její vznik v posledních 10 minutách; potom odvolá obnovovací relace a odstraní uživatele. FK k profilu, relacím a výsledkům mají `ON DELETE CASCADE`. Dne 14. 12. 2026 proběhl úspěšný end-to-end výmaz účtu: následná kontrola vrátila nulu pro `auth.users`, `auth.identities`, `auth.sessions`, `profiles`, `game_sessions` i `level_results`.
 - Retenční pravidlo pro cloudové účty: automatické smazání po 3 měsících bez přihlášení nebo skutečného použití cloudových funkcí (uložení/načtení hry, odeslání výsledku, změna nastavení). Automatický plánovač zatím není aktivní; při kontrole databáze dne 14. 12. 2026 nebylo nainstalováno rozšíření `pg_cron` a nebyla nalezena žádná cron úloha. Před zapnutím účtů je nutné doplnit a otestovat bezpečný automatický výmaz Auth uživatele a navázaných dat.
-- Aktuální Supabase linter nehlásí warning ani critical bezpečnostní problém. Zůstávají dva informační nálezy: `RLS Enabled No Policy` u `level_results` (záměrně bez přímého klientského přístupu; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx` v dosud prázdné databázi.
+- Při poslední kontrole Supabase linter hlásí jeden warning: vypnutou ochranu proti uniklým/kompromitovaným heslům (`Leaked Password Protection Disabled`); nejde o problém související s přidáním úrovní. Zůstávají také informační nálezy: `RLS Enabled No Policy` u `level_results` (záměrně bez přímého klientského přístupu; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx` v dosud prázdné databázi.
 - Právní text je návrh, nikoli právní stanovisko.
 
 ## Region a dodavatelé
@@ -72,10 +72,10 @@
 - Supabase linter nehlásí warning ani critical bezpečnostní nález. Zůstávají dva informační nálezy: `level_results` bez přímé RLS politiky (záměrně; operace probíhají přes RPC) a nepoužitý index `game_sessions_user_updated_idx`.
 
 ## Stav po testu
-`supabase-config.js` má po úspěšném testu smazání účtu `accountsEnabled: false`. Cloudové registrace a přihlášení jsou dočasně vypnuté. Hostovské hraní zůstává dostupné. GitHub Pages deployment #91 je úspěšný a používá cache `v20`. Účty znovu nezapínej, dokud nebude dokončena právní a provozní příprava veřejného spuštění.
+`supabase-config.js` má `accountsEnabled: true` pro režim ručně pozvaných testerů. Veřejná registrace zůstává v Supabase Auth vypnutá a klient posílá OTP požadavek s `shouldCreateUser: false`. Hostovské hraní zůstává dostupné. Service Worker používá cache `ceska-osmismerka-v34`.
 
-## Ostré spuštění
-Cloudové účty ponech vypnuté, dokud nebudou dokončeny end-to-end testy, ověření vystavených schémat, doplnění identifikace správce, retenčních lhůt a právní kontrola informace o soukromí.
+## Veřejné spuštění
+Současný režim je určen pouze pro ručně vytvořené testery. Veřejné registrace ponech vypnuté. Před otevřením aplikace veřejnosti dokonči end-to-end testy, ověř vystavená schémata, retenční lhůty, identifikaci správce a právní kontrolu informace o soukromí.
 
 
 ## Mapa hry – tři oblasti a 24 úrovní
