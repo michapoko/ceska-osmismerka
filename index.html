@@ -260,12 +260,12 @@ function pointCell(x,y){const r=gridEl.getBoundingClientRect();return{c:Math.max
 function submit(start,end){const dr=end.r-start.r,dc=end.c-start.c;if(!dr&&!dc)return;const n=Math.max(Math.abs(dr),Math.abs(dc));if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))){mistakes++;render();save();return}const cells=cellsFor({start,end}),candidate=cells.map(p=>board[p.r][p.c]).join(""),reverse=Array.from(candidate).reverse().join(""),match=WORDS.find(w=>w===candidate||w===reverse);if(match){if(found.has(match))return;found.add(match);lines.push({start,end});render();save();if(found.size===WORDS.length)finish()}else{mistakes++;render();save()}}
 function finish(){
  const n=mistakes<=2?3:mistakes<=5?2:1;
- recordLevelResult(currentLevelId,n);
+ if(!customMode)recordLevelResult(currentLevelId,n);
  document.getElementById("stars").textContent="★".repeat(n)+"☆".repeat(3-n);
  document.getElementById("resultText").textContent="Chybné tahy: "+mistakes+". Získáváš "+n+" "+(n===1?"hvězdičku":"hvězdičky")+".";
- document.getElementById("nextLevelButton").classList.toggle("hidden",LEVELS.findIndex(level=>level.id===currentLevelId)>=LEVELS.length-1);
+ document.getElementById("nextLevelButton").classList.toggle("hidden",customMode||LEVELS.findIndex(level=>level.id===currentLevelId)>=LEVELS.length-1);
  document.getElementById("overlay").classList.add("show");
- if(currentUser)submitLevelResult(n,mistakes);
+ if(currentUser&&!customMode)submitLevelResult(n,mistakes);
 }
 gridEl.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;e.preventDefault();pointerId=e.pointerId;gridEl.setPointerCapture(pointerId);pointerStart=pointCell(e.clientX,e.clientY);drawLines({start:pointerStart,end:pointerStart})});
 gridEl.addEventListener("pointermove",e=>{if(pointerId!==e.pointerId||!pointerStart)return;e.preventDefault();drawLines({start:pointerStart,end:pointCell(e.clientX,e.clientY)})});
@@ -288,6 +288,7 @@ function getDeviceSessionId(levelId=currentLevelId,userId=currentUser?.id){
 }
 function stateSnapshot(){return{board,found:[...found],mistakes,lines,levelId:currentLevelId,updatedAt:new Date().toISOString()}}
 function save(){
+ if(customMode)return;
  try{
   const levelId=currentLevelId,state=stateSnapshot();
   localStorage.setItem(localStateKey(levelId),JSON.stringify(state));
@@ -406,6 +407,42 @@ document.getElementById("nextLevelButton").addEventListener("click",()=>{
  if(index>=0&&index<LEVELS.length-1)startLevel(LEVELS[index+1].id);
 });
 
+const GRID_LIMITS={8:4,10:8,12:10,14:12,16:14};
+function detectDeviceProfile(){
+ const width=window.innerWidth||document.documentElement.clientWidth||360,height=window.innerHeight||document.documentElement.clientHeight||640;
+ const touch=Boolean((navigator.maxTouchPoints||0)>0||window.matchMedia?.("(pointer: coarse)").matches),mouse=Boolean(window.matchMedia?.("(hover: hover) and (pointer: fine)").matches);
+ const category=width<600?"telefon":width<1024?"tablet":"počítač";let recommended=width<600?8:width<900?10:width<1200?12:14;if(height<460)recommended=Math.min(recommended,10);
+ return{width,height,touch,mouse,category,recommended};
+}
+function updateCustomWordOptions(preferred=null){
+ const size=Number(document.getElementById("customGridSize").value),max=GRID_LIMITS[size]||4,select=document.getElementById("customWordCount"),previous=Number(preferred||select.value)||Math.min(8,max);select.innerHTML="";
+ for(let n=4;n<=max;n++){const option=document.createElement("option");option.value=String(n);option.textContent=n+" slov";select.append(option)}
+ select.value=String(Math.max(4,Math.min(max,previous)));
+ document.getElementById("customLimitHint").textContent="Pro mřížku "+size+" × "+size+" můžeš zvolit 4 až "+max+" slov. Všechna slova se musí podařit umístit; jinak se hra nespustí.";
+}
+function openCustomDialog(){
+ const p=detectDeviceProfile();document.getElementById("customGridSize").value=String(p.recommended);updateCustomWordOptions();
+ const controls=[p.touch?"dotykové ovládání":null,p.mouse?"myš / trackpad":null].filter(Boolean).join(" a ")||"standardní ovládání";
+ document.getElementById("customRecommendation").textContent="Rozpoznané prostředí: "+p.category+", obrazovka "+p.width+" × "+p.height+" px, "+controls+". Doporučuji mřížku "+p.recommended+" × "+p.recommended+". Nastavení můžeš změnit.";
+ document.getElementById("customMessage").textContent="";document.getElementById("customDialog").classList.remove("hidden");
+}
+function startCustomChallenge(){
+ const size=Number(document.getElementById("customGridSize").value),count=Number(document.getElementById("customWordCount").value),max=GRID_LIMITS[size]||0;
+ const pool=[...new Set(LEVELS.flatMap(level=>level.words))].filter(word=>Array.from(word).length<=size);
+ if(!GRID_LIMITS[size]||count<4||count>max){document.getElementById("customMessage").textContent="Zvol prosím platnou kombinaci velikosti a počtu slov.";return}
+ if(pool.length<count){document.getElementById("customMessage").textContent="Pro toto nastavení není ve slovníku dost vhodných slov.";return}
+ customMode=true;SIZE=size;WORDS=[...pool].sort(()=>Math.random()-.5).slice(0,count);currentLevelId="custom";currentSessionId=null;board=[];found=new Set();mistakes=0;lines=[];
+ document.getElementById("chapterMeta").textContent="VLASTNÍ VÝZVA";document.getElementById("levelMeta").textContent=count+" SLOV · "+size+" × "+size;
+ const button=document.getElementById("startCustomGame");button.disabled=true;document.getElementById("customMessage").textContent="Sestavuji mřížku…";
+ try{generate();document.getElementById("customDialog").classList.add("hidden");document.getElementById("overlay").classList.remove("show");showGame()}
+ catch(error){board=[];document.getElementById("customMessage").textContent=error.message||"Osmisměrku se nepodařilo sestavit. Zkus menší počet slov nebo větší mřížku."}
+ finally{button.disabled=false}
+}
+document.getElementById("customGridSize").addEventListener("change",()=>updateCustomWordOptions());
+document.getElementById("openCustomGuest").addEventListener("click",()=>{currentUser=null;currentProfile=null;currentSessionId=null;openCustomDialog()});
+document.getElementById("openCustomSignedIn").addEventListener("click",openCustomDialog);
+document.getElementById("closeCustomDialog").addEventListener("click",()=>document.getElementById("customDialog").classList.add("hidden"));
+document.getElementById("startCustomGame").addEventListener("click",startCustomChallenge);
 function renderHome(){const inUser=!!currentUser;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);if(inUser){document.getElementById("homeNickname").textContent=currentProfile?.nickname||"Hráč";document.getElementById("cloudNotice").textContent="Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje bez účtu. Cloudové účty se aktivují po doplnění konfigurace serveru."}}
 function openAccount(){authMode="login";document.getElementById("emailInput").value="";document.getElementById("emailInput").disabled=false;document.getElementById("nicknameInput").value="";document.getElementById("otpInput").value="";document.getElementById("ageCheck").checked=false;document.getElementById("leaderboardCheck").checked=false;document.getElementById("verifyCode").textContent="OVĚŘIT A POKRAČOVAT";document.getElementById("accountTitle").textContent="PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent="Zadej e-mail účtu, který ti připravil správce. Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.add("hidden");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování je momentálně vypnuté. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden");requestAnimationFrame(()=>initTurnstileWidget())}
 document.getElementById("openLogin").addEventListener("click",openAccount);
