@@ -736,7 +736,7 @@ window.GAME_MAP = {
             "SKLAD",
             "DĚLNÍK"
           ],
-          x: 630,
+          x: 470,
           y: 2035,
           labelSide: "below"
         },
@@ -759,7 +759,7 @@ window.GAME_MAP = {
             "VĚTRNÍK",
             "ROZVODNA"
           ],
-          x: 870,
+          x: 710,
           y: 2010,
           labelSide: "above"
         },
@@ -805,9 +805,9 @@ window.GAME_MAP = {
             "ATOM",
             "OBJEV"
           ],
-          x: 1350,
-          y: 2010,
-          labelSide: "above"
+          x: 1445,
+          y: 2165,
+          labelSide: "below"
         }
       ]
     }
