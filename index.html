@@ -490,7 +490,7 @@ document.getElementById("sendCode").addEventListener("click",async()=>{
  const captchaToken=turnstileToken;
  const btn=document.getElementById("sendCode");btn.disabled=true;document.getElementById("accountMessage").textContent="Odesílám žádost…";
  try{const sb=await getSupabase();pendingEmail=email;pendingNickname="";pendingLeaderboard=false;
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:"https://michapoko.github.io/ceska-osmismerka/",...(captchaToken?{captchaToken}:{})}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:"https://spokojenehry.github.io/ceska-osmismerka/",...(captchaToken?{captchaToken}:{})}});
   if(error)throw error;
   resetTurnstile();
   document.getElementById("requestCodeStep").classList.add("hidden");document.getElementById("verifyCodeStep").classList.remove("hidden");document.getElementById("sendCode").classList.add("hidden");document.getElementById("verifyCode").classList.remove("hidden");document.getElementById("accountMessage").textContent="Kód jsme poslali na "+email+". Zkontroluj také složku Spam."
