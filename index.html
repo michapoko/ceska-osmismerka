@@ -446,7 +446,7 @@ document.getElementById("openCustomGuest").addEventListener("click",()=>{current
 document.getElementById("openCustomSignedIn").addEventListener("click",openCustomDialog);
 document.getElementById("closeCustomDialog").addEventListener("click",()=>document.getElementById("customDialog").classList.add("hidden"));
 document.getElementById("startCustomGame").addEventListener("click",startCustomChallenge);
-function renderHome(){const inUser=!!currentUser,isGuest=!!currentUser?.is_anonymous;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);["showSessions","showLeaderboard","showAccountSettings"].forEach(id=>document.getElementById(id)?.classList.toggle("hidden",isGuest));if(inUser){document.getElementById("homeNickname").textContent=isGuest?"HOST":(currentProfile?.nickname||"Hráč");document.getElementById("cloudNotice").textContent=isGuest?"Hostovský postup se průběžně ukládá do cloudu a je svázaný s anonymním účtem tohoto prohlížeče.":"Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje pouze lokálně; pro cloudové ukládání je nutné připojení."}}
+function renderHome(){const inUser=!!currentUser,isGuest=!!currentUser?.is_anonymous;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);["showSessions","showLeaderboard","showAccountSettings"].forEach(id=>document.getElementById(id)?.classList.toggle("hidden",isGuest));if(inUser){document.getElementById("homeNickname").textContent=isGuest?"HOST":(currentProfile?.nickname||"Hráč");document.querySelector(".cloud-pill").textContent=isGuest?"ANONYMNÍ HOST":"CLOUDOVÝ ÚČET";document.getElementById("cloudNotice").textContent=isGuest?"Hostovský postup se průběžně ukládá do cloudu a je svázaný s anonymním účtem tohoto prohlížeče.":"Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje pouze lokálně; pro cloudové ukládání je nutné připojení."}}
 function openAccount(){authMode="login";document.getElementById("emailInput").value="";document.getElementById("emailInput").disabled=false;document.getElementById("nicknameInput").value="";document.getElementById("otpInput").value="";document.getElementById("ageCheck").checked=false;document.getElementById("leaderboardCheck").checked=false;document.getElementById("verifyCode").textContent="OVĚŘIT A POKRAČOVAT";document.getElementById("accountTitle").textContent="PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent="Zadej e-mail účtu, který ti připravil správce. Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.add("hidden");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování je momentálně vypnuté. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden");requestAnimationFrame(()=>initTurnstileWidget())}
 document.getElementById("openLogin").addEventListener("click",openAccount);
 document.getElementById("cancelAccount").addEventListener("click",()=>{document.getElementById("accountDialog").classList.add("hidden");resetTurnstile()});
@@ -561,6 +561,14 @@ function foundCount(state){
 async function hydrateAnonymousUser(user){
  const sb=supabaseClient||await getSupabase();
  currentUser=user;currentProfile=null;
+ // Migrate progress from the former local-only guest mode into this anonymous account.
+ const guestPrefix="ceska-game-state-guest-";
+ const guestKeys=[];
+ for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(guestPrefix))guestKeys.push(key)}
+ guestKeys.forEach(key=>{
+  const target="ceska-game-state-user-"+user.id+"-"+key.slice(guestPrefix.length);
+  if(!localStorage.getItem(target)){const value=localStorage.getItem(key);if(value)localStorage.setItem(target,value)}
+ });
  setLevelDefinition(readLastLevel(user.id));
  const deviceKey=deviceSessionStorageKey(currentLevelId,user.id);
  let deviceSessionId=localStorage.getItem(deviceKey);
