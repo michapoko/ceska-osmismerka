@@ -400,7 +400,7 @@ function showHome(){
  document.getElementById("levelDialog").classList.add("hidden");
  renderHome();
 }
-document.getElementById("guestPlay").addEventListener("click",()=>{currentUser=null;currentProfile=null;currentSessionId=null;openLevelPicker()});
+document.getElementById("guestPlay").addEventListener("click",startGuestPlay);
 document.getElementById("backHome").addEventListener("click",showHome);
 document.getElementById("continueGame").addEventListener("click",()=>{setLevelDefinition(readLastLevel(currentUser?.id||null));currentSessionId=currentUser?getDeviceSessionId(currentLevelId):null;if(!loadLocal())generate();showGame()});
 document.getElementById("selectLevelButton").addEventListener("click",openLevelPicker);
@@ -446,7 +446,7 @@ document.getElementById("openCustomGuest").addEventListener("click",()=>{current
 document.getElementById("openCustomSignedIn").addEventListener("click",openCustomDialog);
 document.getElementById("closeCustomDialog").addEventListener("click",()=>document.getElementById("customDialog").classList.add("hidden"));
 document.getElementById("startCustomGame").addEventListener("click",startCustomChallenge);
-function renderHome(){const inUser=!!currentUser;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);if(inUser){document.getElementById("homeNickname").textContent=currentProfile?.nickname||"Hráč";document.getElementById("cloudNotice").textContent="Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje bez účtu. Cloudové účty se aktivují po doplnění konfigurace serveru."}}
+function renderHome(){const inUser=!!currentUser,isGuest=!!currentUser?.is_anonymous;document.getElementById("signedOutMenu").classList.toggle("hidden",inUser);document.getElementById("signedInMenu").classList.toggle("hidden",!inUser);["showSessions","showLeaderboard","showAccountSettings"].forEach(id=>document.getElementById(id)?.classList.toggle("hidden",isGuest));if(inUser){document.getElementById("homeNickname").textContent=isGuest?"HOST":(currentProfile?.nickname||"Hráč");document.getElementById("cloudNotice").textContent=isGuest?"Hostovský postup se průběžně ukládá do cloudu a je svázaný s anonymním účtem tohoto prohlížeče.":"Postup se ukládá na tomto zařízení a po připojení také do cloudu."}else{document.getElementById("cloudNotice").textContent="Hostovské hraní funguje pouze lokálně; pro cloudové ukládání je nutné připojení."}}
 function openAccount(){authMode="login";document.getElementById("emailInput").value="";document.getElementById("emailInput").disabled=false;document.getElementById("nicknameInput").value="";document.getElementById("otpInput").value="";document.getElementById("ageCheck").checked=false;document.getElementById("leaderboardCheck").checked=false;document.getElementById("verifyCode").textContent="OVĚŘIT A POKRAČOVAT";document.getElementById("accountTitle").textContent="PŘIHLÁSIT SE";document.getElementById("accountSubtitle").textContent="Zadej e-mail účtu, který ti připravil správce. Pošleme ti jednorázový přihlašovací kód.";document.getElementById("registerFields").classList.add("hidden");document.getElementById("requestCodeStep").classList.remove("hidden");document.getElementById("verifyCodeStep").classList.add("hidden");document.getElementById("sendCode").classList.remove("hidden");document.getElementById("verifyCode").classList.add("hidden");document.getElementById("accountMessage").textContent=cloudConfigured()?"":"Cloudové přihlašování je momentálně vypnuté. Zatím můžeš hrát jako host.";document.getElementById("accountDialog").classList.remove("hidden");requestAnimationFrame(()=>initTurnstileWidget())}
 document.getElementById("openLogin").addEventListener("click",openAccount);
 document.getElementById("cancelAccount").addEventListener("click",()=>{document.getElementById("accountDialog").classList.add("hidden");resetTurnstile()});
@@ -558,7 +558,82 @@ function applyGameState(state,fallbackLevelId){
 function foundCount(state){
  return Array.isArray(state?.found)?state.found.length:0;
 }
+async function hydrateAnonymousUser(user){
+ const sb=supabaseClient||await getSupabase();
+ currentUser=user;currentProfile=null;
+ setLevelDefinition(readLastLevel(user.id));
+ const deviceKey=deviceSessionStorageKey(currentLevelId,user.id);
+ let deviceSessionId=localStorage.getItem(deviceKey);
+ if(!deviceSessionId){deviceSessionId=crypto.randomUUID();localStorage.setItem(deviceKey,deviceSessionId)}
+ currentSessionId=deviceSessionId;
+ let localState=null;
+ try{
+  const raw=localStorage.getItem(localStateKey());
+  if(raw){const parsed=JSON.parse(raw);if(isValidGameState(parsed))localState=parsed}
+ }catch(e){console.warn("Anonymous local state unreadable",e.message)}
+ const {data:remoteRows,error:remoteError}=await sb.from("game_sessions")
+  .select("id,level_id,state,updated_at")
+  .order("updated_at",{ascending:false})
+  .limit(20);
+ if(remoteError)console.warn("Anonymous cloud restore failed",remoteError.message);
+ const levelForComparison=localState?.levelId||currentLevelId||"forest-01";
+ const candidates=(remoteRows||[]).filter(row=>row.level_id===levelForComparison&&isValidGameState(row.state));
+ candidates.sort((a,b)=>{
+  const progress=foundCount(b.state)-foundCount(a.state);
+  if(progress!==0)return progress;
+  const mistakesDiff=(Number(a.state.mistakes)||0)-(Number(b.state.mistakes)||0);
+  if(mistakesDiff!==0)return mistakesDiff;
+  return new Date(b.updated_at).getTime()-new Date(a.updated_at).getTime();
+ });
+ const bestRemote=candidates[0]||null;
+ const localProgress=foundCount(localState),remoteProgress=foundCount(bestRemote?.state);
+ if(bestRemote&&(!localState||remoteProgress>localProgress)){
+  applyGameState(bestRemote.state,bestRemote.level_id);
+  if(bestRemote.id!==deviceSessionId){
+   currentSessionId=crypto.randomUUID();
+   localStorage.setItem(deviceKey,currentSessionId);
+  }
+  save();
+ }else if(localState){
+  applyGameState(localState,localState.levelId);
+ }else{
+  currentSessionId=deviceSessionId;
+ }
+ renderHome();
+ document.getElementById("cloudNotice").textContent="Hostovský postup se průběžně ukládá do cloudu a je svázaný s anonymním účtem tohoto prohlížeče.";
+}
+async function startGuestPlay(){
+ try{
+  const sb=await getSupabase();
+  let {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session?.user){
+   const {data,error}=await sb.auth.signInAnonymously();
+   if(error)throw error;
+   session=data.session;
+  }
+  if(!session?.user)throw new Error("Supabase nevytvořil anonymní relaci.");
+  currentUser=session.user;currentProfile=null;
+  // Preserve any progress created by the previous local-only guest mode.
+  const prefix="ceska-game-state-guest-";
+  const keys=[];
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(prefix))keys.push(key)}
+  keys.forEach(key=>{
+   const target="ceska-game-state-user-"+session.user.id+"-"+key.slice(prefix.length);
+   if(!localStorage.getItem(target)){const value=localStorage.getItem(key);if(value)localStorage.setItem(target,value)}
+  });
+  await hydrateAnonymousUser(session.user);
+  openLevelPicker();
+ }catch(e){
+  console.warn("Anonymous sign-in failed",e.message);
+  currentUser=null;currentProfile=null;currentSessionId=null;
+  renderHome();
+  document.getElementById("cloudNotice").textContent="Cloudové přihlášení hosta se nepodařilo: "+(e.message||"neznámá chyba")+". Postup se zatím ukládá pouze v tomto prohlížeči.";
+  openLevelPicker();
+ }
+}
 async function hydrateSignedInUser(user){
+ if(user?.is_anonymous)return hydrateAnonymousUser(user);
  const sb=supabaseClient||await getSupabase();
  currentUser=user;
  setLevelDefinition(readLastLevel(user.id));
