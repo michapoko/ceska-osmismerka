@@ -604,6 +604,8 @@ async function hydrateAnonymousUser(user){
   save();
  }else if(localState){
   applyGameState(localState,localState.levelId);
+  // Upload migrated local-only guest progress to the anonymous cloud session.
+  save();
  }else{
   currentSessionId=deviceSessionId;
  }
