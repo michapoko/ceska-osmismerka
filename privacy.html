@@ -29,7 +29,7 @@ Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">mic
 
 <h2>2. Jaké údaje zpracováváme</h2>
 <ul>
-<li><strong>Hraní bez účtu:</strong> rozehraný stav, postup a nastavení hry se ukládají do místního úložiště prohlížeče na zařízení. Tento postup se bez přihlášení nesynchronizuje do cloudové databáze.</li>
+<li><strong>Hraní jako host:</strong> při spuštění hostovské hry vytváříme anonymní účet v Supabase bez e-mailu a hráčského profilu. K tomuto internímu UUID ukládáme rozehraný stav, nalezená slova, počet chybných tahů, identifikátor relace a čas poslední změny. Hráč není veřejně identifikován přezdívkou a hostovský postup se nezobrazuje ve veřejném žebříčku. Pro obnovení relace se přihlašovací token ukládá v místním úložišti prohlížeče.</li>
 <li><strong>Hráčský účet a přihlášení:</strong> e-mailovou adresu, interní identifikátor účtu (UUID), hráčskou přezdívku a čas vytvoření či poslední změny profilu. Přihlašování probíhá jednorázovým kódem zaslaným na e-mail; aplikace nepoužívá vlastní heslo hráče.</li>
 <li><strong>Potvrzení věku:</strong> časový záznam, kdy hráč při vytvoření profilu potvrdil, že dosáhl alespoň 15 let. Datum narození ani kopii dokladu o věku nezjišťujeme.</li>
 <li><strong>Herní postup a výsledky:</strong> identifikátor úrovně, uložený stav rozehrané hry (včetně nalezených slov a počtu chybných tahů), čas poslední aktualizace relace a u dokončených úrovní počet chyb, získané hvězdičky a čas dokončení či zlepšení výsledku.</li>
@@ -60,7 +60,7 @@ Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">mic
 <ul>
 <li><strong>Účet, profil a cloudový herní postup:</strong> uchováváme po dobu existence účtu. Účty nemažeme automaticky kvůli neaktivitě; k výmazu dochází na žádost hráče nebo v případech, kdy nám výmaz ukládá právní předpis.</li>
 <li><strong>Veřejný žebříček:</strong> přezdívka a skóre se zveřejňují jen po dobu platného souhlasu. Po jeho odvolání přestanou být ve veřejném žebříčku zobrazovány; soukromé výsledky zůstávají uloženy po dobu existence účtu.</li>
-<li><strong>Hraní bez účtu:</strong> místní herní data zůstávají v úložišti prohlížeče na zařízení, dokud je hráč nevymaže nebo neodstraní data webu v nastavení prohlížeče.</li>
+<li><strong>Hraní jako host:</strong> cloudový postup a anonymní účet uchováváme po dobu existence anonymního účtu; místní kopie zůstává v úložišti prohlížeče do jejího vymazání nebo odstranění dat webu. O výmaz anonymního účtu a souvisejících cloudových dat lze požádat správce na kontaktní e-mailové adrese.</li>
 <li><strong>Provozní logy a zálohy dodavatelů:</strong> přesné retenční lhůty jednotlivých poskytovatelů nejsou v projektové dokumentaci sjednoceně ověřeny. Po výmazu účtu proto mohou některé technické záznamy nebo záložní kopie po omezenou dobu zůstat u příslušného poskytovatele podle jeho pravidel a mazacích cyklů.</li>
 </ul>
 <p>Hráč může účet smazat v nastavení účtu přímo v aplikaci. Smazání vyžaduje čerstvé přihlášení; následně se odvolají obnovovací přihlašovací relace a smaže se autentizační účet. Navázané profily, uložené herní relace a výsledky se odstraňují kaskádově z aktivní databáze. Tento postup byl v projektu end-to-end otestován. Výmaz z aktivních systémů nemusí znamenat okamžité odstranění všech technických kopií u dodavatelů.</p>
@@ -74,7 +74,7 @@ Kontakt pro dotazy a uplatnění práv: <a href="mailto:michapoko@gmail.com">mic
 <p>Žádosti a dotazy posílejte na <a href="mailto:michapoko@gmail.com">michapoko@gmail.com</a>. O žádosti odpovíme bez zbytečného odkladu, zpravidla nejpozději do jednoho měsíce. Máte také právo podat stížnost u <a href="https://uoou.gov.cz/">Úřadu pro ochranu osobních údajů</a>.</p>
 
 <h2>8. Věk a přístup k účtu</h2>
-<p>Cloudový hráčský účet je určen osobám, které při vytvoření profilu samy potvrdí, že dosáhly alespoň 15 let. Jde o vlastní prohlášení hráče, nikoli o nezávislé ověření věku. Hraní jako host je dostupné bez vytvoření cloudového účtu. V současné konfiguraci jsou veřejné registrace vypnuté a přístup ke cloudovému účtu je umožněn pouze uživatelům, jejichž účty správce předem ručně vytvořil.</p>
+<p>Cloudový hráčský účet je určen osobám, které při vytvoření profilu samy potvrdí, že dosáhly alespoň 15 let. Jde o vlastní prohlášení hráče, nikoli o nezávislé ověření věku. Hraní jako host nevyžaduje e-mail ani hráčský profil, ale při spuštění hry se vytvoří anonymní cloudový účet, aby bylo možné ukládat a obnovovat postup. V současné konfiguraci jsou veřejné registrace vypnuté a přístup ke cloudovému účtu je umožněn pouze uživatelům, jejichž účty správce předem ručně vytvořil.</p>
 
 <h2>9. Změny těchto informací</h2>
 <p>Tyto informace můžeme aktualizovat zejména při změně funkcí hry, používaných dodavatelů nebo právních požadavků. Aktuální znění je vždy zveřejněno na této stránce.</p>
