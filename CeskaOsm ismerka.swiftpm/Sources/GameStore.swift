@@ -1,0 +1,122 @@
+import Foundation
+import SwiftUI
+
+@MainActor
+final class GameStore: ObservableObject {
+    @Published private(set) var catalog: GameCatalog?
+    @Published var currentState: GameState?
+    @Published var previewLine: FoundLine?
+    @Published var completionStars: Int?
+    @Published var errorMessage: String?
+
+    private var selectedLevel: GameLevel?
+
+    init() {
+        if let url = Bundle.module.url(forResource: "levels", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let decoded = try? JSONDecoder().decode(GameCatalog.self, from: data) {
+            catalog = decoded
+        } else {
+            errorMessage = "Nepodařilo se načíst katalog úrovní."
+        }
+    }
+
+    func start(_ level: GameLevel) {
+        selectedLevel = level
+        completionStars = nil
+        previewLine = nil
+
+        if let data = UserDefaults.standard.data(forKey: localKey(level.id)),
+           let saved = try? JSONDecoder().decode(GameState.self, from: data),
+           saved.board.count == GameEngine.size {
+            currentState = saved
+        } else {
+            do {
+                currentState = try GameEngine.generate(level: level)
+                saveLocally()
+            } catch {
+                errorMessage = error.localizedDescription
+                return
+            }
+        }
+
+        Task {
+            guard let cloud = await SupabaseService.shared.loadLatestGameSession(levelID: level.id) else {
+                return
+            }
+            guard let local = currentState else {
+                currentState = cloud
+                saveLocally()
+                return
+            }
+            if Self.date(cloud.updatedAt) > Self.date(local.updatedAt) {
+                currentState = cloud
+                saveLocally()
+            }
+        }
+    }
+
+    func restart() {
+        guard let selectedLevel else { return }
+        do {
+            currentState = try GameEngine.generate(level: selectedLevel)
+            completionStars = nil
+            previewLine = nil
+            save()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func submit(start: CellPoint, end: CellPoint) {
+        guard var state = currentState, let level = selectedLevel else { return }
+        let result = GameEngine.select(
+            from: start,
+            to: end,
+            in: &state,
+            words: level.words
+        )
+        currentState = state
+        previewLine = nil
+        save()
+
+        if result == .found && state.foundWords.count == level.words.count {
+            let stars = GameEngine.stars(for: state.mistakes)
+            completionStars = stars
+            Task {
+                await SupabaseService.shared.submitLevelResult(
+                    levelID: level.id,
+                    mistakes: state.mistakes
+                )
+            }
+        }
+    }
+
+    func setPreview(start: CellPoint, end: CellPoint) {
+        previewLine = FoundLine(start: start, end: end)
+    }
+
+    private func save() {
+        saveLocally()
+        guard let state = currentState else { return }
+        Task { await SupabaseService.shared.saveGameSession(state) }
+    }
+
+    private func saveLocally() {
+        guard let state = currentState else { return }
+        do {
+            let data = try JSONEncoder().encode(state)
+            UserDefaults.standard.set(data, forKey: localKey(state.levelID))
+        } catch {
+            errorMessage = "Lokální postup se nepodařilo uložit: \(error.localizedDescription)"
+        }
+    }
+
+    private func localKey(_ levelID: String) -> String {
+        "ceska-native-state-\(levelID)"
+    }
+
+    private static func date(_ value: String) -> Date {
+        ISO8601DateFormatter().date(from: value) ?? .distantPast
+    }
+}
