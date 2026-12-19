@@ -13,7 +13,14 @@ final class SupabaseService {
 
     private init() {}
 
-    func currentUserScope() async -> String? {\n        guard let session = try? await client.auth.session else { return nil }\n        return session.user.id.uuidString\n    }\n\n    func signInAsGuest(captchaToken: String) async throws {
+    func currentUserScope() async -> String? {
+        guard let session = try? await client.auth.session else { return nil }
+        return session.user.id.uuidString
+    }
+
+    func signInAsGuest(captchaToken: String) async throws {
+        // Reuse an existing session; do not create a fresh anonymous user on every launch.
+        if (try? await client.auth.session) != nil { return }
         _ = try await client.auth.signInAnonymously(captchaToken: captchaToken)
     }
 
