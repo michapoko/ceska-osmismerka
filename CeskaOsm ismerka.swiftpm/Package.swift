@@ -25,7 +25,7 @@ let package = Package(
             name: "CeskaOsm",
             dependencies: [],
             path: "Sources",
-            resources: [.process("Resources")]
+            
         )
     ]
 )
