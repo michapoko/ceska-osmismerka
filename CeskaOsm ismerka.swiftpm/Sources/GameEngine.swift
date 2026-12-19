@@ -124,6 +124,9 @@ enum GameEngine {
         in state: inout GameState,
         words: [String]
     ) -> SelectionResult {
+        // A tap without a drag is not a wrong guess.
+        guard start != end else { return .invalid }
+
         guard let path = cells(from: start, to: end),
               path.allSatisfy({ (0..<size).contains($0.row) && (0..<size).contains($0.column) })
         else {
