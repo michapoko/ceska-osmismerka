@@ -1,7 +1,7 @@
 import Foundation
 
-/// Supabase REST/Auth client implemented with URLSession so the app can build
-/// in Swift Playgrounds without the Supabase Swift package's unsupported C targets.
+/// Supabase Auth + PostgREST calls over URLSession.
+/// Kept dependency-free for the Swift Playgrounds app target.
 final class SupabaseService {
     static let shared = SupabaseService()
 
@@ -11,6 +11,7 @@ final class SupabaseService {
     private let accessTokenKey = "ceska.supabase.accessToken"
     private let refreshTokenKey = "ceska.supabase.refreshToken"
     private let userIDKey = "ceska.supabase.userID"
+    private let expiresAtKey = "ceska.supabase.expiresAt"
 
     private init() {}
 
@@ -73,7 +74,7 @@ final class SupabaseService {
     func loadLatestGameSession(levelID: String) async -> GameState? {
         guard defaults.string(forKey: accessTokenKey) != nil else { return nil }
         do {
-            var components = URLComponents(url: baseURL.appendingPathComponent("rest/v1/game_sessions"), resolvingAgainstBaseURL: false)!
+            var components = URLComponents(url: URL(string: "/rest/v1/game_sessions", relativeTo: baseURL)!.absoluteURL, resolvingAgainstBaseURL: false)!
             components.queryItems = [
                 URLQueryItem(name: "select", value: "state"),
                 URLQueryItem(name: "level_id", value: "eq.\(levelID)"),
@@ -82,7 +83,8 @@ final class SupabaseService {
             ]
             let data = try await request(url: components.url!, method: "GET", body: nil, authenticated: true)
             let rows = try JSONDecoder().decode([CloudSessionRow].self, from: data)
-            return rows.first?.state
+            guard let state = rows.first?.state, Self.isValid(state) else { return nil }
+            return state
         } catch {
             print("Cloud restore failed: \(error.localizedDescription)")
             return nil
@@ -99,7 +101,7 @@ final class SupabaseService {
         }
     }
 
-    private func deviceSessionID(userID: String, levelID: String) -> UUID? {
+    private func deviceSessionID(userID: String, levelID: String) -> UUID {
         let key = "ceska-device-session-\(userID)-\(levelID)"
         if let stored = defaults.string(forKey: key), let id = UUID(uuidString: stored) {
             return id
@@ -116,54 +118,92 @@ final class SupabaseService {
             defaults.set(refresh, forKey: refreshTokenKey)
         }
         defaults.set(response.user.id, forKey: userIDKey)
+        let expiry = response.expiresAt
+            ?? Int(Date().timeIntervalSince1970) + (response.expiresIn ?? 3600)
+        defaults.set(expiry, forKey: expiresAtKey)
     }
 
     private func clearSession() {
         defaults.removeObject(forKey: accessTokenKey)
         defaults.removeObject(forKey: refreshTokenKey)
         defaults.removeObject(forKey: userIDKey)
+        defaults.removeObject(forKey: expiresAtKey)
+    }
+
+    private func refreshSessionIfNeeded() async throws {
+        let expiry = defaults.integer(forKey: expiresAtKey)
+        guard expiry > 0, expiry <= Int(Date().timeIntervalSince1970) + 60 else { return }
+        guard let refresh = defaults.string(forKey: refreshTokenKey) else {
+            clearSession()
+            throw ServiceError.message("Přihlášení vypršelo. Přihlas se prosím znovu.")
+        }
+        let body: [String: Any] = ["refresh_token": refresh]
+        let data = try await request(
+            path: "/auth/v1/token?grant_type=refresh_token",
+            method: "POST",
+            body: body,
+            authenticated: false
+        )
+        try storeSession(data)
     }
 
     private func request(path: String, method: String, body: [String: Any]?, authenticated: Bool) async throws -> Data {
-        try await request(url: baseURL.appendingPathComponent(String(path.dropFirst())), method: method, body: body, authenticated: authenticated)
+        guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL else {
+            throw ServiceError.message("Neplatná adresa Supabase API.")
+        }
+        return try await request(url: url, method: method, body: body, authenticated: authenticated)
     }
 
     private func request(url: URL, method: String, body: [String: Any]?, authenticated: Bool) async throws -> Data {
-        var request = URLRequest(url: url)
-        request.httpMethod = method
-        request.setValue(apiKey, forHTTPHeaderField: "apikey")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if authenticated {
+            try await refreshSessionIfNeeded()
+        }
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = method
+        urlRequest.setValue(apiKey, forHTTPHeaderField: "apikey")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         if authenticated, let token = defaults.string(forKey: accessTokenKey) {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         } else {
-            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+            urlRequest.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         }
         if let body {
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
         guard let http = response as? HTTPURLResponse else {
             throw ServiceError.message("Server nevrátil platnou HTTP odpověď.")
         }
         guard (200..<300).contains(http.statusCode) else {
-            let detail = (try? JSONDecoder().decode(APIErrorResponse.self, from: data))?.message
+            let apiError = try? JSONDecoder().decode(APIErrorResponse.self, from: data)
+            let detail = apiError?.message ?? apiError?.msg ?? apiError?.errorDescription
                 ?? String(data: data, encoding: .utf8)
                 ?? "Neznámá chyba"
             throw ServiceError.message("Supabase (\(http.statusCode)): \(detail)")
         }
         return data
     }
+
+    private static func isValid(_ state: GameState) -> Bool {
+        state.board.count == GameEngine.size
+            && state.board.allSatisfy { $0.count == GameEngine.size }
+            && state.levelID.isEmpty == false
+    }
 }
 
 private struct AuthSessionResponse: Decodable {
     let accessToken: String
     let refreshToken: String?
+    let expiresIn: Int?
+    let expiresAt: Int?
     let user: AuthUser
 
     enum CodingKeys: String, CodingKey {
         case accessToken = "access_token"
         case refreshToken = "refresh_token"
+        case expiresIn = "expires_in"
+        case expiresAt = "expires_at"
         case user
     }
 }
@@ -174,6 +214,14 @@ private struct AuthUser: Decodable {
 
 private struct APIErrorResponse: Decodable {
     let message: String?
+    let msg: String?
+    let errorDescription: String?
+
+    enum CodingKeys: String, CodingKey {
+        case message
+        case msg
+        case errorDescription = "error_description"
+    }
 }
 
 private struct CloudSessionRow: Decodable {
