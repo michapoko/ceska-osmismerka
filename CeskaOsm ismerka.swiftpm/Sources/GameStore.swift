@@ -35,27 +35,33 @@ final class GameStore: ObservableObject {
                Self.isValid(saved, for: level) {
                 currentState = saved
             } else {
+                currentState = nil
+            }
+
+            // Restore cloud progress before generating a fresh board. A newly
+            // generated board has a newer timestamp and must not mask cloud data.
+            if let cloud = await SupabaseService.shared.loadLatestGameSession(levelID: level.id),
+               selectedLevel?.id == level.id,
+               Self.isValid(cloud, for: level) {
+                if let local = currentState {
+                    if Self.date(cloud.updatedAt) > Self.date(local.updatedAt) {
+                        currentState = cloud
+                    }
+                } else {
+                    currentState = cloud
+                }
+            }
+
+            guard selectedLevel?.id == level.id else { return }
+            if currentState == nil {
                 do {
                     currentState = try GameEngine.generate(level: level)
-                    saveLocally()
                 } catch {
                     errorMessage = error.localizedDescription
                     return
                 }
             }
-
-            guard let cloud = await SupabaseService.shared.loadLatestGameSession(levelID: level.id),
-                  selectedLevel?.id == level.id,
-                  Self.isValid(cloud, for: level) else { return }
-            guard let local = currentState else {
-                currentState = cloud
-                saveLocally()
-                return
-            }
-            if Self.date(cloud.updatedAt) > Self.date(local.updatedAt) {
-                currentState = cloud
-                saveLocally()
-            }
+            saveLocally()
         }
     }
 
