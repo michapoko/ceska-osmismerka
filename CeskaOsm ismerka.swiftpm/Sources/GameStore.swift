@@ -117,7 +117,7 @@ final class GameStore: ObservableObject {
     }
 
     private func localKey(_ levelID: String) -> String {
-        "ceska-native-state-\(levelID)"
+        "ceska-native-state-\(localScope)-\(levelID)"
     }
 
     private static func date(_ value: String) -> Date {
