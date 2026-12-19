@@ -13,12 +13,10 @@ final class GameStore: ObservableObject {
     private var localScope = "local-guest"
 
     init() {
-        if let url = Bundle.main.url(forResource: "levels", withExtension: "json"),
-           let data = try? Data(contentsOf: url),
-           let decoded = try? JSONDecoder().decode(GameCatalog.self, from: data) {
+        if let decoded = GameCatalogData.decode() {
             catalog = decoded
         } else {
-            errorMessage = "Nepodařilo se načíst katalog úrovní."
+            errorMessage = "Nepodařilo se načíst katalog úrovní. Vložená data katalogu nejsou platná."
         }
     }
 
