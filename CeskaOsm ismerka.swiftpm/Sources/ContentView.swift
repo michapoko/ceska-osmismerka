@@ -109,7 +109,10 @@ private struct GameScreen: View {
                                     .font(.system(size: max(12, side / 10 * 0.53), weight: .semibold, design: .rounded))
                                     .minimumScaleFactor(0.6)
                                     .lineLimit(1)
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .frame(
+                                        width: side / CGFloat(GameEngine.size),
+                                        height: side / CGFloat(GameEngine.size)
+                                    )
                                     .background(Color(red: 0.98, green: 0.96, blue: 0.91))
                                     .overlay(Rectangle().stroke(Color(red: 0.78, green: 0.75, blue: 0.68), lineWidth: 0.45))
                             }
@@ -138,7 +141,6 @@ private struct GameScreen: View {
                     }
                     .frame(width: side, height: side)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -155,6 +157,7 @@ private struct GameScreen: View {
                                 dragStart = nil
                             }
                     )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .aspectRatio(1, contentMode: .fit)
                 .padding(.horizontal, 4)
