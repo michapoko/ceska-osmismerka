@@ -32,8 +32,8 @@ struct ContentView: View {
 
                     if let catalog = store.catalog {
                         LazyVGrid(columns: mapColumns, spacing: 10) {
-                            ForEach(Array(catalog.areas.enumerated()), id: \.element.id) { index, area in
-                                MapRegionCard(area: area, index: index)
+                            ForEach(catalog.areas.indices, id: \.self) { index in
+                                MapRegionCard(area: catalog.areas[index], index: index)
                             }
                         }
                         .frame(maxWidth: 980, maxHeight: .infinity, alignment: .top)
@@ -103,7 +103,8 @@ private struct MapRegionCard: View {
             // A winding trail of numbered stops makes each region a playable
             // map rather than a plain text list.
             HStack(spacing: 0) {
-                ForEach(Array(area.levels.enumerated()), id: \.element.id) { number, level in
+                ForEach(area.levels.indices, id: \.self) { number in
+                    let level = area.levels[number]
                     NavigationLink(value: level) {
                         VStack(spacing: 4) {
                             ZStack {
