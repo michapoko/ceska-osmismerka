@@ -10,6 +10,7 @@ final class GameStore: ObservableObject {
     @Published var errorMessage: String?
 
     private var selectedLevel: GameLevel?
+    private var localScope = "local-guest"
 
     init() {
         if let url = Bundle.module.url(forResource: "levels", withExtension: "json"),
@@ -23,27 +24,30 @@ final class GameStore: ObservableObject {
 
     func start(_ level: GameLevel) {
         selectedLevel = level
+        currentState = nil
         completionStars = nil
         previewLine = nil
 
-        if let data = UserDefaults.standard.data(forKey: localKey(level.id)),
-           let saved = try? JSONDecoder().decode(GameState.self, from: data),
-           saved.board.count == GameEngine.size {
-            currentState = saved
-        } else {
-            do {
-                currentState = try GameEngine.generate(level: level)
-                saveLocally()
-            } catch {
-                errorMessage = error.localizedDescription
-                return
-            }
-        }
-
         Task {
-            guard let cloud = await SupabaseService.shared.loadLatestGameSession(levelID: level.id) else {
-                return
+            localScope = await SupabaseService.shared.currentUserScope() ?? "local-guest"
+            guard selectedLevel?.id == level.id else { return }
+
+            if let data = UserDefaults.standard.data(forKey: localKey(level.id)),
+               let saved = try? JSONDecoder().decode(GameState.self, from: data),
+               saved.board.count == GameEngine.size {
+                currentState = saved
+            } else {
+                do {
+                    currentState = try GameEngine.generate(level: level)
+                    saveLocally()
+                } catch {
+                    errorMessage = error.localizedDescription
+                    return
+                }
             }
+
+            guard let cloud = await SupabaseService.shared.loadLatestGameSession(levelID: level.id),
+                  selectedLevel?.id == level.id else { return }
             guard let local = currentState else {
                 currentState = cloud
                 saveLocally()
