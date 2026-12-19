@@ -238,6 +238,7 @@ private struct GameScreen: View {
 
     private func board(side: CGFloat) -> some View {
         let safeSide = max(220, side)
+        let cellSide = safeSide / CGFloat(GameEngine.size)
         let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: GameEngine.size)
         return ZStack {
             LazyVGrid(columns: columns, spacing: 0) {
@@ -249,7 +250,7 @@ private struct GameScreen: View {
                         .font(.system(size: max(12, safeSide / 10 * 0.55), weight: .semibold, design: .rounded))
                         .minimumScaleFactor(0.55)
                         .lineLimit(1)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(width: cellSide, height: cellSide)
                         .background(Color(red: 0.98, green: 0.96, blue: 0.91))
                         .overlay(Rectangle().stroke(Color(red: 0.78, green: 0.75, blue: 0.68), lineWidth: 0.45))
                 }
