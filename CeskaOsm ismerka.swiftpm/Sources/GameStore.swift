@@ -13,7 +13,7 @@ final class GameStore: ObservableObject {
     private var localScope = "local-guest"
 
     init() {
-        if let url = Bundle.module.url(forResource: "levels", withExtension: "json"),
+        if let url = Bundle.main.url(forResource: "levels", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let decoded = try? JSONDecoder().decode(GameCatalog.self, from: data) {
             catalog = decoded
