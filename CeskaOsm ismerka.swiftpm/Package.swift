@@ -11,21 +11,19 @@ let package = Package(
             targets: ["CeskaOsm"],
             bundleIdentifier: "cz.spokojenehry.ceskaosmismerka",
             teamIdentifier: "",
-            displayVersion: "0.1.0",
-            bundleVersion: "1",
+            displayVersion: "0.1.1",
+            bundleVersion: "2",
             appIcon: .placeholder(icon: .pencil),
             accentColor: .presetColor(.blue),
             supportedDeviceFamilies: [.pad, .phone],
             supportedInterfaceOrientations: [.portrait, .landscapeLeft, .landscapeRight]
         )
     ],
-    dependencies: [
-        .package(url: "https://github.com/supabase/supabase-swift", from: "2.0.0")
-    ],
+    dependencies: [],
     targets: [
         .executableTarget(
             name: "CeskaOsm",
-            dependencies: [.product(name: "Supabase", package: "supabase-swift")],
+            dependencies: [],
             path: "Sources",
             resources: [.process("Resources")]
         )
