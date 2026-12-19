@@ -11,8 +11,8 @@ let package = Package(
             targets: ["CeskaOsm"],
             bundleIdentifier: "cz.spokojenehry.ceskaosmismerka",
             teamIdentifier: "",
-            displayVersion: "0.1.1",
-            bundleVersion: "2",
+            displayVersion: "0.1.2",
+            bundleVersion: "3",
             appIcon: .placeholder(icon: .pencil),
             accentColor: .presetColor(.blue),
             supportedDeviceFamilies: [.pad, .phone],
@@ -24,8 +24,7 @@ let package = Package(
         .executableTarget(
             name: "CeskaOsm",
             dependencies: [],
-            path: "Sources",
-            
+            path: "Sources"
         )
     ]
 )
