@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bezpečnostní ověření</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f7f5ef; font: 16px -apple-system, BlinkMacSystemFont, sans-serif; color: #23364a; }
+    main { padding: 24px; text-align: center; }
+    #widget { display: flex; justify-content: center; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>Ověření, že nejsi robot</h2>
+    <p>Dokonči bezpečnostní kontrolu a vrať se do aplikace.</p>
+    <div id="widget"></div>
+  </main>
+  <script>
+    function notify(value) {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.turnstileToken) {
+        window.webkit.messageHandlers.turnstileToken.postMessage(value);
+      }
+    }
+    function renderWidget() {
+      if (!window.turnstile) { setTimeout(renderWidget, 250); return; }
+      window.turnstile.render("#widget", {
+        sitekey: "0x4AAAAAAGvt4HN-ZeKyKfeo",
+        theme: "light",
+        callback: token => notify(token),
+        "expired-callback": () => notify("expired"),
+        "error-callback": () => notify("expired")
+      });
+    }
+    renderWidget();
+  </script>
+</body>
+</html>
