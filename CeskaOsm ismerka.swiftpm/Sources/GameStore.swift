@@ -32,7 +32,7 @@ final class GameStore: ObservableObject {
 
             if let data = UserDefaults.standard.data(forKey: localKey(level.id)),
                let saved = try? JSONDecoder().decode(GameState.self, from: data),
-               saved.board.count == GameEngine.size {
+               Self.isValid(saved, for: level) {
                 currentState = saved
             } else {
                 do {
@@ -45,7 +45,8 @@ final class GameStore: ObservableObject {
             }
 
             guard let cloud = await SupabaseService.shared.loadLatestGameSession(levelID: level.id),
-                  selectedLevel?.id == level.id else { return }
+                  selectedLevel?.id == level.id,
+                  Self.isValid(cloud, for: level) else { return }
             guard let local = currentState else {
                 currentState = cloud
                 saveLocally()
@@ -116,6 +117,15 @@ final class GameStore: ObservableObject {
 
     private func localKey(_ levelID: String) -> String {
         "ceska-native-state-\(localScope)-\(levelID)"
+    }
+
+    private static func isValid(_ state: GameState, for level: GameLevel) -> Bool {
+        state.levelID == level.id
+            && state.board.count == GameEngine.size
+            && state.board.allSatisfy { $0.count == GameEngine.size }
+            && Set(state.foundWords).isSubset(of: Set(level.words))
+            && state.foundWords.count == Set(state.foundWords).count
+            && state.mistakes >= 0
     }
 
     private static func date(_ value: String) -> Date {
