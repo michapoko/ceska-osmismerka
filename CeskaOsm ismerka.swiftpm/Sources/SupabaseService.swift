@@ -48,10 +48,10 @@ final class SupabaseService {
     }
 
     func signOut() async throws {
+        defer { clearSession() }
         if defaults.string(forKey: accessTokenKey) != nil {
             _ = try await request(path: "/auth/v1/logout", method: "POST", body: nil, authenticated: true)
         }
-        clearSession()
     }
 
     func saveGameSession(_ state: GameState) async {
@@ -116,6 +116,8 @@ final class SupabaseService {
         defaults.set(response.accessToken, forKey: accessTokenKey)
         if let refresh = response.refreshToken {
             defaults.set(refresh, forKey: refreshTokenKey)
+        } else {
+            defaults.removeObject(forKey: refreshTokenKey)
         }
         defaults.set(response.user.id, forKey: userIDKey)
         let expiry = response.expiresAt
