@@ -175,11 +175,11 @@ private struct GameScreen: View {
                         let found = store.currentState?.foundWords.contains(word) == true
                         HStack(spacing: 7) {
                             Image(systemName: found ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(found ? .green : .secondary)
+                                .foregroundStyle(found ? Color.green : Color.gray)
                             Text(word)
                                 .font(.system(.subheadline, design: .rounded).weight(.medium))
                                 .strikethrough(found)
-                                .foregroundStyle(found ? .secondary : .primary)
+                                .foregroundStyle(found ? Color.gray : Color.primary)
                             Spacer(minLength: 0)
                         }
                         .padding(.vertical, 3)
