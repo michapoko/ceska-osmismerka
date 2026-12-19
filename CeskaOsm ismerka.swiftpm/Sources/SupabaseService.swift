@@ -55,8 +55,8 @@ final class SupabaseService {
     }
 
     func saveGameSession(_ state: GameState) async {
-        guard let userID = defaults.string(forKey: userIDKey),
-              let sessionID = deviceSessionID(userID: userID, levelID: state.levelID) else { return }
+        guard let userID = defaults.string(forKey: userIDKey) else { return }
+        let sessionID = deviceSessionID(userID: userID, levelID: state.levelID)
         do {
             let stateData = try JSONEncoder().encode(state)
             let stateObject = try JSONSerialization.jsonObject(with: stateData)
