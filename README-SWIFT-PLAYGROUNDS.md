@@ -1,44 +1,42 @@
 # Česká osmisměrka – nativní Swift Playgrounds prototyp
 
-Tento projekt je první nativní klient pro iPad a iPhone. Vzniká vedle stávající webové PWA; webový klient ani jeho produkční větev se tímto commitem nemění.
+Nativní SwiftUI klient pro iPad a iPhone. Projekt je veden na samostatné vývojové větvi; produkční web ani větev `main` se tím nemění.
 
-## Co je v prototypu
+## Obsah prototypu
 
 - SwiftUI aplikace pro iPad i iPhone, na výšku i na šířku.
-- Katalog převzatý z `levels.js`: 7 oblastí, 48 úrovní a 384 slov.
-- Generování mřížky 10 × 10, osm směrů a vyhodnocení slov.
+- Katalog převzatý z webového projektu: 7 oblastí, 48 úrovní a 384 slov.
+- Mřížka 10 × 10, osm směrů, česká diakritika.
 - Ovládání tahem prstu i Apple Pencilem.
-- Lokální ukládání rozehrané hry.
-- Supabase Swift SDK napojené na stejný projekt jako web.
-- Stejné RPC kontrakty: `save_game_session` a `submit_level_result`.
-- Stejný tvar JSON herního stavu jako web: `board`, `found`, `mistakes`, `lines`, `levelId`, `updatedAt`.
-- Přihlášení existujících účtů přes e-mailový OTP kód; veřejné vytváření účtů zůstává zakázané.
-- Hostovské přihlášení přes Supabase Anonymous Auth.
-- Turnstile výzva se načítá z `native-captcha.html` na doméně používané webovou hrou.
+- Lokální ukládání postupu oddělené podle uživatelského ID.
+- Supabase Auth a REST/RPC volání přes systémový `URLSession`; projekt nemá externí Swift Package závislosti.
+- Sdílené RPC kontrakty `save_game_session` a `submit_level_result`.
+- JSON herního stavu odpovídající webu: `board`, `found`, `mistakes`, `lines`, `levelId`, `updatedAt`.
+- E-mailové OTP přihlášení bez veřejného vytváření účtů a anonymní hostovské přihlášení.
+- Katalog je vložený do Swift zdrojového souboru, aby načítání nebylo závislé na resource bundle accessor.
 
 ## Otevření na iPadu
 
-1. Po sloučení této větve do `main` otevři repozitář na GitHubu.
-2. Stáhni ZIP repozitáře a rozbal jej v aplikaci Soubory.
+1. Otevři vývojovou větev repozitáře na GitHubu.
+2. Zvol **Code → Download ZIP** a rozbal ZIP v aplikaci Soubory.
 3. Otevři složku `CeskaOsm ismerka.swiftpm` ve Swift Playgrounds.
-4. Při prvním otevření povol stažení balíčku `supabase-swift`.
-5. Spusť aplikaci tlačítkem Run.
+4. Spusť aplikaci tlačítkem Run.
 
-Alternativně lze projekt spravovat přes Git klienta Working Copy a otevřít dokumentový balíček ve Swift Playgrounds.
+Projekt nevyžaduje stahování externích Swift balíčků.
 
 ## Sdílený backend
 
-- Supabase URL: `https://ntibfmvdvimrrkwtazmx.supabase.co`
-- Použit je veřejný publishable key, nikdy service-role/secret key.
-- Přihlášení e-mailem předává Turnstile token a nastavuje `shouldCreateUser: false`, stejně jako web.
-- Host se přihlašuje přes `signInAnonymously`.
-- Uložené relace jsou oddělené podle uživatele a zařízení; načtení hledá poslední cloudovou relaci dané úrovně.
-- Dokončení úrovně používá stávající RPC a stejné hodnocení hvězdičkami.
+- Supabase URL: `https://ntibfmvdvimrrkwtazmx.supabase.co`.
+- V aplikaci je pouze veřejný publishable key; nikdy se nepoužívá service-role/secret key.
+- E-mailové OTP předává Turnstile token a zakazuje vytváření nového účtu.
+- Hostovský účet používá Supabase Anonymous Auth.
+- Access token se obnovuje pomocí uloženého refresh tokenu.
+- Cloudové ukládání a načítání používá stejné RPC/tabulku jako web.
 
-## Důležité poznámky k prvnímu testu
+## Co ještě vyžaduje ověření na zařízení
 
-- Větev ještě není nasazena na GitHub Pages. Aby fungovala nativní Turnstile stránka, musí být `native-captcha.html` publikována na existující hostname `michapoko.github.io`; proto se změny zatím neslučují do produkce automaticky.
-- Cloudflare Turnstile v WKWebView je nutné ověřit na skutečném iPadu. Pokud poskytovatel challenge embedded webview odmítne, přepneme ověření na systémový webový autentizační tok.
-- Swift Playgrounds projekt vyžaduje síťové připojení při prvním stažení Supabase Swift balíčku.
-- Tento první prototyp nebyl sestaven ani spuštěn v Swift Playgrounds v této automatizované relaci. Před označením za stabilní vydání je nutné ověřit build na zařízení.
-- Skóre na serveru stále používá stávající pravidla webové aplikace. Stejně jako u webu jde o základní validaci, nikoli plnohodnotnou ochranu proti podvádění.
+- Projekt zde nelze sestavit proti iPadOS SDK ani spustit v runtime Swift Playgrounds. Úspěšný build proto zatím není potvrzen.
+- Turnstile stránka `native-captcha.html` musí být publikována na hostname, který je nastavený v aplikaci; zatím není součástí produkčního nasazení.
+- Přihlášení, obnova tokenu, RLS a cloudová synchronizace musí projít end-to-end testem na skutečném zařízení.
+- Při přihlášení existujícího účtu z anonymní relace se zatím automaticky nepřevádí guest data do účtu. To je samostatná migrační funkce, kterou je nutné doplnit podle webového toku.
+- Nativní obrazovka výběru úrovní je zatím seznam, nikoli původní grafická mapa webové hry.
