@@ -13,7 +13,7 @@ final class SupabaseService {
 
     private init() {}
 
-    func signInAsGuest(captchaToken: String) async throws {
+    func currentUserScope() async -> String? {\n        guard let session = try? await client.auth.session else { return nil }\n        return session.user.id.uuidString\n    }\n\n    func signInAsGuest(captchaToken: String) async throws {
         _ = try await client.auth.signInAnonymously(captchaToken: captchaToken)
     }
 
