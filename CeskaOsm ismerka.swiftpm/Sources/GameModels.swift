@@ -64,7 +64,7 @@ struct GameState: Codable {
     }
 }
 
-enum SelectionResult {
+enum SelectionResult: Equatable {
     case found
     case missed
     case invalid
